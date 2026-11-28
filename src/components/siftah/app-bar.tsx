@@ -25,7 +25,7 @@ const TILE_TONE: Record<NonNullable<NavItem["tone"]>, string> = {
 function HeaderLogo() {
   return (
     <span
-      className="relative inline-flex h-12 w-[150px] items-center justify-start sm:h-[3.25rem] sm:w-[190px]"
+      className="relative z-10 inline-flex h-24 w-[220px] items-center justify-start overflow-visible sm:h-28 sm:w-[270px]"
       aria-label="Looters Computas · Siftah Solutions"
     >
       {/* Looters Computas (orange) */}
@@ -34,7 +34,7 @@ function HeaderLogo() {
         alt=""
         decoding="async"
         className={cn(
-          "absolute left-0 top-1/2 h-11 w-auto max-w-[150px] -translate-y-1/2 object-contain sm:h-12 sm:max-w-[190px]",
+          "absolute left-0 top-1/2 h-[5.5rem] w-auto max-w-[220px] -translate-y-1/2 object-contain sm:h-[7.5rem] sm:max-w-[270px]",
           "animate-[header-logo-a_7s_ease-in-out_infinite]",
         )}
       />
@@ -44,7 +44,7 @@ function HeaderLogo() {
         alt=""
         decoding="async"
         className={cn(
-          "absolute left-0 top-1/2 h-12 w-auto max-w-[150px] -translate-y-1/2 object-contain sm:h-[3.25rem] sm:max-w-[190px]",
+          "absolute left-0 top-1/2 h-[6rem] w-auto max-w-[220px] -translate-y-1/2 object-contain sm:h-[8rem] sm:max-w-[270px]",
           "animate-[header-logo-b_7s_ease-in-out_infinite]",
         )}
       />
@@ -170,8 +170,8 @@ export function SiftahAppBar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-[#0b0b0c] text-white shadow-[0_6px_24px_-12px_rgba(0,0,0,0.6)]">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-3 sm:px-6">
+      <header className="sticky top-0 z-40 overflow-visible bg-[#0b0b0c] text-white shadow-[0_6px_24px_-12px_rgba(0,0,0,0.6)]">
+        <div className="relative mx-auto flex h-16 max-w-6xl items-center gap-3 overflow-visible px-3 sm:px-6">
           <Link to="/" className="flex shrink-0 items-center" aria-label="Home">
             <HeaderLogo />
           </Link>
