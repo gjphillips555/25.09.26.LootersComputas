@@ -70,7 +70,7 @@ export const APPS: NavItem[] = [
   { href: "/siftah-message", label: "Siftah Message", hint: "Opens the chat window", icon: MessageSquare, tone: "ink" },
   { href: "/forum", label: "Forum", hint: "Community den", icon: MessagesSquare, tone: "ink" },
   { href: "/account", label: "Wallet", hint: "Account & PayPal", icon: Wallet, tone: "ink" },
-  { href: "/labelmaker/index.html", label: "LabelMaker", hint: "Label maker", icon: Printer, external: true, tone: "ink" },
+  { href: "/labelmaker/", label: "Label Maker", hint: "Edit & save a show-car label", icon: Printer, external: true, tone: "ink" },
   { href: "/prints", label: "Prints", hint: "Print studio", icon: Printer, tone: "ink" },
   { href: "/build", label: "PC Builder", hint: "Spec a custom rig", icon: Cpu, tone: "ink" },
   { href: "/overlay", label: "Overlay", hint: "Stream overlay studio", icon: Layers, tone: "ink" },
