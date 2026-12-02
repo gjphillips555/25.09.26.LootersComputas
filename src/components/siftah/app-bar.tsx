@@ -25,7 +25,7 @@ const TILE_TONE: Record<NonNullable<NavItem["tone"]>, string> = {
 function HeaderLogo() {
   return (
     <span
-      className="relative z-10 inline-flex h-24 w-[220px] items-center justify-start overflow-visible sm:h-28 sm:w-[270px]"
+      className="relative z-10 inline-flex h-[60px] w-[168px] items-center justify-start overflow-hidden sm:h-16 sm:w-[184px]"
       aria-label="Looters Computas · Siftah Solutions"
     >
       {/* Looters Computas (orange) */}
@@ -34,7 +34,7 @@ function HeaderLogo() {
         alt=""
         decoding="async"
         className={cn(
-          "absolute left-0 top-1/2 h-[5.5rem] w-auto max-w-[220px] -translate-y-1/2 object-contain sm:h-[7.5rem] sm:max-w-[270px]",
+          "absolute inset-0 h-full w-full origin-left object-contain object-left",
           "animate-[header-logo-a_7s_ease-in-out_infinite]",
         )}
       />
@@ -44,7 +44,7 @@ function HeaderLogo() {
         alt=""
         decoding="async"
         className={cn(
-          "absolute left-0 top-1/2 h-[6rem] w-auto max-w-[220px] -translate-y-1/2 object-contain sm:h-[8rem] sm:max-w-[270px]",
+          "absolute inset-0 h-full w-full origin-left object-contain object-left",
           "animate-[header-logo-b_7s_ease-in-out_infinite]",
         )}
       />
@@ -52,34 +52,34 @@ function HeaderLogo() {
         @keyframes header-logo-a {
           0%, 38% {
             opacity: 1;
-            transform: translateY(-50%) scale(1);
+            transform: scale(1);
             filter: blur(0);
           }
           48%, 88% {
             opacity: 0;
-            transform: translateY(-50%) scale(0.92);
+            transform: scale(0.96);
             filter: blur(2px);
           }
           100% {
             opacity: 1;
-            transform: translateY(-50%) scale(1);
+            transform: scale(1);
             filter: blur(0);
           }
         }
         @keyframes header-logo-b {
           0%, 38% {
             opacity: 0;
-            transform: translateY(-50%) scale(1.06);
+            transform: scale(1.02);
             filter: blur(2px);
           }
           48%, 88% {
             opacity: 1;
-            transform: translateY(-50%) scale(1);
+            transform: scale(1);
             filter: blur(0);
           }
           100% {
             opacity: 0;
-            transform: translateY(-50%) scale(1.06);
+            transform: scale(1.02);
             filter: blur(2px);
           }
         }
@@ -91,7 +91,7 @@ function HeaderLogo() {
           .animate-\\[header-logo-a_7s_ease-in-out_infinite\\] {
             opacity: 1 !important;
             filter: none !important;
-            transform: translateY(-50%) scale(1) !important;
+            transform: scale(1) !important;
           }
           .animate-\\[header-logo-b_7s_ease-in-out_infinite\\] {
             opacity: 0 !important;
@@ -171,7 +171,7 @@ export function SiftahAppBar() {
   return (
     <>
       <header className="sticky top-0 z-40 overflow-visible bg-[#0b0b0c] text-white shadow-[0_6px_24px_-12px_rgba(0,0,0,0.6)]">
-        <div className="relative mx-auto flex h-16 max-w-6xl items-center gap-3 overflow-visible px-3 sm:px-6">
+        <div className="relative mx-auto flex h-[68px] max-w-6xl items-center gap-3 overflow-visible px-3 sm:h-[72px] sm:px-6">
           <Link to="/" className="flex shrink-0 items-center" aria-label="Home">
             <HeaderLogo />
           </Link>

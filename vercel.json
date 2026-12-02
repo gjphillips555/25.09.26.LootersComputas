@@ -1,5 +1,8 @@
 {
   "redirects": [
+    { "source": "/labels", "destination": "/labelmaker/", "permanent": false },
+    { "source": "/labels/", "destination": "/labelmaker/", "permanent": false },
+    { "source": "/labelmaker", "destination": "/labelmaker/", "permanent": false },
     { "source": "/siftah", "destination": "/siftah/", "permanent": true },
     { "source": "/Siftah", "destination": "/siftah/", "permanent": true },
     { "source": "/Siftah/", "destination": "/siftah/", "permanent": true },
