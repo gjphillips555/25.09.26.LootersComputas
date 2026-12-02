@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Show Car Label Maker · Siftah Solutions</title>
+<script src="/labelmaker/licenz-font.js"></script>
 <style>
 :root{--bg:#f4f4f2;--fg:#1a1a1a;--card:#fff;--bd:#d0d0cc;--ac:#1f5fae;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1c1e;--fg:#eee;--card:#2a2a2d;--bd:#444;--ac:#6aa5ee}}
@@ -53,7 +54,7 @@ small{opacity:.7}
 <label>Label height (mm, strip added below)<input type="text" inputmode="decimal" id="hmm" value="50"></label>
 <label>Background pattern<select id="bg"><option value="text">Custom tiled text</option><option value="stripes">Diagonal stripes</option><option value="dots">Dots</option><option value="plain">Plain tint</option><option value="none">None (white)</option></select></label>
 <label>Background colour<input type="color" id="bgc" value="#4a78b5" style="height:38px;width:100%"></label>
-<label>Tiled background text<input type="text" id="bgt" value="SHOW CAR"></label>
+<label>Tiled background text<input type="text" id="bgt" value="LAND*TRANSPORT LAND*TRANSPORT LAND*TRANSPORT"></label>
 <label>Tiled text size<input type="text" inputmode="decimal" id="bgs" value="14"></label>
 </div>
 <div class="row">
@@ -88,7 +89,7 @@ ctx.save();const s=Math.min(Wp/600,Lp/295);ctx.translate((Wp-600*s)/2,(Lp-295*s)
 ctx.save();ctx.beginPath();ctx.moveTo(0,8);ctx.lineTo(30,8);ctx.lineTo(270,295);ctx.lineTo(0,295);ctx.closePath();ctx.clip();
 const m=$('bg').value;
 if(m!=='none'){ctx.fillStyle=$('bgc').value;ctx.globalAlpha=m==='text'?.85:.22;ctx.fillRect(0,0,300,300);ctx.globalAlpha=.55;
-if(m==='text'){const t=($('bgt').value||'SHOW CAR').toUpperCase(),fs=Math.min(40,Math.max(6,parseFloat($('bgs').value)||14));ctx.fillStyle='#fff';ctx.globalAlpha=1;ctx.font='bold '+fs+'px Arial';ctx.translate(0,8);ctx.rotate(Math.atan2(287,240));
+if(m==='text'){const t=($('bgt').value||'LAND*TRANSPORT LAND*TRANSPORT LAND*TRANSPORT').toUpperCase(),fs=Math.min(40,Math.max(6,parseFloat($('bgs').value)||14));ctx.fillStyle='#fff';ctx.globalAlpha=1;ctx.font='bold '+fs+'px Arial';ctx.translate(0,8);ctx.rotate(Math.atan2(287,240));
 const tw=ctx.measureText(t).width+fs*2,lh=fs*1.9;
 for(let v=-23+fs;v<200;v+=lh){const u0=v<0?-.837*v:1.195*v;for(let u=u0;u<420;u+=tw)ctx.fillText(t,u,v);}}
 else if(m==='stripes'){ctx.translate(0,8);ctx.rotate(Math.atan2(287,240));for(let v=-40;v<200;v+=14)ctx.fillRect(-50,v,500,4);}
@@ -96,7 +97,7 @@ else if(m==='dots'){for(let x=6;x<300;x+=14)for(let y=14;y<300;y+=14){ctx.beginP
 ctx.globalAlpha=1;}
 ctx.restore();
 ctx.fillStyle='#000';
-ctx.font='bold 96px "Times New Roman",Times,serif';ctx.fillText($('date').value,30,98,440);
+ctx.font='bold 96px LicenzFont, "Arial Black", Arial, sans-serif';ctx.fillText($('date').value,30,98,440);
 ctx.font='21px Arial,Helvetica,sans-serif';ctx.fillText($('l1').value,24,141,340);ctx.fillText($('l2').value,24,166,340);
 ctx.font='16px Arial,Helvetica,sans-serif';ctx.fillText($('side').value,426,162,40);
 ctx.font='bold 93px '+fam;ctx.fillText($('plate').value,18,268,395);
