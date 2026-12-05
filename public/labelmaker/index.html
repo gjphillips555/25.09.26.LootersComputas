@@ -6,6 +6,7 @@
 <link rel="icon" href="/brand/siftah-mark.svg">
 <script src="/member-gate.js"></script>
 <script src="/labelmaker/licenz-font.js"></script>
+<script src="/fonts/tinos-regular.js"></script>
 <style>
 :root{--logo:url(/brand/label-maker-logo.webp);--bg:#f4f4f2;--fg:#1a1a1a;--card:#fff;--bd:#d0d0cc;--ac:#1f5fae;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1c1e;--fg:#eee;--card:#2a2a2d;--bd:#444;--ac:#6aa5ee}}
@@ -106,7 +107,7 @@ ctx.globalAlpha=1;}
 ctx.restore();
 ctx.fillStyle='#000';
 // date
-ctx.font='bold 96px "Times New Roman",Times,serif';ctx.fillText($('date').value,30,98,440);
+ctx.font='normal normal 96px "Times New Roman",Times,Tinos,"Liberation Serif",serif';ctx.fillText($('date').value,30,98,440);
 // details
 ctx.font='21px Arial,Helvetica,sans-serif';ctx.fillText($('l1').value,24,141,340);ctx.fillText($('l2').value,24,166,340);
 ctx.font='16px Arial,Helvetica,sans-serif';ctx.fillText($('side').value,426,162,40);
@@ -168,7 +169,7 @@ add(t+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/pdf'}));a.download='show-car-label-A4.pdf';a.click();
 },'image/jpeg',.97)};
 genBars();draw();
-document.fonts.load('bold 62px LicenzFont').then(draw).catch(()=>{});
+Promise.allSettled([document.fonts.load('normal 96px Tinos'),document.fonts.load('normal 96px "Times New Roman"'),document.fonts.load('bold 62px LicenzFont')]).then(draw);
 </script>
 <div class="site-footer">
   <div class="logos">
