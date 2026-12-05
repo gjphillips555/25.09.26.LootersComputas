@@ -5,6 +5,7 @@ import { authEnabled } from "@/lib/auth/client";
 import { SiftahAppBar } from "./app-bar";
 import { SiftahChatHead } from "./chat-head";
 import { SiftahTabBar } from "./tab-bar";
+import { YoutubeMusicWidget } from "@/components/youtube-music-widget";
 
 /** Paths that render full-screen without the app chrome. Static apps gate themselves. */
 const BARE = [/^\/plates/, /^\/pindrop/];
@@ -29,12 +30,13 @@ export function SiftahFrame({ children }: { children: ReactNode }) {
         {hide ? (
           <a
             href={loginHref(callbackURL)}
-            className="absolute inset-x-0 top-8 z-20 mx-auto grid h-24 max-w-xs place-items-center rounded-2xl bg-[#0b0b0c]/80 px-4 text-center text-sm font-black uppercase tracking-[0.16em] text-white"
+            className="absolute inset-x-0 top-8 z-30 mx-auto grid h-24 max-w-xs place-items-center rounded-2xl bg-[#0b0b0c]/80 px-4 text-center text-sm font-black uppercase tracking-[0.16em] text-white"
           >
             Sign up to view
           </a>
         ) : null}
       </div>
+      <YoutubeMusicWidget />
       <SiftahTabBar />
       <SiftahChatHead />
     </div>

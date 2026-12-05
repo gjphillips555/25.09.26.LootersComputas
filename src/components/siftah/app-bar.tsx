@@ -4,7 +4,6 @@ import { Car, ChevronDown, Grid3x3, Home, Search, Wallet, X } from "lucide-react
 import { ShopSearch } from "@/components/shop-search";
 import { useMemberAccess } from "@/components/member-redact";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
-import { ARTWORK } from "@/lib/artwork";
 import { cn } from "@/lib/utils";
 import { AccountPanel } from "./account-panel";
 import { SiftahLogo, SIFTAH_LOGO_SRC } from "./brand";
@@ -19,83 +18,44 @@ const TILE_TONE: Record<NonNullable<NavItem["tone"]>, string> = {
   white: "bg-white text-[#0b0b0c]",
 };
 
-/**
- * Header brand mark — Looters Computas ↔ Siftah Solutions,
- * soft crossfade + subtle scale, infinite loop (GIF-style).
- */
+/** Header brand mark — Siftah Solutions, 15% larger, red ↔ teal glow. */
 function HeaderLogo() {
   return (
     <span
-      className="relative z-10 inline-flex h-[78px] w-[168px] items-center justify-start sm:h-[108px] sm:w-[248px] xl:h-[118px] xl:w-[280px]"
-      aria-label="Looters Computas · Siftah Solutions"
+      className="relative z-10 inline-flex h-[90px] w-[193px] items-center justify-start sm:h-[124px] sm:w-[285px] xl:h-[136px] xl:w-[322px]"
+      aria-label="Siftah Solutions"
     >
-      {/* Looters Computas (orange) */}
-      <img
-        src={ARTWORK.logoOrange}
-        alt=""
-        decoding="async"
-        className={cn(
-          "absolute inset-0 h-full w-full origin-left object-contain object-left",
-          "animate-[header-logo-a_7s_ease-in-out_infinite]",
-        )}
-      />
-      {/* Siftah Solutions sticker */}
       <img
         src={SIFTAH_LOGO_SRC}
         alt=""
         decoding="async"
-        className={cn(
-          "absolute inset-0 h-full w-full origin-left object-contain object-left",
-          "animate-[header-logo-b_7s_ease-in-out_infinite]",
-        )}
+        className="h-full w-full origin-left object-contain object-left animate-[siftah-logo-glow_14s_ease-in-out_infinite]"
       />
       <style>{`
-        @keyframes header-logo-a {
-          0%, 38% {
-            opacity: 1;
-            transform: scale(1);
-            filter: blur(0);
+        @keyframes siftah-logo-glow {
+          0%, 42% {
+            filter:
+              drop-shadow(0 0 4px #e3121b)
+              drop-shadow(0 0 12px #e3121b)
+              drop-shadow(0 0 22px rgba(227, 18, 27, 0.85));
           }
-          48%, 88% {
-            opacity: 0;
-            transform: scale(0.96);
-            filter: blur(2px);
-          }
-          100% {
-            opacity: 1;
-            transform: scale(1);
-            filter: blur(0);
-          }
-        }
-        @keyframes header-logo-b {
-          0%, 38% {
-            opacity: 0;
-            transform: scale(1.02);
-            filter: blur(2px);
-          }
-          48%, 88% {
-            opacity: 1;
-            transform: scale(1);
-            filter: blur(0);
+          50%, 92% {
+            filter:
+              drop-shadow(0 0 4px #5cc8f2)
+              drop-shadow(0 0 14px #14b8a6)
+              drop-shadow(0 0 24px rgba(92, 200, 242, 0.9));
           }
           100% {
-            opacity: 0;
-            transform: scale(1.02);
-            filter: blur(2px);
+            filter:
+              drop-shadow(0 0 4px #e3121b)
+              drop-shadow(0 0 12px #e3121b)
+              drop-shadow(0 0 22px rgba(227, 18, 27, 0.85));
           }
         }
         @media (prefers-reduced-motion: reduce) {
-          .animate-\\[header-logo-a_7s_ease-in-out_infinite\\],
-          .animate-\\[header-logo-b_7s_ease-in-out_infinite\\] {
+          .animate-\\[siftah-logo-glow_14s_ease-in-out_infinite\\] {
             animation: none !important;
-          }
-          .animate-\\[header-logo-a_7s_ease-in-out_infinite\\] {
-            opacity: 1 !important;
-            filter: none !important;
-            transform: scale(1) !important;
-          }
-          .animate-\\[header-logo-b_7s_ease-in-out_infinite\\] {
-            opacity: 0 !important;
+            filter: drop-shadow(0 0 10px #e3121b) !important;
           }
         }
       `}</style>
@@ -273,8 +233,8 @@ export function SiftahAppBar() {
   return (
     <>
       <header className="sticky top-0 z-40 overflow-visible bg-[#0b0b0c] text-white shadow-[0_6px_24px_-12px_rgba(0,0,0,0.6)]">
-        <div className="relative mx-auto flex h-[64px] max-w-6xl items-center gap-1 overflow-visible pr-2 pl-[11.6rem] sm:h-[72px] sm:gap-2 sm:pr-5 sm:pl-[17.4rem] xl:pl-[19.6rem]">
-          <Link to="/" className="absolute top-0 left-1 z-30 sm:left-3" aria-label="Looters Computas home">
+        <div className="relative mx-auto flex h-[64px] max-w-6xl items-center gap-1 overflow-visible pr-2 pl-[13.2rem] sm:h-[72px] sm:gap-2 sm:pr-5 sm:pl-[19.7rem] xl:pl-[22.2rem]">
+          <Link to="/" className="absolute top-0 left-1 z-30 sm:left-3" aria-label="Siftah Solutions home">
             <span className="flex rounded-b-2xl border border-transparent bg-transparent px-2 pt-1.5 pb-3 shadow-none">
               <HeaderLogo />
             </span>

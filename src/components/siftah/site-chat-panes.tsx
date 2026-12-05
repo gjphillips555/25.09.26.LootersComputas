@@ -65,7 +65,7 @@ function MessageList({
 }) {
   const { ref, onScroll } = useAutoScroll(messages.length ? messages[messages.length - 1].id : 0);
   return (
-    <div ref={ref} onScroll={onScroll} className="flex-1 space-y-2.5 overflow-y-auto bg-[#f4f4f5] px-3 py-3" data-testid="chat-messages">
+    <div ref={ref} onScroll={onScroll} className="min-h-0 flex-1 space-y-2.5 overflow-y-auto bg-[#f4f4f5] px-3 py-3" data-testid="chat-messages">
       {messages.length === 0 && <p className="py-10 text-center text-xs text-[#55555c]">{empty}</p>}
       {messages.map((m, i) => {
         const mine = m.senderId === me?.id;
@@ -246,7 +246,7 @@ export function PeoplePane(props: {
   const onlineIds = new Set(props.online.map((u) => u.id));
   const others = props.online.filter((u) => u.id !== props.me?.id);
   return (
-    <div className="flex-1 overflow-y-auto bg-[#f4f4f5]">
+    <div className="min-h-0 flex-1 overflow-y-auto bg-[#f4f4f5]">
       {!props.signedIn && (
         <div className="m-3 rounded-2xl border border-[#e3121b]/25 bg-white p-3 text-xs text-[#55555c]">
           Sign in with Google to appear online and message people privately.{" "}

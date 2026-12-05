@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { ArrowLeft, Bot, Maximize2, MessagesSquare, UserRound, Users, X } from "lucide-react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { createPortal } from "react-dom";
+import { ArrowLeft, Bot, Maximize2, MessagesSquare, Minimize2, Minus, UserRound, Users, X } from "lucide-react";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { useSiteChat, type ChatUser } from "@/lib/site-chat/use-site-chat";
 import { cn } from "@/lib/utils";
@@ -14,14 +15,63 @@ export const CHAT_LINK_PATH = /^\/(siftah-message|siftah-messenger|messages|mess
 
 type Tab = "room" | "people" | "ai";
 const TAB_KEY = "siftah-chat-tab";
+const HEAD_KEY = "siftah-chat-head-pos";
+const WIN_KEY = "siftah-chat-win";
+const HEAD = 64;
+
+type Point = { x: number; y: number };
+type Box = { x: number; y: number; w: number; h: number };
+type Drag =
+  | { kind: "head"; dx: number; dy: number; sx: number; sy: number; moved: boolean }
+  | { kind: "win"; dx: number; dy: number; sx: number; sy: number; moved: boolean }
+  | { kind: "resize"; ox: number; oy: number; ow: number; oh: number; sx: number; sy: number };
+
+function loadJson<T>(key: string): T | null {
+  try {
+    const raw = sessionStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+function clampPoint(x: number, y: number, size: number): Point {
+  return {
+    x: Math.min(Math.max(8, x), Math.max(8, window.innerWidth - size - 8)),
+    y: Math.min(Math.max(8, y), Math.max(8, window.innerHeight - size - 8)),
+  };
+}
+
+function clampBox(b: Box): Box {
+  const w = Math.min(Math.max(280, b.w), Math.max(280, window.innerWidth - 16));
+  const h = Math.min(Math.max(320, b.h), Math.max(320, window.innerHeight - 16));
+  return {
+    w,
+    h,
+    x: Math.min(Math.max(8, b.x), Math.max(8, window.innerWidth - w - 8)),
+    y: Math.min(Math.max(8, b.y), Math.max(8, window.innerHeight - h - 8)),
+  };
+}
+
+function defaultHead(): Point {
+  const tab = window.innerWidth < 1024 ? 76 : 16;
+  const music = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--music-mini")) || 0;
+  return clampPoint(window.innerWidth - HEAD - 16, window.innerHeight - HEAD - Math.max(tab, music) - 12, HEAD);
+}
+
+function placeNearHead(head: Point): Box {
+  const w = Math.min(400, window.innerWidth - 16);
+  const h = Math.min(520, window.innerHeight - 16);
+  return clampBox({ x: head.x + HEAD - w, y: head.y - h - 12, w, h });
+}
 
 /**
- * Floating chat head (bottom corner) that pops open into the site chat panel:
+ * Floating chat head you can drag around the screen. It opens the messenger as its own
+ * window: drag the title bar, resize from the corner, minimize back to the chat head, or pop it larger.
  *  - Room: public chat everyone on the site can read (signed-in members post).
  *  - Online: who's online now + DM conversations; click someone for a private 1:1 thread.
  *  - Mr CluedUp: the site AI assistant (existing /api/siftah/chat backend).
- * Desktop: a side pop-up. Mobile: a full-height sheet. The head shows the user's Google photo
- * and a red badge for unread DMs (blue dot for new room messages).
+ * The head shows the user's Google photo and a red badge for unread DMs (blue dot for new room messages).
  */
 export function SiftahChatHead() {
   const { user, isPending } = useCurrentUserState();
@@ -29,6 +79,23 @@ export function SiftahChatHead() {
   const [tab, setTab] = useState<Tab>("room");
   const [peer, setPeer] = useState<ChatUser | null>(null);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [head, setHead] = useState<Point | null>(null);
+  const [win, setWin] = useState<Box | null>(null);
+  const [popped, setPopped] = useState(false);
+  const dragRef = useRef<Drag | null>(null);
+  const suppressClick = useRef(false);
+  const headRef = useRef<Point | null>(null);
+  const winRef = useRef<Box | null>(null);
+  const poppedRef = useRef(false);
+  const popSnap = useRef<Box | null>(null);
+
+  useEffect(() => {
+    headRef.current = head;
+  }, [head]);
+  useEffect(() => {
+    winRef.current = win;
+  }, [win]);
 
   useEffect(() => {
     try {
@@ -105,14 +172,41 @@ export function SiftahChatHead() {
     }
   }, [tab]);
 
-  // Lock page scroll behind the full-height mobile sheet.
   useEffect(() => {
-    if (!open || typeof window === "undefined" || window.innerWidth >= 640) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
+    const savedHead = loadJson<Point>(HEAD_KEY);
+    const savedWin = loadJson<Box>(WIN_KEY);
+    setHead(savedHead ? clampPoint(savedHead.x, savedHead.y, HEAD) : defaultHead());
+    setWin(savedWin ? clampBox(savedWin) : null);
+    setReady(true);
+    const onResize = () => {
+      setHead((p) => (p ? clampPoint(p.x, p.y, HEAD) : p));
+      setWin((b) => (b ? clampBox(b) : b));
     };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  useEffect(() => {
+    if (!head) return;
+    try {
+      sessionStorage.setItem(HEAD_KEY, JSON.stringify(head));
+    } catch {
+      /* ignore */
+    }
+  }, [head]);
+
+  useEffect(() => {
+    if (!win) return;
+    try {
+      sessionStorage.setItem(WIN_KEY, JSON.stringify(win));
+    } catch {
+      /* ignore */
+    }
+  }, [win]);
+
+  useEffect(() => {
+    if (!open) return;
+    setWin((current) => clampBox(current ?? placeNearHead(headRef.current ?? defaultHead())));
   }, [open]);
 
   const chat = useSiteChat({ open, roomVisible: tab === "room", dmPeer: tab === "people" && peer ? peer.id : null });
@@ -128,6 +222,83 @@ export function SiftahChatHead() {
     setTab("people");
   };
 
+  const endDrag = (event: ReactPointerEvent<HTMLElement>) => {
+    const drag = dragRef.current;
+    dragRef.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    if (drag?.kind === "head" && drag.moved) suppressClick.current = true;
+  };
+
+  const onHeadDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (event.button !== 0) return;
+    const box = event.currentTarget.getBoundingClientRect();
+    dragRef.current = { kind: "head", dx: event.clientX - box.left, dy: event.clientY - box.top, sx: event.clientX, sy: event.clientY, moved: false };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const onHeadMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.kind !== "head") return;
+    if (!drag.moved && Math.hypot(event.clientX - drag.sx, event.clientY - drag.sy) < 6) return;
+    drag.moved = true;
+    setHead(clampPoint(event.clientX - drag.dx, event.clientY - drag.dy, HEAD));
+  };
+
+  const onWinDown = (event: ReactPointerEvent<HTMLElement>) => {
+    if (event.button !== 0) return;
+    if ((event.target as HTMLElement).closest("button, a, input, textarea")) return;
+    event.preventDefault();
+    const box = (event.currentTarget.parentElement ?? event.currentTarget).getBoundingClientRect();
+    dragRef.current = { kind: "win", dx: event.clientX - box.left, dy: event.clientY - box.top, sx: event.clientX, sy: event.clientY, moved: false };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const onResizeDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (event.button !== 0) return;
+    event.stopPropagation();
+    const current = winRef.current;
+    if (!current) return;
+    dragRef.current = { kind: "resize", ox: current.x, oy: current.y, ow: current.w, oh: current.h, sx: event.clientX, sy: event.clientY };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const onShellMove = (event: ReactPointerEvent<HTMLElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.kind === "head") return;
+    if (drag.kind === "win") {
+      if (!drag.moved && Math.hypot(event.clientX - drag.sx, event.clientY - drag.sy) < 4) return;
+      drag.moved = true;
+      const current = winRef.current;
+      if (!current) return;
+      const next = clampBox({ ...current, x: event.clientX - drag.dx, y: event.clientY - drag.dy });
+      winRef.current = next;
+      setWin(next);
+      return;
+    }
+    setPopped(false);
+    poppedRef.current = false;
+    const next = clampBox({ x: drag.ox, y: drag.oy, w: drag.ow + (event.clientX - drag.sx), h: drag.oh + (event.clientY - drag.sy) });
+    winRef.current = next;
+    setWin(next);
+  };
+
+  const togglePop = () => {
+    const current = winRef.current;
+    if (!current) return;
+    if (poppedRef.current) {
+      poppedRef.current = false;
+      setPopped(false);
+      setWin(clampBox(popSnap.current ?? current));
+      return;
+    }
+    popSnap.current = current;
+    poppedRef.current = true;
+    setPopped(true);
+    const w = Math.min(960, window.innerWidth - 24);
+    const h = Math.min(760, window.innerHeight - 24);
+    setWin(clampBox({ x: (window.innerWidth - w) / 2, y: (window.innerHeight - h) / 2, w, h }));
+  };
+
   const headUnread = chat.dmUnread;
   const subtitle = tab === "ai"
     ? user ? "Mr CluedUp · AI assistant" : "Mr CluedUp · guest trial"
@@ -141,60 +312,81 @@ export function SiftahChatHead() {
     { id: "ai", label: "Mr CluedUp", icon: Bot },
   ];
 
-  return (
-    <div className="pointer-events-none fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-3 z-50 flex flex-col items-end gap-3 sm:right-5 lg:bottom-5">
-      {open && (
-        <section
-          className={cn(
-            "siftah-pop pointer-events-auto flex flex-col overflow-hidden bg-white text-[#0b0b0c]",
-            // Mobile: full-height sheet.
-            "fixed inset-0 z-[60] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]",
-            // Desktop: side pop-up.
-            "sm:static sm:z-auto sm:h-[min(38rem,calc(100dvh-8rem))] sm:w-[25rem] sm:rounded-[1.6rem] sm:rounded-br-md sm:border-2 sm:border-[#0b0b0c] sm:p-0 sm:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.55)]",
-          )}
-          aria-label="Siftah chat"
-          role="dialog"
+  if (!ready || !head) return null;
+
+  const windowNode = open && win ? (
+    <section
+      className="siftah-pop pointer-events-auto fixed z-[71] flex flex-col overflow-hidden rounded-2xl border-2 border-[#0b0b0c] bg-white text-[#0b0b0c] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.55)]"
+      style={{ left: win.x, top: win.y, width: win.w, height: win.h }}
+      aria-label="Siftah messenger"
+      role="dialog"
+      onPointerMove={onShellMove}
+    >
+      <header
+        className="flex cursor-grab touch-none select-none items-center gap-2 bg-[#0b0b0c] px-3 py-2 text-white active:cursor-grabbing"
+        onPointerDown={onWinDown}
+        onPointerMove={onShellMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+      >
+        <img src={SIFTAH_MARK_SRC} alt="" className="size-8 rounded-lg" />
+        <div className="min-w-0 flex-1">
+          <p className="font-display text-sm leading-tight">Siftah Messenger</p>
+          <p className="flex items-center gap-1.5 truncate text-[11px] text-white/65">
+            <span className={cn("size-1.5 rounded-full", chat.realtime || tab === "ai" ? "bg-[#5cc8f2]" : "bg-[#22c55e]")} />
+            {subtitle}
+          </p>
+        </div>
+        {chat.signedIn && (
+          <button
+            type="button"
+            onClick={() => setProfileOpen((v) => !v)}
+            className={cn("inline-flex size-7 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white", profileOpen && "bg-white/15 text-white")}
+            title="Edit my username and avatar"
+            aria-label="Edit my username and avatar"
+            data-testid="chat-profile-button"
+          >
+            <UserRound className="size-4" />
+          </button>
+        )}
+        {tab === "ai" && (
+          <a
+            href="/siftah/"
+            className="inline-flex size-7 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
+            title="Open Mr CluedUp full screen"
+            aria-label="Open Mr CluedUp full screen"
+          >
+            <Maximize2 className="size-3.5" />
+          </a>
+        )}
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className="inline-flex size-7 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
+          aria-label="Minimize messenger"
+          title="Minimize"
         >
-          <header className="flex items-center gap-3 bg-[#0b0b0c] px-4 py-3 text-white">
-            <img src={SIFTAH_MARK_SRC} alt="" className="size-9 rounded-xl" />
-            <div className="min-w-0 flex-1">
-              <p className="font-display text-base leading-tight">Siftah Chat</p>
-              <p className="flex items-center gap-1.5 text-[11px] text-white/65">
-                <span className={cn("size-1.5 rounded-full", chat.realtime || tab === "ai" ? "bg-[#5cc8f2]" : "bg-[#22c55e]")} />
-                {subtitle}
-              </p>
-            </div>
-            {chat.signedIn && (
-              <button
-                type="button"
-                onClick={() => setProfileOpen((v) => !v)}
-                className={cn("inline-flex size-8 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white", profileOpen && "bg-white/15 text-white")}
-                title="Edit my username and avatar"
-                aria-label="Edit my username and avatar"
-                data-testid="chat-profile-button"
-              >
-                <UserRound className="size-4" />
-              </button>
-            )}
-            {tab === "ai" && (
-              <a
-                href="/siftah/"
-                className="inline-flex size-8 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
-                title="Open Mr CluedUp full screen"
-                aria-label="Open Mr CluedUp full screen"
-              >
-                <Maximize2 className="size-4" />
-              </a>
-            )}
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="inline-flex size-8 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
-              aria-label="Close chat"
-            >
-              <X className="size-4" />
-            </button>
-          </header>
+          <Minus className="size-4" />
+        </button>
+        <button
+          type="button"
+          onClick={togglePop}
+          className="inline-flex size-7 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
+          aria-label={popped ? "Restore messenger size" : "Pop out messenger"}
+          title={popped ? "Restore size" : "Pop out"}
+        >
+          {popped ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
+        </button>
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className="inline-flex size-7 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
+          aria-label="Close chat"
+        >
+          <X className="size-4" />
+        </button>
+      </header>
+      <>
           <nav className="grid grid-cols-3 gap-1 bg-[#0b0b0c] px-2 pb-2" role="tablist">
             {tabs.map((t) => (
               <button
@@ -222,8 +414,7 @@ export function SiftahChatHead() {
               </button>
             ))}
           </nav>
-          <div className="siftah-stripe h-1" />
-
+          <div className="siftah-stripe h-1 shrink-0" />
           {profileOpen && (
             <div className="flex-1 overflow-y-auto p-4" data-testid="chat-profile-pane">
               <button type="button" onClick={() => setProfileOpen(false)} className="mb-3 inline-flex items-center gap-1 text-xs font-bold text-[#1f9fd6]"><ArrowLeft className="size-3.5" /> Back to chat</button>
@@ -259,43 +450,73 @@ export function SiftahChatHead() {
             />
           )}
           {!profileOpen && tab === "ai" && <SiftahAiPane active={open && tab === "ai"} />}
-        </section>
-      )}
-
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className={cn(
-          "pointer-events-auto relative size-16 rounded-full border-[3px] border-white bg-[#0b0b0c] p-0 shadow-[0_10px_30px_-8px_rgba(0,0,0,0.6)] outline-none ring-2 ring-[#e3121b] transition hover:scale-105 focus-visible:ring-4 focus-visible:ring-[#5cc8f2]",
-          open && "scale-95 max-sm:hidden",
-        )}
-        aria-label={open ? "Close Siftah chat" : "Open Siftah chat"}
-        aria-expanded={open}
-      >
-        {isPending ? (
-          <span className="block size-full animate-pulse rounded-full bg-white/10" />
-        ) : user?.profileImageUrl ? (
-          <img src={user.profileImageUrl} alt="" referrerPolicy="no-referrer" className="size-full rounded-full object-cover" />
-        ) : user ? (
-          <UserAvatar user={user} className="size-full text-2xl" />
-        ) : (
-          <img src={SIFTAH_MARK_SRC} alt="" className="size-full rounded-full object-cover" />
-        )}
-        {headUnread > 0 && !open ? (
-          <span className="absolute -right-1 -top-1 flex min-w-6 items-center justify-center rounded-full border-2 border-white bg-[#e3121b] px-1 text-[11px] font-black leading-5 text-white" data-testid="chat-unread">
-            {headUnread > 99 ? "99+" : headUnread}
-          </span>
-        ) : (
-          <span
-            className={cn(
-              "absolute -right-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full border-2 border-white text-[10px] font-black text-[#0b0b0c]",
-              chat.roomUnread > 0 && !open ? "bg-[#5cc8f2] animate-pulse" : "bg-[#5cc8f2]",
-            )}
+          <button
+            type="button"
+            aria-label="Resize messenger"
+            title="Drag to resize"
+            className="absolute bottom-0 right-0 z-10 size-5 cursor-nwse-resize touch-none"
+            onPointerDown={onResizeDown}
+            onPointerMove={onShellMove}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
           >
-            {open ? "×" : chat.online.length > 1 ? chat.online.length : "•"}
-          </span>
-        )}
-      </button>
-    </div>
+            <span className="absolute bottom-1 right-1 block size-2.5 border-b-2 border-r-2 border-[#0b0b0c]" />
+          </button>
+        </>
+    </section>
+  ) : null;
+
+  const headNode = (
+    <button
+      type="button"
+      onPointerDown={onHeadDown}
+      onPointerMove={onHeadMove}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+      onClick={() => {
+        if (suppressClick.current) {
+          suppressClick.current = false;
+          return;
+        }
+        setOpen((v) => !v);
+      }}
+      className="pointer-events-auto fixed z-[70] size-16 cursor-grab touch-none rounded-full border-[3px] border-white bg-[#0b0b0c] p-0 shadow-[0_10px_30px_-8px_rgba(0,0,0,0.6)] outline-none ring-2 ring-[#e3121b] focus-visible:ring-4 focus-visible:ring-[#5cc8f2] active:cursor-grabbing"
+      style={{ left: head.x, top: head.y }}
+      aria-label={open ? "Close Siftah chat" : "Open Siftah chat"}
+      aria-expanded={open}
+      title="Drag to move"
+    >
+      {isPending ? (
+        <span className="block size-full animate-pulse rounded-full bg-white/10" />
+      ) : user?.profileImageUrl ? (
+        <img src={user.profileImageUrl} alt="" referrerPolicy="no-referrer" className="pointer-events-none size-full rounded-full object-cover" />
+      ) : user ? (
+        <UserAvatar user={user} className="pointer-events-none size-full text-2xl" />
+      ) : (
+        <img src={SIFTAH_MARK_SRC} alt="" className="pointer-events-none size-full rounded-full object-cover" />
+      )}
+      {headUnread > 0 && !open ? (
+        <span className="absolute -right-1 -top-1 flex min-w-6 items-center justify-center rounded-full border-2 border-white bg-[#e3121b] px-1 text-[11px] font-black leading-5 text-white" data-testid="chat-unread">
+          {headUnread > 99 ? "99+" : headUnread}
+        </span>
+      ) : (
+        <span
+          className={cn(
+            "absolute -right-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full border-2 border-white text-[10px] font-black text-[#0b0b0c]",
+            chat.roomUnread > 0 && !open ? "bg-[#5cc8f2] animate-pulse" : "bg-[#5cc8f2]",
+          )}
+        >
+          {open ? "×" : chat.online.length > 1 ? chat.online.length : "•"}
+        </span>
+      )}
+    </button>
+  );
+
+  return createPortal(
+    <>
+      {windowNode}
+      {headNode}
+    </>,
+    document.body,
   );
 }

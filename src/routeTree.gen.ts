@@ -30,6 +30,7 @@ import { Route as StorepolicyRouteImport } from './routes/storepolicy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TermsandconditionsRouteImport } from './routes/termsandconditions'
 import { Route as ApiAdminRouteImport } from './routes/api/admin'
+import { Route as ApiMusicSearchRouteImport } from './routes/api/music-search'
 import { Route as ApiSiteChatRouteImport } from './routes/api/site-chat'
 import { Route as AutoIndexRouteImport } from './routes/auto.index'
 import { Route as AutoIdRouteImport } from './routes/auto.$id'
@@ -163,6 +164,11 @@ const TermsandconditionsRoute = TermsandconditionsRouteImport.update({
 const ApiAdminRoute = ApiAdminRouteImport.update({
   id: '/api/admin',
   path: '/api/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMusicSearchRoute = ApiMusicSearchRouteImport.update({
+  id: '/api/music-search',
+  path: '/api/music-search',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSiteChatRoute = ApiSiteChatRouteImport.update({
@@ -334,6 +340,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/termsandconditions': typeof TermsandconditionsRoute
   '/api/admin': typeof ApiAdminRoute
+  '/api/music-search': typeof ApiMusicSearchRoute
   '/api/site-chat': typeof ApiSiteChatRoute
   '/auto/$id': typeof AutoIdRoute
   '/auto/rego': typeof AutoRegoRoute
@@ -385,6 +392,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/termsandconditions': typeof TermsandconditionsRoute
   '/api/admin': typeof ApiAdminRoute
+  '/api/music-search': typeof ApiMusicSearchRoute
   '/api/site-chat': typeof ApiSiteChatRoute
   '/auto/$id': typeof AutoIdRoute
   '/auto/rego': typeof AutoRegoRoute
@@ -438,6 +446,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/termsandconditions': typeof TermsandconditionsRoute
   '/api/admin': typeof ApiAdminRoute
+  '/api/music-search': typeof ApiMusicSearchRoute
   '/api/site-chat': typeof ApiSiteChatRoute
   '/auto/$id': typeof AutoIdRoute
   '/auto/rego': typeof AutoRegoRoute
@@ -492,6 +501,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/termsandconditions'
     | '/api/admin'
+    | '/api/music-search'
     | '/api/site-chat'
     | '/auto/$id'
     | '/auto/rego'
@@ -543,6 +553,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/termsandconditions'
     | '/api/admin'
+    | '/api/music-search'
     | '/api/site-chat'
     | '/auto/$id'
     | '/auto/rego'
@@ -595,6 +606,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/termsandconditions'
     | '/api/admin'
+    | '/api/music-search'
     | '/api/site-chat'
     | '/auto/$id'
     | '/auto/rego'
@@ -648,6 +660,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   TermsandconditionsRoute: typeof TermsandconditionsRoute
   ApiAdminRoute: typeof ApiAdminRoute
+  ApiMusicSearchRoute: typeof ApiMusicSearchRoute
   ApiSiteChatRoute: typeof ApiSiteChatRoute
   AutoIdRoute: typeof AutoIdRoute
   AutoRegoRoute: typeof AutoRegoRoute
@@ -823,6 +836,13 @@ declare module '@tanstack/react-router' {
       path: '/api/admin'
       fullPath: '/api/admin'
       preLoaderRoute: typeof ApiAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/music-search': {
+      id: '/api/music-search'
+      path: '/api/music-search'
+      fullPath: '/api/music-search'
+      preLoaderRoute: typeof ApiMusicSearchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/site-chat': {
@@ -1076,6 +1096,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   TermsandconditionsRoute: TermsandconditionsRoute,
   ApiAdminRoute: ApiAdminRoute,
+  ApiMusicSearchRoute: ApiMusicSearchRoute,
   ApiSiteChatRoute: ApiSiteChatRoute,
   AutoIdRoute: AutoIdRoute,
   AutoRegoRoute: AutoRegoRoute,

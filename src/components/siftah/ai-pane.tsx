@@ -91,7 +91,7 @@ export function SiftahAiPane({ active }: { active: boolean }) {
 
   return (
     <>
-    <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto bg-[#f4f4f5] px-3 py-4">
+    <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#f4f4f5] px-3 py-4">
       {msgs.length === 0 && (
         <div className="flex gap-2">
           <img src={SIFTAH_MARK_SRC} alt="" className="mt-0.5 size-7 shrink-0 rounded-lg" />

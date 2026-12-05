@@ -36,6 +36,7 @@ import { BrandTicker } from "@/components/brand-ticker";
 import { ShopSearch } from "@/components/shop-search";
 import { SiftahMatrixAd } from "@/components/siftah-matrix-ad";
 import { MemberToolLink, RedactedPhrase } from "@/components/member-redact";
+import { MusicDockSlot } from "@/components/youtube-music-widget";
 import { ARTWORK } from "@/lib/artwork";
 
 export const Route = createFileRoute("/")({
@@ -72,13 +73,8 @@ function Home() {
             <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-[#5cc8f2]">
               <span className="size-1.5 rounded-full bg-[#5cc8f2]" /> Siftah Solutions · NZ
             </p>
-            <h1 className="font-display text-[2.6rem] leading-[0.95] sm:text-6xl lg:text-[4.1rem]">
-              Make it.
-              <br />
-              <span className="text-[#e3121b]">Print it.</span>
-              <br />
-              <span className="siftah-sticker-text">Trade it.</span>
-            </h1>
+            <h1 className="sr-only">Siftah Solutions · looterscomputas.online</h1>
+            <MusicDockSlot />
             <p className="max-w-xl text-base text-white/75 sm:text-lg">
               <RedactedPhrase callbackURL="/plates/index.html">True-size NZ plate stickers</RedactedPhrase>, a free arcade, Mr CluedUp AI chat and a marketplace to buy, sell and swap
               tech — all in one app from Siftah Solutions, trading as looterscomputas.online.

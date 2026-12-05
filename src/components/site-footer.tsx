@@ -8,7 +8,7 @@ import { SITE_URL } from "@/lib/site";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 border-t-4 border-[#e3121b] bg-card text-foreground">
+    <footer className="mt-16 border-t-4 border-[#e3121b] bg-card pb-[var(--music-mini,0px)] text-foreground">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-8 px-4 py-10 sm:px-6">
         <div className="w-full overflow-hidden rounded-2xl border border-[#003087]/30 bg-gradient-to-r from-[#003087] via-[#009cde] to-[#003087] p-5 sm:p-6">
           <div className="flex flex-col items-center gap-3 text-center sm:flex-row sm:justify-between sm:text-left">

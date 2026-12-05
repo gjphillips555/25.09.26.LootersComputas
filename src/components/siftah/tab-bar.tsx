@@ -30,7 +30,7 @@ export function SiftahTabBar() {
   };
   return (
     <nav
-      className="siftah-safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0b0b0c]/95 backdrop-blur-md lg:hidden"
+      className="siftah-safe-bottom fixed inset-x-0 bottom-0 z-[55] border-t border-white/10 bg-[#0b0b0c]/95 backdrop-blur-md lg:hidden"
       aria-label="App tabs"
       data-testid="tab-bar"
       data-center={cfg.center}
@@ -40,7 +40,7 @@ export function SiftahTabBar() {
         <div className="flex flex-1 justify-center">
           <NavLink
             item={center}
-            className="-mt-5 flex size-16 flex-col items-center justify-center rounded-full border-4 border-[#0b0b0c] bg-[#e3121b] text-white shadow-[0_8px_24px_-6px_rgba(227,18,27,0.7)]"
+            className="relative z-10 -mt-5 flex size-16 flex-col items-center justify-center rounded-full border-4 border-[#0b0b0c] bg-[#e3121b] text-white shadow-[0_8px_24px_-6px_rgba(227,18,27,0.7)]"
             title={center.hint || center.label}
           >
             <center.icon className="size-6" strokeWidth={2.3} />
