@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { getBearerToken } from "@/lib/auth/client";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { SIFTAH_MARK_SRC } from "./brand";
+import { RedactedPhrase } from "@/components/member-redact";
 import { UserAvatar } from "./user-avatar";
 
 type Msg = { role: "user" | "assistant"; content: string };
@@ -95,7 +96,7 @@ export function SiftahAiPane({ active }: { active: boolean }) {
         <div className="flex gap-2">
           <img src={SIFTAH_MARK_SRC} alt="" className="mt-0.5 size-7 shrink-0 rounded-lg" />
           <div className="max-w-[85%] rounded-2xl rounded-tl-md bg-white px-3.5 py-2.5 text-sm shadow-sm">
-            Kia ora{firstName ? ` ${firstName}` : ""}! I'm <b>Mr CluedUp</b>. Ask me about plates, gear on the
+            Kia ora{firstName ? ` ${firstName}` : ""}! I'm <b>Mr CluedUp</b>. Ask me about <RedactedPhrase callbackURL="/plates/index.html">plates</RedactedPhrase>, gear on the
             marketplace, or anything else.
           </div>
         </div>

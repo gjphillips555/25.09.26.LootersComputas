@@ -70,7 +70,7 @@ export const APPS: NavItem[] = [
   { href: "/siftah-message", label: "Siftah Message", hint: "Opens the chat window", icon: MessageSquare, tone: "ink" },
   { href: "/forum", label: "Forum", hint: "Community den", icon: MessagesSquare, tone: "ink" },
   { href: "/account", label: "Wallet", hint: "Account & PayPal", icon: Wallet, tone: "ink" },
-  { href: "/labelmaker/", label: "Label Maker", hint: "Edit & save a show-car label", icon: Printer, external: true, tone: "ink" },
+  { href: "/labelmaker/index.html", label: "Label Maker", hint: "Edit & save a show-car label", icon: Printer, external: true, tone: "ink" },
   { href: "/prints", label: "Prints", hint: "Print studio", icon: Printer, tone: "ink" },
   { href: "/build", label: "PC Builder", hint: "Spec a custom rig", icon: Cpu, tone: "ink" },
   { href: "/overlay", label: "Overlay", hint: "Stream overlay studio", icon: Layers, tone: "ink" },
@@ -82,12 +82,24 @@ export const LEGAL: NavItem[] = [
   { href: "/storepolicy", label: "Store Policy", hint: "", icon: ShieldCheck },
 ];
 
-/** Desktop top-bar links. */
+/** Siftah Auto menu: listings, plate maker, and label maker. */
+export const AUTO_MENU: NavItem[] = [
+  { href: "/auto", label: "Auto listings", hint: "Cars for sale · list yours", icon: Car, tone: "blue" },
+  { ...PLATES, label: "Plate maker" },
+  {
+    href: "/labelmaker/index.html",
+    label: "Label maker",
+    hint: "Edit and save a show-car label",
+    icon: Printer,
+    external: true,
+    tone: "ink",
+  },
+];
+
+/** Desktop top-bar links. Auto is a dropdown rendered beside these. */
 export const TOP_LINKS: NavItem[] = [
   APPS[2], // Marketplace
-  AUTO,
   APPS[5], // Shop
-  PLATES,
   PINDROP,
   APPS[7], // Arcade
   APPS[8], // Mr CluedUp (AI)

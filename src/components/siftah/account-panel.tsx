@@ -5,6 +5,7 @@ import { GoogleSignIn } from "@/components/google-sign-in";
 import { authEnabled, signOut } from "@/lib/auth/client";
 import { hasGateSessionMarker } from "@/lib/auth/gate-session-marker";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
+import { RedactedPhrase } from "@/components/member-redact";
 import { UserAvatar } from "./user-avatar";
 
 const subscribeToNothing = () => () => {};
@@ -31,7 +32,7 @@ export function AccountPanel({ onNavigate, callbackURL = "/" }: { onNavigate?: (
           <UserAvatar user={null} className="size-11" />
           <div className="min-w-0">
             <p className="font-display text-base text-white">Welcome, guest</p>
-            <p className="text-xs text-white/60">Sign in to sell, message, play and save plates.</p>
+            <p className="text-xs text-white/60">Sign in to sell, message, play and save <RedactedPhrase callbackURL="/plates/index.html">plates</RedactedPhrase>.</p>
           </div>
         </div>
         <div className="[&_label]:text-white/70">

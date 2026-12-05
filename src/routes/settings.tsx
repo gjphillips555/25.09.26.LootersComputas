@@ -4,6 +4,7 @@ import { Check, Grid3x3, RotateCcw, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { cn } from "@/lib/utils";
+import { RedactedPhrase, useMemberAccess } from "@/components/member-redact";
 import { DEFAULT_TABBAR, TAB_IDS, TAB_ITEMS, saveTabbar, serializeTabbar, useTabbarConfig, type TabId, type TabbarConfig } from "@/lib/tabbar";
 
 export const Route = createFileRoute("/settings")({
@@ -27,6 +28,7 @@ const SLOT_NAMES = ["Left 1", "Left 2", "Right 1", "Right 2"];
 
 export function TabbarSettings() {
   const saved = useTabbarConfig();
+  const { locked } = useMemberAccess();
   const [draft, setDraft] = useState<TabbarConfig>(saved);
   useEffect(() => setDraft(saved), [saved]);
   const dirty = serializeTabbar(draft) !== serializeTabbar(saved);
@@ -55,13 +57,13 @@ export function TabbarSettings() {
       <div className="flex flex-1 justify-center">
         <span className="-mt-5 flex size-14 flex-col items-center justify-center rounded-full border-4 border-[#0b0b0c] bg-[#e3121b] text-white">
           <it.icon className="size-5" />
-          <span className="text-[8px] font-black uppercase leading-none">{it.label}</span>
+          <span className="text-[8px] font-black uppercase leading-none">{id === "plates" ? <RedactedPhrase callbackURL="/plates/index.html">{it.label}</RedactedPhrase> : it.label}</span>
         </span>
       </div>
     ) : (
       <span className="flex flex-1 flex-col items-center justify-center gap-0.5 text-[9px] font-bold uppercase text-white/70">
         <it.icon className="size-4" />
-        {it.label}
+        {id === "plates" ? <RedactedPhrase callbackURL="/plates/index.html">{it.label}</RedactedPhrase> : it.label}
       </span>
     );
   };
@@ -92,7 +94,7 @@ export function TabbarSettings() {
               <button key={id} type="button" aria-pressed={on} onClick={() => setCenter(id)} data-testid={`center-${id}`}
                 className={cn("flex flex-col items-center gap-1 rounded-2xl border-2 px-2 py-3 text-xs font-bold", on ? "border-[#e3121b] bg-[#e3121b] text-white" : "border-black/15 hover:border-[#0b0b0c]")}>
                 <it.icon className="size-5" />
-                {it.hint === "Mr CluedUp AI" ? "Mr CluedUp" : it.label}
+                {it.hint === "Mr CluedUp AI" ? "Mr CluedUp" : id === "plates" ? <RedactedPhrase callbackURL="/plates/index.html">{it.label}</RedactedPhrase> : it.label}
                 {on && <Check className="size-3.5" />}
               </button>
             );
@@ -107,7 +109,7 @@ export function TabbarSettings() {
             <label key={i} className="block text-xs font-bold text-[#55555c]">
               {SLOT_NAMES[i]}
               <select value={sid} onChange={(e) => setSlot(i, e.target.value as TabId)} data-testid={`slot-${i}`} className="mt-1 h-10 w-full rounded-xl border border-black/15 bg-white px-2 text-sm text-[#0b0b0c]">
-                {TAB_IDS.map((id) => <option key={id} value={id}>{TAB_ITEMS[id].hint === "Mr CluedUp AI" ? "Mr CluedUp" : TAB_ITEMS[id].label}</option>)}
+                {TAB_IDS.map((id) => <option key={id} value={id}>{TAB_ITEMS[id].hint === "Mr CluedUp AI" ? "Mr CluedUp" : id === "plates" && locked ? "Sign up to view" : TAB_ITEMS[id].label}</option>)}
               </select>
             </label>
           ))}
@@ -123,7 +125,7 @@ export function TabbarSettings() {
           <RotateCcw className="size-4" /> Reset to default
         </button>
       </div>
-      <p className="mt-3 text-[11px] text-[#55555c]">Default: Plates in the centre with Home, Shop, Auto and PinDrop. Stored in the first-party cookie <code>siftah_tabbar</code> for one year.</p>
+      <p className="mt-3 text-[11px] text-[#55555c]">Default: <RedactedPhrase callbackURL="/plates/index.html">Plates</RedactedPhrase> in the centre with Home, Shop, Auto and PinDrop. Stored in the first-party cookie <code>siftah_tabbar</code> for one year.</p>
     </div>
   );
 }

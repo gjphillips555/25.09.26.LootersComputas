@@ -35,6 +35,7 @@ import { SiftahLogo } from "@/components/siftah/brand";
 import { BrandTicker } from "@/components/brand-ticker";
 import { ShopSearch } from "@/components/shop-search";
 import { SiftahMatrixAd } from "@/components/siftah-matrix-ad";
+import { MemberToolLink, RedactedPhrase } from "@/components/member-redact";
 import { ARTWORK } from "@/lib/artwork";
 
 export const Route = createFileRoute("/")({
@@ -79,16 +80,16 @@ function Home() {
               <span className="siftah-sticker-text">Trade it.</span>
             </h1>
             <p className="max-w-xl text-base text-white/75 sm:text-lg">
-              True-size NZ plate stickers, a free arcade, Mr CluedUp AI chat and a marketplace to buy, sell and swap
+              <RedactedPhrase callbackURL="/plates/index.html">True-size NZ plate stickers</RedactedPhrase>, a free arcade, Mr CluedUp AI chat and a marketplace to buy, sell and swap
               tech — all in one app from Siftah Solutions, trading as looterscomputas.online.
             </p>
             <div className="flex flex-wrap gap-3">
-              <a
+              <MemberToolLink
                 href="/plates/index.html"
                 className="inline-flex items-center gap-2 rounded-2xl bg-[#e3121b] px-5 py-3 font-display text-base text-white shadow-[0_10px_30px_-10px_rgba(227,18,27,0.8)] hover:bg-[#ff2a33]"
               >
                 <CarFront className="size-5" /> Open Plate maker
-              </a>
+              </MemberToolLink>
               <Link
                 to="/sell"
                 className="inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-bold text-white hover:bg-white/10"
@@ -112,7 +113,7 @@ function Home() {
       </section>
 
       <section className="relative z-10 -mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" aria-label="Siftah apps">
-        <a
+        <MemberToolLink
           href="/plates/index.html"
           className="siftah-tile col-span-2 flex items-center gap-4 rounded-3xl border-2 border-[#0b0b0c] bg-[#e3121b] p-4 text-white shadow-[5px_5px_0_#0b0b0c] sm:col-span-3 lg:col-span-2 lg:row-span-2 lg:flex-col lg:items-start lg:justify-between lg:p-5"
         >
@@ -123,7 +124,7 @@ function Home() {
             <span className="block font-display text-2xl leading-tight">Plate maker</span>
             <span className="block text-sm text-white/85">360×124 mm · 78 mm characters · print-ready PDF</span>
           </span>
-        </a>
+        </MemberToolLink>
         <AppTile to="/arcade" icon={Gamepad2} label="Arcade" hint="Free games" tone="blue" />
         <AppTile href="/siftah/" icon={Sparkles} label="Mr CluedUp" hint="AI chat & create" tone="red" />
         <AppTile to="/shop" icon={ShoppingBag} label="Shop" hint="Browse gear" />
@@ -231,7 +232,7 @@ function Home() {
             <p className="text-sm text-white/70">Trade · Swap · Sell · Buy · Forum · Feedback</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link to="/hidden/forum" className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/20">Open Forum</Link>
+            <a href="/hidden/forum" className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/20">Open Forum</a>
             <Link to="/siftah-message" className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/20">Siftah Message</Link>
             <Link to="/login" className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/25">Not yet a member? Sign Up</Link>
             <Link to="/sell" className="rounded-full bg-[#e3121b] px-3 py-1.5 text-xs font-bold text-[#ffffff] hover:bg-[#ff2a33]">List an item</Link>
@@ -282,9 +283,9 @@ function Home() {
           <Link to="/sell" className="rounded-xl border border-border bg-card px-5 py-2.5 text-sm font-semibold hover:bg-secondary">List something</Link>
         </div>
         <SiftahLogo className="h-28 w-auto max-w-[360px] sm:h-36 sm:max-w-[480px]" />
-        <Link to="/siftah" className="inline-flex items-center justify-center rounded-xl p-2 transition hover:scale-[1.03]" aria-label="Open Siftah Mobile">
+        <a href="/siftah/" className="inline-flex items-center justify-center rounded-xl p-2 transition hover:scale-[1.03]" aria-label="Open Siftah Mobile">
           <img src="/siftah-mobile-logo.svg" alt="Siftah Mobile" className="h-28 w-auto max-w-[180px] object-contain" loading="lazy" />
-        </Link>
+        </a>
       </div>
     </AppShell>
   );

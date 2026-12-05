@@ -1,13 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
-import { Grid3x3, Search, Wallet, X } from "lucide-react";
+import { Car, ChevronDown, Grid3x3, Home, Search, Wallet, X } from "lucide-react";
 import { ShopSearch } from "@/components/shop-search";
+import { useMemberAccess } from "@/components/member-redact";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { ARTWORK } from "@/lib/artwork";
 import { cn } from "@/lib/utils";
 import { AccountPanel } from "./account-panel";
 import { SiftahLogo, SIFTAH_LOGO_SRC } from "./brand";
-import { APPS, LEGAL, PLATES, TOP_LINKS, isActive, type NavItem } from "./nav";
+import { APPS, AUTO_MENU, LEGAL, PLATES, TOP_LINKS, isActive, type NavItem } from "./nav";
 import { NavLink } from "./nav-link";
 import { UserAvatar } from "./user-avatar";
 
@@ -25,7 +26,7 @@ const TILE_TONE: Record<NonNullable<NavItem["tone"]>, string> = {
 function HeaderLogo() {
   return (
     <span
-      className="relative z-10 inline-flex h-[60px] w-[168px] items-center justify-start overflow-hidden sm:h-16 sm:w-[184px]"
+      className="relative z-10 inline-flex h-[78px] w-[168px] items-center justify-start sm:h-[108px] sm:w-[248px] xl:h-[118px] xl:w-[280px]"
       aria-label="Looters Computas · Siftah Solutions"
     >
       {/* Looters Computas (orange) */}
@@ -102,12 +103,113 @@ function HeaderLogo() {
   );
 }
 
+function AutoMenu({
+  pathname,
+  compact = false,
+  align = "left",
+}: {
+  pathname: string;
+  compact?: boolean;
+  align?: "left" | "right";
+}) {
+  const { locked } = useMemberAccess();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const active = AUTO_MENU.some((item) => isActive(pathname, item.href));
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (event: PointerEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  if (locked) {
+    return (
+      <NavLink
+        item={AUTO_MENU[0]}
+        className={cn(
+          "inline-flex items-center gap-1 whitespace-nowrap rounded-full font-bold transition",
+          compact ? "h-9 px-2 text-xs sm:h-10 sm:px-2.5" : "px-2 py-2 text-xs xl:px-3 xl:text-sm",
+          "text-white/75",
+        )}
+      >
+        <Car className="size-4" strokeWidth={2.2} />
+        <span className={compact ? "hidden min-[480px]:inline" : undefined}>Auto</span>
+        <ChevronDown className="size-3.5" />
+      </NavLink>
+    );
+  }
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-label="Auto menu"
+        onClick={() => setOpen((value) => !value)}
+        className={cn(
+          "inline-flex items-center gap-1 whitespace-nowrap rounded-full font-bold transition",
+          compact ? "h-9 px-2 text-xs sm:h-10 sm:px-2.5" : "px-2 py-2 text-xs xl:px-3 xl:text-sm",
+          active || open ? "bg-white text-[#0b0b0c]" : "text-white/75 hover:bg-white/10 hover:text-white",
+        )}
+      >
+        <Car className="size-4" strokeWidth={2.2} />
+        <span className={compact ? "hidden min-[480px]:inline" : undefined}>Auto</span>
+        <ChevronDown className={cn("size-3.5 transition", open && "rotate-180")} />
+      </button>
+      {open ? (
+        <div
+          role="menu"
+          className={cn(
+            "absolute top-full z-50 mt-2 w-60 rounded-2xl border border-white/10 bg-[#141416] p-1.5 text-white shadow-2xl",
+            align === "right" ? "right-0" : "left-0",
+          )}
+        >
+          {AUTO_MENU.map((item) => (
+            <NavLink
+              key={item.href}
+              item={item}
+              onClick={() => setOpen(false)}
+              className={cn(
+                "block rounded-xl px-3 py-2.5 hover:bg-white/10",
+                isActive(pathname, item.href) && "bg-white/10",
+              )}
+            >
+              <span className="flex items-center gap-2 text-sm font-bold">
+                <item.icon className="size-4 shrink-0" strokeWidth={2.2} />
+                {item.label}
+              </span>
+              <span className="mt-0.5 block pl-6 text-xs text-white/55">{item.hint}</span>
+            </NavLink>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 /** App-style top bar (black, animated brand logo) + slide-out app drawer. */
 export function SiftahAppBar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [credits, setCredits] = useState<number | null>(null);
   const { user, isPending } = useCurrentUserState();
+  const { locked } = useMemberAccess();
   const { pathname, searchStr } = useLocation();
 
   useEffect(() => {
@@ -171,36 +273,49 @@ export function SiftahAppBar() {
   return (
     <>
       <header className="sticky top-0 z-40 overflow-visible bg-[#0b0b0c] text-white shadow-[0_6px_24px_-12px_rgba(0,0,0,0.6)]">
-        <div className="relative mx-auto flex h-[68px] max-w-6xl items-center gap-3 overflow-visible px-3 sm:h-[72px] sm:px-6">
-          <Link to="/" className="flex shrink-0 items-center" aria-label="Home">
-            <HeaderLogo />
+        <div className="relative mx-auto flex h-[64px] max-w-6xl items-center gap-1 overflow-visible pr-2 pl-[11.6rem] sm:h-[72px] sm:gap-2 sm:pr-5 sm:pl-[17.4rem] xl:pl-[19.6rem]">
+          <Link to="/" className="absolute top-0 left-1 z-30 sm:left-3" aria-label="Looters Computas home">
+            <span className="flex rounded-b-2xl border border-transparent bg-transparent px-2 pt-1.5 pb-3 shadow-none">
+              <HeaderLogo />
+            </span>
           </Link>
 
-          <nav className="ml-2 hidden items-center gap-0.5 lg:flex" aria-label="Main">
-            {TOP_LINKS.map((item) => {
+          <nav className="hidden min-w-0 items-center gap-0.5 lg:flex" aria-label="Main">
+            {TOP_LINKS.map((item, index) => {
               const active = isActive(pathname, item.href);
-              const featured = item === PLATES;
               return (
-                <NavLink
-                  key={item.href}
-                  item={item}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-bold transition xl:px-3 xl:text-sm",
-                    featured
-                      ? "bg-[#e3121b] text-white hover:bg-[#ff2a33]"
-                      : active
+                <span key={item.href} className="contents">
+                  <NavLink
+                    item={item}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2 text-xs font-bold transition xl:px-3 xl:text-sm",
+                      active
                         ? "bg-white text-[#0b0b0c]"
                         : "text-white/75 hover:bg-white/10 hover:text-white",
-                  )}
-                >
-                  <item.icon className="size-4" strokeWidth={2.2} />
-                  {item.label}
-                </NavLink>
+                    )}
+                  >
+                    <item.icon className="hidden size-4 2xl:block" strokeWidth={2.2} />
+                    {item.label}
+                  </NavLink>
+                  {index === 0 ? <AutoMenu pathname={pathname} /> : null}
+                </span>
               );
             })}
           </nav>
 
-          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+          <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
+            {pathname !== "/" ? (
+              <NavLink
+                item={{ href: "/", label: "Home", hint: "Marketplace", icon: Home }}
+                className="inline-flex h-9 items-center gap-1 rounded-full bg-white px-2.5 text-xs font-black text-[#0b0b0c] sm:h-10"
+              >
+                <Home className="size-4" strokeWidth={2.4} />
+                <span className="hidden sm:inline">Home</span>
+              </NavLink>
+            ) : null}
+            <div className="lg:hidden">
+              <AutoMenu pathname={pathname} compact align="right" />
+            </div>
             {/* Credits balance – visible when signed in */}
             {user && (
               <Link
@@ -215,7 +330,13 @@ export function SiftahAppBar() {
 
             <button
               type="button"
-              onClick={() => setSearchOpen((v) => !v)}
+              onClick={() => {
+                if (locked) {
+                  window.location.assign(`/login?callbackURL=${encodeURIComponent(pathname + (searchStr || ""))}`);
+                  return;
+                }
+                setSearchOpen((v) => !v);
+              }}
               className="inline-flex size-10 items-center justify-center rounded-full text-white/80 hover:bg-white/10 hover:text-white"
               aria-label={searchOpen ? "Close search" : "Search marketplace"}
               aria-expanded={searchOpen}
@@ -237,7 +358,7 @@ export function SiftahAppBar() {
               aria-label={user ? "Account and app menu" : "Sign in and app menu"}
             >
               {isPending ? (
-                <span className="size-10 animate-pulse rounded-full bg-white/10" />
+                <UserAvatar user={null} className="size-10" />
               ) : (
                 <UserAvatar user={user} className="size-10" />
               )}
