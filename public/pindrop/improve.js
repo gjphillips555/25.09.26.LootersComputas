@@ -233,6 +233,13 @@
         g.appendChild(b);
       });
     }
+    var iconGrid = $("emojiGrid");
+    if (iconGrid) {
+      var allowedIcons = QUICK_TYPES.map(function (t) { return t.emoji; });
+      Array.prototype.forEach.call(iconGrid.querySelectorAll("button"), function (button) {
+        button.hidden = allowedIcons.indexOf((button.textContent || "").trim()) < 0;
+      });
+    }
 
     var listFilter = "active";
     function applyListFilters() {
