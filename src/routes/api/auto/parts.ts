@@ -14,6 +14,24 @@ function s(value: unknown, max = 500) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
+function publicPartDescription(value: unknown, supplier: unknown) {
+  let description = s(value, 3000);
+  const supplierName = s(supplier, 160).toLowerCase();
+  if (supplierName) {
+    let position = description.toLowerCase().indexOf(supplierName);
+    while (position !== -1) {
+      description = description.slice(0, position) + description.slice(position + supplierName.length);
+      position = description.toLowerCase().indexOf(supplierName);
+    }
+  }
+  return description
+    .replace(/\bby\s*\./gi, "")
+    .replace(/Supplier listing only:\s*/gi, "Availability, exact fitment, condition, price, warranty and delivery are confirmed before ordering. ")
+    .replace(/\s+([,.])/g, "$1")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
 export const Route = createFileRoute("/api/auto/parts")({
   server: {
     handlers: {
@@ -22,7 +40,8 @@ export const Route = createFileRoute("/api/auto/parts")({
         await ensureTables(sql);
         const op = new URL(request.url).searchParams.get("op") || "catalogue";
         if (op === "catalogue") {
-          const items = await sql.query("select id,title,make,model,coalesce(category,'Other') as category,coalesce(source_region,'New Zealand') as source_region,description,image_url,part_number,vehicle_year_from,vehicle_year_to,engine,variant,condition,fitment_notes,round((supplier_cost+delivery_cost)*1.25,2)::float as price_nzd,stock_checked_at from looters_auto_parts where status='active' order by created_at desc limit 5000");
+          const rows = await sql.query("select id,title,make,model,coalesce(category,'Other') as category,coalesce(source_region,'New Zealand') as source_region,description,image_url,part_number,vehicle_year_from,vehicle_year_to,engine,variant,condition,fitment_notes,supplier_name as _supplier_name,round((supplier_cost+delivery_cost)*1.25,2)::float as price_nzd,stock_checked_at from looters_auto_parts where status='active' order by created_at desc limit 5000");
+          const items = rows.map(({ _supplier_name, ...part }) => ({ ...part, description: publicPartDescription(part.description, _supplier_name) }));
           return json({ items });
         }
         const admin = await getAdminAccess().catch(() => null);
