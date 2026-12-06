@@ -19,8 +19,8 @@
 <meta property="og:description" content="Offline map pins for radars, lost tools and gear — share with your crew.">
 <meta property="og:image" content="https://www.looterscomputas.online/brand/pindrop-icon-512.png">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css" crossorigin="anonymous">
-<link rel="stylesheet" href="/pindrop/app.css?v=4">
-<link rel="stylesheet" href="/pindrop/improve.css?v=4">
+<link rel="stylesheet" href="/pindrop/app.css?v=5">
+<link rel="stylesheet" href="/pindrop/improve.css?v=5">
 </head>
 <body>
 <script src="/site-header.js" defer></script>
@@ -29,10 +29,10 @@
     <a class="pd-home" href="/" title="Back to Siftah Solutions" aria-label="Back to Siftah Solutions">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
-    <img class="pd-logo" src="/brand/pindrop-icon-192.png" alt="" width="36" height="36">
-    <div class="pd-title"><b>Pin<span>Drop</span></b><small>by Siftah Solutions</small></div>
+    <a class="pd-brand" href="/" aria-label="Siftah Solutions home"><img src="/brand/siftah-solutions-logo.svg" alt="Siftah Solutions"></a><div class="pd-title"><b>PinDrop</b></div>
     <span id="netBadge" class="pd-net" title="Connection status">Online</span>
     <button id="btnInstallTop" class="pd-chip pd-chip-red" hidden>Install</button>
+    <button id="btnStartMenu" class="pd-icon-btn" title="Start menu" aria-label="Open start menu">☰</button>
     <button id="btnList" class="pd-icon-btn" title="My pins" aria-label="My pins">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
       <i id="pinCount" class="pd-count">0</i>
@@ -139,11 +139,11 @@
   </section>
 
   <section id="welcome" class="pd-card pd-card-center" hidden aria-label="Welcome">
-    <img src="/brand/pindrop-icon-512.png" alt="Siftah PinDrop" width="96" height="96">
-    <h3>Kia ora! Welcome to PinDrop</h3>
-    <p>Mark speed radars, lost tools and gear for workmates to collect. Pins stay on your phone and the app works offline after this visit.</p>
-    <button id="btnWelcome" class="pd-btn pd-btn-red">Get started</button>
-    <p class="pd-small">Get started also saves a light NZ overview map for offline use. Zoom into your work area and tap ⬇ to save street detail.</p>
+    <img class="pd-start-logo" src="/brand/siftah-solutions-logo.svg" alt="Siftah Solutions">
+    <p class="pd-start-kicker">SIFTAH SOLUTIONS PRESENTS</p><h3>PinDrop start menu</h3>
+    <p>Save and share map pins with your crew. Your pins stay on this device and can be used offline after saving an area.</p>
+    <div class="pd-start-actions"><button id="btnWelcome" class="pd-btn pd-btn-red">Open map</button><button id="btnStartPins" class="pd-btn">My pins</button><button id="btnStartOffline" class="pd-btn">Save area offline</button></div>
+    <p class="pd-small">Tap the map to place a pin. Choose one of five icons, add a short label, then save or share it.</p>
   </section>
 
   <section id="offlineDlg" class="pd-card pd-card-center" hidden aria-label="Save for offline">
@@ -170,7 +170,7 @@
   <div id="toast" class="pd-toast" role="status" aria-live="polite" hidden></div>
 </div>
 <script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js" crossorigin="anonymous"></script>
-<script src="/pindrop/app.js?v=4"></script>
-<script src="/pindrop/improve.js?v=4"></script>
+<script src="/pindrop/app.js?v=5"></script>
+<script src="/pindrop/improve.js?v=5"></script>
 </body>
 </html>
