@@ -7,12 +7,11 @@
   var STYLE_LIGHT = "https://tiles.openfreemap.org/styles/liberty";
   var STYLE_DARK = "https://tiles.openfreemap.org/styles/dark";
   var QUICK_TYPES = [
-    { id: "radar", emoji: "🚨", label: "Speed radar", color: "#e3121b" },
+    { id: "place", emoji: "📍", label: "Place", color: "#e3121b" },
     { id: "tool", emoji: "🔧", label: "Tool", color: "#ff8a00" },
-    { id: "gear", emoji: "🧰", label: "Gear pickup", color: "#1f9fd6" },
+    { id: "vehicle", emoji: "🚗", label: "Vehicle", color: "#1f9fd6" },
     { id: "hazard", emoji: "⚠️", label: "Hazard", color: "#ffd400" },
-    { id: "meet", emoji: "📍", label: "Meet here", color: "#1aa34a" },
-    { id: "park", emoji: "🅿️", label: "Parking", color: "#8b2be2" }
+    { id: "meet", emoji: "⭐", label: "Meet / favourite", color: "#1aa34a" }
   ];
   var LS_PINS = "pindrop.pins.v1";
 
@@ -177,6 +176,13 @@
 
     bindAll();
     watchModals();
+    var startMenu = $("welcome");
+    var startButton = $("btnStartMenu");
+    if (startButton && startMenu) startButton.addEventListener("click", function () { startMenu.hidden = false; syncModalClass(); });
+    var startPins = $("btnStartPins");
+    if (startPins) startPins.addEventListener("click", function () { startMenu.hidden = true; var b = $("btnList"); if (b) b.click(); syncModalClass(); });
+    var startOffline = $("btnStartOffline");
+    if (startOffline) startOffline.addEventListener("click", function () { startMenu.hidden = true; var b = $("btnOffline"); if (b) b.click(); syncModalClass(); });
 
     var mapEl = document.getElementById("map");
     if (mapEl) {
