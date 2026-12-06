@@ -6,9 +6,11 @@ export const Route = createFileRoute("/admin/parts-import")({ component: PartsIm
 
 type ImportRow = {
   id?: string; title: string; make?: string; model?: string; description?: string;
-  category?: string; sourceRegion?: string; supplier: string; supplierUrl?: string;
-  cost: number; delivery: number; imageUrl?: string; imagePermission?: boolean;
-  publish?: boolean; stockConfirmed?: boolean;
+  category?: string; sourceRegion?: string; partNumber?: string; yearFrom?: number | null;
+  yearTo?: number | null; engine?: string; variant?: string; condition?: string;
+  fitmentNotes?: string; sourceSystem?: string; sourceListingId?: string;
+  supplier: string; supplierUrl?: string; cost: number; delivery: number;
+  imageUrl?: string; imagePermission?: boolean; publish?: boolean; stockConfirmed?: boolean;
 };
 type ImportResult = { row: number; ok: boolean; id?: string; error?: string };
 
@@ -50,6 +52,15 @@ function rowsFromCsv(input: string): ImportRow[] {
     description: get(row, "description", ["details"]) || undefined,
     category: get(row, "category") || "Other",
     sourceRegion: get(row, "sourceregion", ["region"]) || "New Zealand",
+    partNumber: get(row, "partnumber", ["oepartnumber", "oemnumber"]) || undefined,
+    yearFrom: get(row, "yearfrom", ["yearstart"]) ? Number(get(row, "yearfrom", ["yearstart"])) : null,
+    yearTo: get(row, "yearto", ["yearend"]) ? Number(get(row, "yearto", ["yearend"])) : null,
+    engine: get(row, "engine") || undefined,
+    variant: get(row, "variant", ["series"]) || undefined,
+    condition: get(row, "condition") || "Unknown",
+    fitmentNotes: get(row, "fitmentnotes", ["fitment"]) || undefined,
+    sourceSystem: get(row, "sourcesystem", ["source"]) || "Manual",
+    sourceListingId: get(row, "sourcelistingid", ["externalid", "listingid"]) || undefined,
     supplier: get(row, "supplier", ["suppliername"]),
     supplierUrl: get(row, "supplierurl", ["sourceurl"]) || undefined,
     cost: Number(get(row, "cost", ["suppliercost"])),
@@ -114,11 +125,11 @@ function PartsImportPage() {
     <header className="rounded-2xl bg-[#09090c] p-5 text-white"><p className="text-xs font-black uppercase tracking-widest text-red-400">Looters Autoparts · Admin</p><h1 className="mt-2 text-3xl font-black">Bulk catalogue importer</h1><p className="mt-2 max-w-2xl text-sm text-white/70">Load up to 5,000 supplier part records from CSV. Imports run in batches of 500 and remain drafts until you explicitly confirm stock and publish.</p><Link to="/admin" className="mt-4 inline-block text-sm underline">← Back to Admin Toolbox</Link></header>
     <section className="rounded-2xl border border-border bg-card p-5">
       <h2 className="text-lg font-bold">1. Select a CSV file</h2>
-      <p className="mt-1 text-sm text-muted-foreground">Use the template columns: title, make, model, description, category, sourceRegion, supplier, supplierUrl, cost, delivery, imageUrl, imagePermission, publish, stockConfirmed.</p>
+      <p className="mt-1 text-sm text-muted-foreground">Use the template columns: title, make, model, yearFrom, yearTo, engine, variant, partNumber, condition, fitmentNotes, description, category, sourceRegion, sourceSystem, sourceListingId, supplier, supplierUrl, cost, delivery, imageUrl, imagePermission, publish, stockConfirmed.</p>
       <label className="mt-4 flex cursor-pointer flex-col items-center rounded-xl border-2 border-dashed border-border p-8 text-center hover:bg-secondary/40"><span className="text-3xl">📄</span><span className="mt-2 font-bold">Choose parts CSV</span><span className="mt-1 text-xs text-muted-foreground">CSV only · up to 5,000 rows</span><input type="file" accept=".csv,text/csv" className="sr-only" onChange={chooseFile}/></label>
       {fileName && <p className="mt-3 text-sm font-semibold">{fileName} · {rows.length.toLocaleString()} rows ready</p>}
     </section>
-    {rows.length > 0 && <section className="rounded-2xl border border-border bg-card p-5"><div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-bold">2. Preview before import</h2><span className="text-xs text-muted-foreground">{rows.length.toLocaleString()} rows</span></div><p className="mt-1 text-xs text-muted-foreground">All imported rows start as drafts unless both publish and stockConfirmed are set to true. Supplier cost and supplier details are never shown in the public catalogue.</p><div className="mt-3 overflow-x-auto"><table className="w-full min-w-[640px] text-left text-xs"><thead><tr className="border-b border-border text-muted-foreground">{["Part","Vehicle","Category","Region","Supplier","Cost","Publish"].map((h)=><th key={h} className="p-2">{h}</th>)}</tr></thead><tbody>{rows.slice(0,12).map((r,i)=><tr key={i} className="border-b border-border/60"><td className="p-2 font-semibold">{r.title||"—"}</td><td className="p-2">{[r.make,r.model].filter(Boolean).join(" ")||"—"}</td><td className="p-2">{r.category}</td><td className="p-2">{r.sourceRegion}</td><td className="p-2">{r.supplier||"—"}</td><td className="p-2">{Number.isFinite(r.cost)?r.cost.toFixed(2):"Invalid"}</td><td className="p-2">{r.publish&&r.stockConfirmed?"Yes":"Draft"}</td></tr>)}</tbody></table></div>{rows.length>12&&<p className="mt-2 text-xs text-muted-foreground">Showing first 12 rows only.</p>}<button disabled={busy} onClick={importRows} className="mt-5 rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{busy?"Importing…":"Import "+rows.length.toLocaleString()+" parts"}</button></section>}
+    {rows.length > 0 && <section className="rounded-2xl border border-border bg-card p-5"><div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-bold">2. Preview before import</h2><span className="text-xs text-muted-foreground">{rows.length.toLocaleString()} rows</span></div><p className="mt-1 text-xs text-muted-foreground">All imported rows start as drafts unless both publish and stockConfirmed are set to true. Part numbers and vehicle fitment are searchable. Supplier costs and supplier details remain private. Imports stay drafts until stock and fitment are confirmed.</p><div className="mt-3 overflow-x-auto"><table className="w-full min-w-[640px] text-left text-xs"><thead><tr className="border-b border-border text-muted-foreground">{["Part","Vehicle","Category","Region","Supplier","Cost","Publish"].map((h)=><th key={h} className="p-2">{h}</th>)}</tr></thead><tbody>{rows.slice(0,12).map((r,i)=><tr key={i} className="border-b border-border/60"><td className="p-2 font-semibold">{r.title||"—"}</td><td className="p-2">{[r.make,r.model].filter(Boolean).join(" ")||"—"}</td><td className="p-2">{r.category}</td><td className="p-2">{r.sourceRegion}</td><td className="p-2">{r.supplier||"—"}</td><td className="p-2">{Number.isFinite(r.cost)?r.cost.toFixed(2):"Invalid"}</td><td className="p-2">{r.publish&&r.stockConfirmed?"Yes":"Draft"}</td></tr>)}</tbody></table></div>{rows.length>12&&<p className="mt-2 text-xs text-muted-foreground">Showing first 12 rows only.</p>}<button disabled={busy} onClick={importRows} className="mt-5 rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{busy?"Importing…":"Import "+rows.length.toLocaleString()+" parts"}</button></section>}
     {(busy||results.length>0)&&<section className="rounded-2xl border border-border bg-card p-5"><h2 className="font-bold">Import results</h2><p className="mt-1 text-sm text-muted-foreground">{done.toLocaleString()} / {total.toLocaleString()} processed · {successful.toLocaleString()} imported · {failed.toLocaleString()} failed</p><div className="mt-3 h-2 overflow-hidden rounded-full bg-secondary"><div className="h-full bg-red-600 transition-all" style={{width:total?((done/total)*100)+"%":"0%"}}/></div>{results.filter(r=>!r.ok).slice(0,30).map(r=><p key={r.row} className="mt-2 text-xs text-red-500">Row {r.row}: {r.error}</p>)}</section>}
     {error&&<p role="alert" className="rounded-xl bg-red-500/10 p-3 text-sm text-red-500">{error}</p>}
   </main>;
