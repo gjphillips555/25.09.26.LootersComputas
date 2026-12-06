@@ -22,7 +22,7 @@ export const Route = createFileRoute("/api/auto/parts")({
         await ensureTables(sql);
         const op = new URL(request.url).searchParams.get("op") || "catalogue";
         if (op === "catalogue") {
-          const items = await sql.query("select id,title,make,model,coalesce(category,'Other') as category,coalesce(source_region,'New Zealand') as source_region,description,image_url,round((supplier_cost+delivery_cost)*1.25,2)::float as price_nzd,stock_checked_at from looters_auto_parts where status='active' order by created_at desc limit 5000");
+          const items = await sql.query("select id,title,make,model,coalesce(category,'Other') as category,coalesce(source_region,'New Zealand') as source_region,description,image_url,part_number,vehicle_year_from,vehicle_year_to,engine,variant,condition,fitment_notes,round((supplier_cost+delivery_cost)*1.25,2)::float as price_nzd,stock_checked_at from looters_auto_parts where status='active' order by created_at desc limit 5000");
           return json({ items });
         }
         const admin = await getAdminAccess().catch(() => null);
@@ -88,7 +88,24 @@ export const Route = createFileRoute("/api/auto/parts")({
             const permission = row.imagePermission === true;
             const sourceRegion = s(row.sourceRegion, 40) || "New Zealand";
             const category = s(row.category, 80) || "Other";
+            const partNumber = s(row.partNumber, 100);
+            const yearFrom = row.yearFrom == null || row.yearFrom === "" ? null : Number(row.yearFrom);
+            const yearTo = row.yearTo == null || row.yearTo === "" ? null : Number(row.yearTo);
+            const condition = s(row.condition, 30) || "Unknown";
+            const engine = s(row.engine, 100);
+            const variant = s(row.variant, 120);
+            const fitmentNotes = s(row.fitmentNotes, 1200);
+            const sourceSystem = s(row.sourceSystem, 40) || "Manual";
+            const sourceListingId = s(row.sourceListingId, 180);
             const publish = row.publish === true && row.stockConfirmed === true;
+            if ((yearFrom !== null && (!Number.isInteger(yearFrom) || yearFrom < 1950 || yearFrom > 2100)) || (yearTo !== null && (!Number.isInteger(yearTo) || yearTo < 1950 || yearTo > 2100)) || (yearFrom !== null && yearTo !== null && yearFrom > yearTo)) {
+              results.push({ row: index + 1, ok: false, error: "Vehicle year range is invalid." });
+              continue;
+            }
+            if (!["New", "Used", "Reconditioned", "Unknown"].includes(condition)) {
+              results.push({ row: index + 1, ok: false, error: "Condition must be New, Used, Reconditioned or Unknown." });
+              continue;
+            }
             if (!title || !supplier || !Number.isFinite(cost) || cost < 0 || !Number.isFinite(delivery) || delivery < 0) {
               results.push({ row: index + 1, ok: false, error: "Title, supplier, and valid non-negative supplier/delivery costs are required." });
               continue;
@@ -102,13 +119,13 @@ export const Route = createFileRoute("/api/auto/parts")({
               continue;
             }
             const suppliedId = s(row.id, 40);
-            const fingerprint = [supplier.toLowerCase(), title.toLowerCase(), make.toLowerCase(), model.toLowerCase(), sourceRegion.toLowerCase()].join("|");
+            const fingerprint = sourceListingId ? [sourceSystem.toLowerCase(), sourceListingId].join("|") : [supplier.toLowerCase(), title.toLowerCase(), make.toLowerCase(), model.toLowerCase(), sourceRegion.toLowerCase()].join("|");
             const id = suppliedId || "imp-" + createHash("sha256").update(fingerprint).digest("hex").slice(0, 32);
             const status = publish ? "active" : "draft";
             try {
               await sql.query(
-                "insert into looters_auto_parts(id,title,make,model,description,image_url,image_permission,supplier_name,supplier_url,supplier_cost,delivery_cost,stock_checked_at,status,category,source_region) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,case when $12='active' then now() else null end,$12,$13,$14) on conflict(id) do update set title=excluded.title,make=excluded.make,model=excluded.model,description=excluded.description,image_url=excluded.image_url,image_permission=excluded.image_permission,supplier_name=excluded.supplier_name,supplier_url=excluded.supplier_url,supplier_cost=excluded.supplier_cost,delivery_cost=excluded.delivery_cost,stock_checked_at=case when excluded.status='active' then now() else null end,status=excluded.status,category=excluded.category,source_region=excluded.source_region,updated_at=now()",
-                [id, title, make || null, model || null, s(row.description, 3000), image || null, permission, supplier, s(row.supplierUrl, 1000) || null, cost, delivery, status, category, sourceRegion]
+                "insert into looters_auto_parts(id,title,make,model,description,image_url,image_permission,supplier_name,supplier_url,supplier_cost,delivery_cost,stock_checked_at,status,category,source_region,part_number,vehicle_year_from,vehicle_year_to,engine,variant,condition,fitment_notes,source_system,source_listing_id,last_seen_at,source_checked_at) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,case when $12='active' then now() else null end,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,now(),now()) on conflict(id) do update set title=excluded.title,make=excluded.make,model=excluded.model,description=excluded.description,image_url=excluded.image_url,image_permission=excluded.image_permission,supplier_name=excluded.supplier_name,supplier_url=excluded.supplier_url,supplier_cost=excluded.supplier_cost,delivery_cost=excluded.delivery_cost,stock_checked_at=case when excluded.status='active' then now() else null end,status=excluded.status,category=excluded.category,source_region=excluded.source_region,part_number=excluded.part_number,vehicle_year_from=excluded.vehicle_year_from,vehicle_year_to=excluded.vehicle_year_to,engine=excluded.engine,variant=excluded.variant,condition=excluded.condition,fitment_notes=excluded.fitment_notes,source_system=excluded.source_system,source_listing_id=excluded.source_listing_id,last_seen_at=now(),source_checked_at=now(),updated_at=now()",
+                [id, title, make || null, model || null, s(row.description, 3000), image || null, permission, supplier, s(row.supplierUrl, 1000) || null, cost, delivery, status, category, sourceRegion, partNumber || null, yearFrom, yearTo, engine || null, variant || null, condition, fitmentNotes || null, sourceSystem, sourceListingId || null]
               );
               results.push({ row: index + 1, id, ok: true });
             } catch {
