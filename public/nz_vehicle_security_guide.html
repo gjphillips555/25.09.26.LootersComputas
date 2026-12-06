@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NZ Vehicle Security Guide – Immobiliser & Door Alarm</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #1a1d27;
+      --border: #2a2e3b;
+      --text: #e8eaed;
+      --muted: #9aa0a6;
+      --accent: #ff6b35;
+      --green: #34d399;
+      --red: #f87171;
+      --yellow: #fbbf24;
+      --blue: #60a5fa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 1.5rem; margin-bottom: 6px; }
+    header p { color: var(--muted); font-size: 0.95rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 { font-size: 1.1rem; margin-bottom: 12px; }
+    .search-box {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #12151e;
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 16px;
+    }
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .filter-btn {
+      background: #12151e;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .yes { color: var(--green); font-weight: 600; }
+    .no { color: var(--red); font-weight: 600; }
+    .mixed { color: var(--yellow); font-weight: 600; }
+    .note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 12px;
+      line-height: 1.45;
+    }
+    .key-box {
+      background: #12151e;
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+    .legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+    footer {
+      text-align: center;
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    @media (max-width: 600px) {
+      body { padding: 12px; }
+      table { font-size: 0.8rem; }
+      th, td { padding: 8px 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🔐 NZ Vehicle Security Guide</h1>
+      <p>Factory immobiliser & door-open alarm status for common New Zealand vehicles</p>
+    </header>
+    <div class="card">
+      <div class="key-box">
+        <strong>Important NZ context:</strong> New Zealand has <em>no legal requirement</em> for factory immobilisers (unlike the UK or Australia in certain periods). Almost all modern NZ-new cars have one, but many Japanese Domestic Market (JDM) imports do not, or have weaker systems. Factory horn/siren alarms that sound when a door is opened are even less common and usually limited to higher trims or later model years.
+      </div>
+      <input type="text" class="search-box" id="search" placeholder="Search make or model (e.g. Aqua, Hilux, Ranger…)" />
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="toyota">Toyota</button>
+        <button class="filter-btn" data-filter="ford">Ford</button>
+        <button class="filter-btn" data-filter="mazda">Mazda</button>
+        <button class="filter-btn" data-filter="nissan">Nissan</button>
+        <button class="filter-btn" data-filter="other">Other</button>
+      </div>
+      <div class="legend">
+        <span><span class="yes">Yes</span> = Usually present</span>
+        <span><span class="no">No</span> = Usually absent</span>
+        <span><span class="mixed">Mixed</span> = Depends on trim / year / NZ-new vs JDM</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="securityTable">
+          <thead>
+            <tr>
+              <th>Make / Model</th>
+              <th>Factory Immobiliser</th>
+              <th>Horn / Siren Alarm on Door Open</th>
+              <th>Notes (NZ)</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <p class="note">
+        Data compiled from NZ specialist sources (vehiclesecurity.co.nz), manufacturer specs, and common NZ fleet patterns. Always verify the specific vehicle — trim level, year, and whether it is NZ-new or a JDM import make a big difference.
+      </p>
+    </div>
+    <div class="card">
+      <h2>Quick Rules of Thumb</h2>
+      <ul style="padding-left:18px; font-size:0.9rem;">
+        <li style="margin-bottom:8px;"><strong>NZ-new vehicles from ~2010 onward</strong> — Almost always have a factory immobiliser. Factory horn alarm is more common on mid/high trims and later years.</li>
+        <li style="margin-bottom:8px;"><strong>JDM (Japanese) imports</strong> — Frequently lack a proper factory horn alarm. Immobiliser presence varies; many older or base models have none or a weaker system.</li>
+        <li style="margin-bottom:8px;"><strong>Commercial base models</strong> (Workmate, XL, GLX, etc.) — Often immobiliser only, no factory perimeter alarm.</li>
+        <li style="margin-bottom:8px;"><strong>Higher trims / SR5 / Limited / ZR</strong> — More likely to have a factory alarm that sounds the horn or a dedicated siren.</li>
+        <li style="margin-bottom:8px;"><strong>How to test</strong> — Lock with the remote fob, wait 30+ seconds, then open a door with the metal key blade or interior handle. If the horn/siren sounds, a perimeter alarm is armed.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>High-Theft Models – Extra Attention</h2>
+      <p style="font-size:0.9rem; margin-bottom:10px;">These appear frequently in NZ theft stats. Security is often weaker than owners expect:</p>
+      <ul style="padding-left:18px; font-size:0.9rem;">
+        <li style="margin-bottom:6px;"><strong>Toyota Aqua</strong> — Mostly JDM. Immobiliser present on many but factory horn alarm rare.</li>
+        <li style="margin-bottom:6px;"><strong>Toyota Hilux</strong> — Immobiliser standard on modern ones. Factory alarm only on higher trims / later years.</li>
+        <li style="margin-bottom:6px;"><strong>Toyota Corolla / Fielder</strong> — Mixed. Some older NZ-new manuals and many JDM examples lack immobiliser.</li>
+        <li style="margin-bottom:6px;"><strong>Ford Courier / older Rangers</strong> — Often targeted; security varies widely by year.</li>
+        <li style="margin-bottom:6px;"><strong>Nissan Tiida, Mazda Demio / Axela</strong> — Common JDM imports with limited factory security.</li>
+      </ul>
+    </div>
+    <footer>
+      Built for looterscomputas.online · Sources: vehiclesecurity.co.nz, Toyota NZ specs, specialist NZ installers · Not exhaustive — check your specific vehicle
+    </footer>
+  </div>
+  <script>
+    const data = [
+      { make: "Toyota", model: "Aqua (JDM)", immo: "mixed", alarm: "no", notes: "Very common import. Many have immobiliser but almost never a factory horn alarm.", group: "toyota" },
+      { make: "Toyota", model: "Hilux (2015+)", immo: "yes", alarm: "mixed", notes: "Immobiliser standard. Factory alarm on SR5/Cruiser/Mako and later facelifts; base Workmate/SR often none.", group: "toyota" },
+      { make: "Toyota", model: "Hilux (pre-2015)", immo: "yes", alarm: "no", notes: "Immobiliser yes, factory alarm generally no.", group: "toyota" },
+      { make: "Toyota", model: "Corolla (NZ-new 2018+)", immo: "yes", alarm: "mixed", notes: "Immobiliser standard. Horn alarm on higher trims earlier; more models gained it from ~2024.", group: "toyota" },
+      { make: "Toyota", model: "Corolla Fielder (JDM / older)", immo: "mixed", alarm: "no", notes: "Many JDM and some older NZ manuals lack immobiliser. No factory alarm.", group: "toyota" },
+      { make: "Toyota", model: "Camry (2018+ NZ-new)", immo: "yes", alarm: "yes", notes: "Factory anti-theft alarm linked to horn on nearly all NZ-new grades.", group: "toyota" },
+      { make: "Toyota", model: "RAV4 (2019+ NZ-new)", immo: "yes", alarm: "yes", notes: "Factory security alarm standard on NZ-new grades.", group: "toyota" },
+      { make: "Toyota", model: "C-HR", immo: "yes", alarm: "mixed", notes: "NZ-new usually has alarm; many JDM imports only have immobiliser.", group: "toyota" },
+      { make: "Toyota", model: "HiAce", immo: "yes", alarm: "no", notes: "Commercial vans usually immobiliser only unless fleet alarm fitted.", group: "toyota" },
+      { make: "Toyota", model: "Land Cruiser / Prado", immo: "yes", alarm: "yes", notes: "Factory anti-theft standard across modern grades.", group: "toyota" },
+      { make: "Toyota", model: "Land Cruiser 70 Series", immo: "yes", alarm: "no", notes: "Immobiliser from ~2007 facelift. No factory alarm on any version.", group: "toyota" },
+      { make: "Toyota", model: "Yaris / Yaris Cross", immo: "yes", alarm: "mixed", notes: "NZ-new generally have alarm; JDM often immobiliser only.", group: "toyota" },
+      { make: "Toyota", model: "86 / GR86", immo: "yes", alarm: "mixed", notes: "Immobiliser standard. Basic factory alarm often disabled from factory.", group: "toyota" },
+      { make: "Toyota", model: "Fortuner", immo: "yes", alarm: "yes", notes: "Factory perimeter alarm on GXL & Limited.", group: "toyota" },
+      { make: "Toyota", model: "Prius (JDM)", immo: "mixed", alarm: "no", notes: "Similar to Aqua — immobiliser common, factory horn alarm rare.", group: "toyota" },
+      { make: "Ford", model: "Ranger (2015+ / PX MkII+)", immo: "yes", alarm: "yes", notes: "From March 2015 facelift, factory alarm standard across most trims including many base models.", group: "ford" },
+      { make: "Ford", model: "Ranger (earlier PX)", immo: "yes", alarm: "mixed", notes: "Immobiliser yes. Factory alarm depends on trim and exact year.", group: "ford" },
+      { make: "Ford", model: "Courier", immo: "mixed", alarm: "no", notes: "Older model, frequently targeted. Security often basic or aftermarket.", group: "ford" },
+      { make: "Ford", model: "Transit / Transit Custom", immo: "yes", alarm: "mixed", notes: "Immobiliser standard on modern ones. Alarm varies by spec.", group: "ford" },
+      { make: "Mazda", model: "BT-50 (2011–2020)", immo: "yes", alarm: "mixed", notes: "Shares platform with Ranger. Alarm more common on higher trims / later years.", group: "mazda" },
+      { make: "Mazda", model: "Demio / Mazda2 (JDM)", immo: "mixed", alarm: "no", notes: "Common import. Factory horn alarm rare.", group: "mazda" },
+      { make: "Mazda", model: "Axela / Mazda3 (JDM)", immo: "mixed", alarm: "no", notes: "Many JDM examples have limited factory security.", group: "mazda" },
+      { make: "Mazda", model: "Atenza / Mazda6", immo: "yes", alarm: "mixed", notes: "NZ-new better equipped; JDM more basic.", group: "mazda" },
+      { make: "Mazda", model: "CX-5", immo: "yes", alarm: "mixed", notes: "Modern NZ-new models have solid factory security.", group: "mazda" },
+      { make: "Nissan", model: "Tiida (JDM)", immo: "mixed", alarm: "no", notes: "Frequently stolen. Many imports have weak or no factory horn alarm.", group: "nissan" },
+      { make: "Nissan", model: "Navara", immo: "yes", alarm: "mixed", notes: "Immobiliser standard. Factory alarm depends on generation and trim.", group: "nissan" },
+      { make: "Nissan", model: "X-Trail", immo: "yes", alarm: "mixed", notes: "Modern ones well equipped; older JDM vary.", group: "nissan" },
+      { make: "Nissan", model: "Leaf", immo: "yes", alarm: "mixed", notes: "Immobiliser standard. Factory alarm was optional on some years.", group: "nissan" },
+      { make: "Mitsubishi", model: "Triton", immo: "yes", alarm: "no", notes: "Immobiliser standard on recent gens. No factory alarm on current models.", group: "other" },
+      { make: "Holden", model: "Commodore (later)", immo: "yes", alarm: "mixed", notes: "Immobiliser standard. Alarm depends on trim.", group: "other" },
+      { make: "Subaru", model: "Impreza / Legacy / Outback", immo: "yes", alarm: "mixed", notes: "Immobiliser standard. Factory alarm more common on higher specs.", group: "other" },
+      { make: "Honda", model: "Fit / Jazz (JDM)", immo: "mixed", alarm: "no", notes: "Many JDM examples have basic security only.", group: "other" },
+      { make: "Suzuki", model: "Swift", immo: "yes", alarm: "mixed", notes: "Modern ones have immobiliser; alarm varies.", group: "other" },
+      { make: "Hyundai / Kia", model: "Most modern models", immo: "yes", alarm: "mixed", notes: "NZ-new generally good factory immobiliser; alarm depends on trim.", group: "other" },
+      { make: "Volkswagen", model: "Golf / Amarok etc.", immo: "yes", alarm: "mixed", notes: "European-spec vehicles usually have solid immobiliser + alarm options.", group: "other" },
+    ];
+    function statusClass(val) {
+      if (val === "yes") return "yes";
+      if (val === "no") return "no";
+      return "mixed";
+    }
+    function statusText(val) {
+      if (val === "yes") return "Yes";
+      if (val === "no") return "No";
+      return "Mixed";
+    }
+    function renderTable(filter = "all", search = "") {
+      const tbody = document.getElementById("tableBody");
+      const q = search.toLowerCase().trim();
+      const rows = data.filter(item => {
+        const matchFilter = filter === "all" || item.group === filter;
+        const matchSearch = !q || 
+          item.make.toLowerCase().includes(q) || 
+          item.model.toLowerCase().includes(q) ||
+          item.notes.toLowerCase().includes(q);
+        return matchFilter && matchSearch;
+      });
+      tbody.innerHTML = rows.map(item => `
+        <tr>
+          <td><strong>${item.make}</strong><br>${item.model}</td>
+          <td class="${statusClass(item.immo)}">${statusText(item.immo)}</td>
+          <td class="${statusClass(item.alarm)}">${statusText(item.alarm)}</td>
+          <td style="color:var(--muted); font-size:0.84rem;">${item.notes}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="4" style="text-align:center; color:var(--muted); padding:20px;">No matching vehicles</td></tr>`;
+    }
+    document.getElementById("search").addEventListener("input", e => {
+      const activeFilter = document.querySelector(".filter-btn.active").dataset.filter;
+      renderTable(activeFilter, e.target.value);
+    });
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderTable(btn.dataset.filter, document.getElementById("search").value);
+      });
+    });
+    renderTable();
+  </script>
+</body>
+</html>
