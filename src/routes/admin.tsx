@@ -169,6 +169,7 @@ function AdminPage() {
             <a href="#overview" onClick={() => setMenuOpen(false)} className="rounded-lg bg-white/10 p-2">Overview</a>
             <a href="#flags" onClick={() => setMenuOpen(false)} className="rounded-lg bg-white/10 p-2">Feature flags</a>
             <a href="#marketplace" onClick={() => setMenuOpen(false)} className="rounded-lg bg-white/10 p-2">Marketplace</a>
+            <a href="/admin/parts-import" onClick={() => setMenuOpen(false)} className="rounded-lg bg-red-600/80 p-2 font-bold">Autoparts bulk import</a>
             <a href="#models" onClick={() => setMenuOpen(false)} className="rounded-lg bg-white/10 p-2">Siftah models</a>
             <a href="#members" onClick={() => setMenuOpen(false)} className="rounded-lg bg-white/10 p-2">Members</a>
             {data.admin.role === "owner" && <a href="#admins" onClick={() => setMenuOpen(false)} className="rounded-lg bg-white/10 p-2">Admin access</a>}
