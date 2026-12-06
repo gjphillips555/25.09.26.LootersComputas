@@ -20,7 +20,7 @@
 <meta property="og:image" content="https://www.looterscomputas.online/brand/pindrop-icon-512.png">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css" crossorigin="anonymous">
 <link rel="stylesheet" href="/pindrop/app.css?v=6">
-<link rel="stylesheet" href="/pindrop/improve.css?v=6">
+<link rel="stylesheet" href="/pindrop/improve.css?v=7">
 </head>
 <body>
 <script src="/site-header.js" defer></script>
@@ -39,7 +39,7 @@
     </button>
   </header>
 
-  <main id="map" aria-label="Map"></main>
+  <main id="map" aria-label="Map"></main><div id="territorySelectBox" hidden></div>
   <div id="crosshair" class="pd-crosshair" hidden aria-hidden="true"><span></span></div>
 
   <div class="pd-fabs">
@@ -167,10 +167,20 @@
     </div>
   </section>
 
-  <div id="toast" class="pd-toast" role="status" aria-live="polite" hidden></div>
+  <section id="territoryPanel" class="pd-territory-panel" hidden aria-label="Map menu">
+<div class="pd-territory-head"><div><small>SIFTAH SOLUTIONS</small><h2>Map menu</h2></div><button id="btnTerritoryClose" class="pd-x" aria-label="Close">✕</button></div>
+<div class="pd-territory-tabs"><button data-menu-tab="territories" class="is-active">Territories</button><button data-menu-tab="settings">Settings</button></div>
+<div id="territoryTab" class="pd-territory-content"><button id="btnSelectTerritory" class="pd-btn pd-btn-red pd-wide">▣ Select map area</button><p class="pd-small">Drag across the map to select an exact area and include all pins inside it.</p>
+<label class="pd-territory-label" for="territoryName">Territory name</label><input id="territoryName" class="pd-territory-input" maxlength="50" placeholder="e.g. Workshop, East Coast run">
+<div class="pd-row"><button id="btnSaveTerritory" class="pd-btn pd-wide">Save area</button><button id="btnShareTerritory" class="pd-btn pd-btn-red pd-wide">Share area & pins</button></div><p id="territorySelectionInfo" class="pd-small">No area selected. Current map view will be used.</p>
+<h3 class="pd-territory-subhead">Saved territories</h3><ul id="savedTerritoryList" class="pd-territory-list"><li class="empty">No saved territories yet.</li></ul></div>
+<div id="settingsTab" class="pd-territory-content" hidden><h3>Map settings</h3>
+<button id="menuLocate" class="pd-menu-row">🎯 Find my location</button><button id="menuOffline" class="pd-menu-row">⬇️ Save map offline</button><button id="menuDark" class="pd-menu-row">🌙 Toggle dark map</button><button id="menuLabels" class="pd-menu-row">Aa Toggle pin labels</button><button id="menuPins" class="pd-menu-row">📍 View my pins</button><button id="menuFit" class="pd-menu-row">🗺️ Show all pins</button><p class="pd-small">Pins and saved territories are stored on this device. Sharing sends a copy.</p></div></section>
+<section id="territoryImport" class="pd-card pd-card-center" hidden><h3 id="territoryImportTitle">Territory shared with you</h3><p id="territoryImportText"></p><div class="pd-row pd-row-center"><button id="btnTerritoryImport" class="pd-btn pd-btn-red">Import pins & view area</button><button id="btnTerritoryIgnore" class="pd-btn">Ignore</button></div></section>
+<div id="toast" class="pd-toast" role="status" aria-live="polite" hidden></div>
 </div>
 <script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js" crossorigin="anonymous"></script>
 <script src="/pindrop/app.js?v=6"></script>
-<script src="/pindrop/improve.js?v=6"></script>
+<script src="/pindrop/improve.js?v=7"></script>
 </body>
 </html>
