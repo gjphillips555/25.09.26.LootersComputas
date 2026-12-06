@@ -216,6 +216,9 @@ function AutoBrowse() {
           <Link to={"/auto/rego" as "/"} className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-4 py-2 text-sm font-bold hover:bg-white/10" data-testid="rego-cta">
             <ClipboardCheck className="size-4" /> Rego Checker
           </Link>
+          <Link to={"/plates/index.html" as "/"} className="inline-flex items-center gap-1.5 rounded-full border border-[#e3121b]/50 bg-[#e3121b] px-4 py-2 text-sm font-bold text-white hover:bg-[#ff2a33]" data-testid="plate-maker-cta">
+            <CarFront className="size-4" /> Plate Maker
+          </Link>
           <Link to={"/auto/sell" as "/"} hash="mine" className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-4 py-2 text-sm font-bold hover:bg-white/10">
             My listings
           </Link>
