@@ -49,7 +49,9 @@ export const Route = createFileRoute("/api/auto/parts")({
           const model = s(body.vehicleModel, 100);
           const part = s(body.partName, 160);
           const condition = s(body.condition, 20) || "either";
-          if (!name || !new RegExp("^[^\\\\s@]+@[^\\\\s@]+\\\\.[^\\\\s@]+$").test(email) || !make || !model || !part) {
+          const emailParts = email.split("@");
+          const emailValid = emailParts.length === 2 && emailParts[0].length > 0 && emailParts[1].includes(".") && !emailParts[1].startsWith(".") && !emailParts[1].endsWith(".") && !email.includes(" ");
+          if (!name || !emailValid || !make || !model || !part) {
             return json({ error: "Complete your name, valid email, vehicle make/model and part needed." }, 400);
           }
           if (!["new", "used", "either"].includes(condition)) return json({ error: "Choose new, used or either." }, 400);
