@@ -41,7 +41,7 @@ export function musicWidgetHeight(outerWidth: number) {
 }
 
 let dockRect: DockRect | null = null;
-let minimizedFlag = false;
+let minimizedFlag = true;
 const listeners = new Set<() => void>();
 
 function notify() {
@@ -75,19 +75,18 @@ function useMusicStore() {
   return { dock, minimized };
 }
 
-/** Empty slot where the player sits while it is open on the homepage. */
+/** Slot under the hero video. Always reserves the full player height so the docked player stays there. */
 export function MusicDockSlot() {
   const ref = useRef<HTMLDivElement>(null);
-  const { minimized } = useMusicStore();
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const publish = () => {
       const width = el.clientWidth;
-      el.style.height = minimizedFlag ? "0px" : `${musicWidgetHeight(width)}px`;
+      el.style.height = `${musicWidgetHeight(width)}px`;
       const box = el.getBoundingClientRect();
-      setMusicDock(minimizedFlag ? null : { left: box.left, top: box.top, width: box.width });
+      setMusicDock({ left: box.left, top: box.top, width: box.width });
     };
     publish();
     const observer = new ResizeObserver(publish);
@@ -100,7 +99,7 @@ export function MusicDockSlot() {
       window.removeEventListener("resize", publish);
       setMusicDock(null);
     };
-  }, [minimized]);
+  }, []);
 
   return <div ref={ref} className="w-full max-w-[440px]" aria-hidden="true" />;
 }
@@ -372,7 +371,7 @@ export function YoutubeMusicWidget() {
   const node = (
     <div
       ref={shellRef}
-      className={minimized ? "fixed inset-x-0 z-[45] opacity-50 transition-opacity hover:opacity-100" : "fixed z-[45] w-[min(440px,calc(100vw-16px))]"}
+      className={minimized ? "fixed inset-x-0 z-[45] opacity-50 transition-opacity hover:opacity-100" : `fixed ${dragging ? "z-10" : "z-[45]"} w-[min(440px,calc(100vw-16px))]`}
       style={minimized ? { bottom: miniBottom } : { left: place.x, top: place.y, width }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
