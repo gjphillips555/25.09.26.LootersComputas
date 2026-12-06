@@ -9,6 +9,8 @@ const SHELL = [
   "/pindrop/",
   "/pindrop/app.js?v=6",
   "/pindrop/app.css?v=6",
+  "/pindrop/improve.js?v=6",
+  "/pindrop/improve.css?v=6",
   "/pindrop/manifest.webmanifest",
   "/brand/pindrop-icon-192.png",
   "/brand/pindrop-icon-512.png",
