@@ -49,7 +49,7 @@ export const Route = createFileRoute("/api/auto/parts")({
           const model = s(body.vehicleModel, 100);
           const part = s(body.partName, 160);
           const condition = s(body.condition, 20) || "either";
-          if (!name || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || !make || !model || !part) {
+          if (!name || !new RegExp("^[^\\\\s@]+@[^\\\\s@]+\\\\.[^\\\\s@]+$").test(email) || !make || !model || !part) {
             return json({ error: "Complete your name, valid email, vehicle make/model and part needed." }, 400);
           }
           if (!["new", "used", "either"].includes(condition)) return json({ error: "Choose new, used or either." }, 400);
@@ -77,7 +77,7 @@ export const Route = createFileRoute("/api/auto/parts")({
           if (!title || !supplier || !Number.isFinite(cost) || cost < 0 || !Number.isFinite(delivery) || delivery < 0 || !["draft", "active", "paused", "sold"].includes(status)) {
             return json({ error: "Enter a title, supplier, valid costs and status." }, 400);
           }
-          if (image && (!permission || !/^https:\\/\\//i.test(image))) return json({ error: "Supplier image reuse permission must be confirmed." }, 400);
+          if (image && (!permission || !image.startsWith("https://"))) return json({ error: "Supplier image reuse permission must be confirmed." }, 400);
           await sql.query(
             "insert into looters_auto_parts(id,title,make,model,description,image_url,image_permission,supplier_name,supplier_url,supplier_cost,delivery_cost,stock_checked_at,status) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,case when $12='active' then now() else null end,$12) on conflict(id) do update set title=excluded.title,make=excluded.make,model=excluded.model,description=excluded.description,image_url=excluded.image_url,image_permission=excluded.image_permission,supplier_name=excluded.supplier_name,supplier_url=excluded.supplier_url,supplier_cost=excluded.supplier_cost,delivery_cost=excluded.delivery_cost,stock_checked_at=case when excluded.status='active' then now() else null end,status=excluded.status,updated_at=now()",
             [id, title, s(body.make, 80) || null, s(body.model, 100) || null, s(body.description, 3000), image || null, permission, supplier, s(body.supplierUrl, 1000) || null, cost, delivery, status]
