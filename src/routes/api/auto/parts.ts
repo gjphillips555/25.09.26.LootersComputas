@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { getSql } from "@/lib/db";
 import { getAdminAccess } from "@/lib/admin.server";
 
@@ -67,6 +67,57 @@ export const Route = createFileRoute("/api/auto/parts")({
         }
         const admin = await getAdminAccess().catch(() => null);
         if (!admin) return json({ error: "Admin access required." }, 403);
+        if (body.action === "bulk_import") {
+          const rows = Array.isArray(body.items) ? body.items : [];
+          if (!rows.length) return json({ error: "Add at least one part row." }, 400);
+          if (rows.length > 500) return json({ error: "Import up to 500 parts per batch." }, 400);
+          const results: Array<{ row: number; id?: string; ok: boolean; error?: string }> = [];
+          for (let index = 0; index < rows.length; index++) {
+            const row = rows[index] as Record<string, unknown>;
+            if (!row || typeof row !== "object" || Array.isArray(row)) {
+              results.push({ row: index + 1, ok: false, error: "Row must be an object." });
+              continue;
+            }
+            const title = s(row.title, 180);
+            const supplier = s(row.supplier, 160);
+            const make = s(row.make, 80);
+            const model = s(row.model, 100);
+            const cost = Number(row.cost);
+            const delivery = row.delivery == null || row.delivery === "" ? 0 : Number(row.delivery);
+            const image = s(row.imageUrl, 1000);
+            const permission = row.imagePermission === true;
+            const sourceRegion = s(row.sourceRegion, 40) || "New Zealand";
+            const category = s(row.category, 80) || "Other";
+            const publish = row.publish === true && row.stockConfirmed === true;
+            if (!title || !supplier || !Number.isFinite(cost) || cost < 0 || !Number.isFinite(delivery) || delivery < 0) {
+              results.push({ row: index + 1, ok: false, error: "Title, supplier, and valid non-negative supplier/delivery costs are required." });
+              continue;
+            }
+            if (!["New Zealand", "Offshore"].includes(sourceRegion)) {
+              results.push({ row: index + 1, ok: false, error: "Region must be New Zealand or Offshore." });
+              continue;
+            }
+            if (image && (!permission || !image.startsWith("https://"))) {
+              results.push({ row: index + 1, ok: false, error: "Image URL requires confirmed reuse permission and HTTPS." });
+              continue;
+            }
+            const suppliedId = s(row.id, 40);
+            const fingerprint = [supplier.toLowerCase(), title.toLowerCase(), make.toLowerCase(), model.toLowerCase(), sourceRegion.toLowerCase()].join("|");
+            const id = suppliedId || "imp-" + createHash("sha256").update(fingerprint).digest("hex").slice(0, 32);
+            const status = publish ? "active" : "draft";
+            try {
+              await sql.query(
+                "insert into looters_auto_parts(id,title,make,model,description,image_url,image_permission,supplier_name,supplier_url,supplier_cost,delivery_cost,stock_checked_at,status,category,source_region) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,case when $12='active' then now() else null end,$12,$13,$14) on conflict(id) do update set title=excluded.title,make=excluded.make,model=excluded.model,description=excluded.description,image_url=excluded.image_url,image_permission=excluded.image_permission,supplier_name=excluded.supplier_name,supplier_url=excluded.supplier_url,supplier_cost=excluded.supplier_cost,delivery_cost=excluded.delivery_cost,stock_checked_at=case when excluded.status='active' then now() else null end,status=excluded.status,category=excluded.category,source_region=excluded.source_region,updated_at=now()",
+                [id, title, make || null, model || null, s(row.description, 3000), image || null, permission, supplier, s(row.supplierUrl, 1000) || null, cost, delivery, status, category, sourceRegion]
+              );
+              results.push({ row: index + 1, id, ok: true });
+            } catch {
+              results.push({ row: index + 1, ok: false, error: "Database rejected this row." });
+            }
+          }
+          const imported = results.filter((item) => item.ok).length;
+          return json({ ok: imported > 0, imported, failed: results.length - imported, results });
+        }
         if (body.action === "save_part") {
           const id = s(body.id, 40) || randomUUID();
           const title = s(body.title, 180);
