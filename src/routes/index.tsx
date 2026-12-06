@@ -24,7 +24,6 @@ import {
   MessageSquare,
   MessagesSquare,
   Store,
-  CarFront,
   Sparkles,
   ShoppingBag,
   Printer,
@@ -94,12 +93,6 @@ function Home() {
               tech — all in one app from Siftah Solutions, trading as looterscomputas.online.
             </p>
             <div className="flex flex-wrap gap-3">
-              <MemberToolLink
-                href="/plates/index.html"
-                className="inline-flex items-center gap-2 rounded-2xl bg-[#e3121b] px-5 py-3 font-display text-base text-white shadow-[0_10px_30px_-10px_rgba(227,18,27,0.8)] hover:bg-[#ff2a33]"
-              >
-                <CarFront className="size-5" /> Open Plate maker
-              </MemberToolLink>
               <Link
                 to="/sell"
                 className="inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-bold text-white hover:bg-white/10"
@@ -123,18 +116,6 @@ function Home() {
       </section>
 
       <section className="relative z-10 -mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" aria-label="Siftah apps">
-        <MemberToolLink
-          href="/plates/index.html"
-          className="siftah-tile col-span-2 flex items-center gap-4 rounded-3xl border-2 border-[#0b0b0c] bg-[#e3121b] p-4 text-white shadow-[5px_5px_0_#0b0b0c] sm:col-span-3 lg:col-span-2 lg:row-span-2 lg:flex-col lg:items-start lg:justify-between lg:p-5"
-        >
-          <span className="flex size-14 items-center justify-center rounded-2xl bg-white text-[#e3121b]">
-            <CarFront className="size-8" />
-          </span>
-          <span>
-            <span className="block font-display text-2xl leading-tight">Plate maker</span>
-            <span className="block text-sm text-white/85">360×124 mm · 78 mm characters · print-ready PDF</span>
-          </span>
-        </MemberToolLink>
         <AppTile to="/arcade" icon={Gamepad2} label="Arcade" hint="Free games" tone="blue" />
         <AppTile href="/siftah/" icon={Sparkles} label="Mr CluedUp" hint="AI chat & create" tone="red" />
         <AppTile to="/shop" icon={ShoppingBag} label="Shop" hint="Browse gear" />
