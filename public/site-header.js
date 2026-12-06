@@ -1,4 +1,5 @@
 (() => {
+  if (window.self !== window.top) return;
   if (window.__lootersGlobalHeader) return;
   window.__lootersGlobalHeader = true;
   const LINKS = [
