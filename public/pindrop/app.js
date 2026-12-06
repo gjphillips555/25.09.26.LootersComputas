@@ -540,7 +540,7 @@
       wireMap();
       map.on("load", function () {
         renderAll();
-        window.__pindrop = { map: map, pins: function () { return pins; } };
+        window.__pindrop = { map: map, pins: function () { return pins; }, importPins: function (items) { (items || []).forEach(function (p) { if (!validPin(p)) return; var ex = getPin(p.id); if (ex) Object.assign(ex, p); else pins.push(p); }); renderAll(); } };
         checkHashImport(); handleAction();
         if (!prefs.welcomed) { $("welcome").hidden = false; }
         else {
