@@ -66,7 +66,7 @@ const CATEGORIES = [
 function Home() {
   return (
     <AppShell>
-      <section className="siftah-hero relative -mx-4 -mt-[1.1rem] overflow-hidden px-4 pb-10 pt-8 text-white sm:-mx-6 sm:rounded-b-[2rem] sm:px-8 sm:pt-12">
+      <section className="siftah-hero relative -mx-4 -mt-[1.1rem] overflow-hidden px-4 pb-6 pt-8 text-white sm:-mx-6 sm:rounded-b-[2rem] sm:px-8 sm:pt-12">
         <div className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full border-[28px] border-[#e3121b]/25" />
         <div className="relative grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div className="space-y-5">
@@ -86,7 +86,7 @@ function Home() {
                 aria-label="Siftah Mobile promo"
               />
             </div>
-            <div className="pt-4">
+            <div className="pt-2">
               <MusicDockSlot />
             </div>
             <p className="max-w-xl text-base text-white/75 sm:text-lg">
