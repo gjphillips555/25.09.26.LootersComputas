@@ -279,3 +279,48 @@
     }
   });
 })();
+
+/* Territory sharing, saved territories and settings drawer. */
+(function(){
+"use strict";if(window.__pindropTerritories7)return;window.__pindropTerritories7=true;
+var KEY="pindrop.territories.v1",map,api,selected=null,pending=null;
+function $(id){return document.getElementById(id)}
+function read(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}}
+function write(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){alert("Device storage is full; territory was not saved.")}}
+function bounds(b){return{w:b.getWest(),s:b.getSouth(),e:b.getEast(),n:b.getNorth()}}
+function toBounds(b){return new maplibregl.LngLatBounds([b.w,b.s],[b.e,b.n])}
+function pinsIn(b){return api.pins().filter(function(p){return p.lng>=b.w&&p.lng<=b.e&&p.lat>=b.s&&p.lat<=b.n}).map(function(p){return Object.assign({},p)})}
+function encode(o){var a=new TextEncoder().encode(JSON.stringify(o)),s="";for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function decode(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";var x=atob(s),a=new Uint8Array(x.length);for(var i=0;i<x.length;i++)a[i]=x.charCodeAt(i);return JSON.parse(new TextDecoder().decode(a))}
+function toast(s){var t=$("toast");t.textContent=s;t.hidden=false;setTimeout(function(){t.hidden=true},2600)}
+function info(){var n=selected?pinsIn(selected).length:0;$("territorySelectionInfo").textContent=selected?"Selected area · "+n+" pin"+(n===1?"":"s")+" inside":"No area selected. Current map view will be used."}
+function item(name,b,p){return{id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:name,bounds:b,pins:p,savedAt:Date.now()}}
+function share(x){var url=location.origin+location.pathname+"#territory="+encode({v:1,name:x.name,bounds:x.bounds,pins:x.pins}),title="PinDrop territory: "+x.name;
+if(navigator.share)navigator.share({title:title,text:x.pins.length+" pins and exact map area",url:url}).catch(function(){});
+else if(navigator.clipboard)navigator.clipboard.writeText(url).then(function(){toast("Share link copied")},function(){prompt("Copy this link",url)});else prompt("Copy this link",url)}
+function render(){var ul=$("savedTerritoryList"),a=read().sort(function(x,y){return y.savedAt-x.savedAt});ul.innerHTML="";
+if(!a.length){var e=document.createElement("li");e.className="empty";e.textContent="No saved territories yet.";ul.appendChild(e);return}
+a.forEach(function(x){var li=document.createElement("li"),open=document.createElement("button"),actions=document.createElement("div"),sh=document.createElement("button"),del=document.createElement("button"),small=document.createElement("small");
+open.className="pd-territory-open";open.textContent="▣ "+x.name;small.textContent=(x.pins||[]).length+" pins · "+new Date(x.savedAt).toLocaleDateString("en-NZ");open.appendChild(small);
+open.onclick=function(){selected=x.bounds;$("territoryName").value=x.name;info();api.importPins(x.pins||[]);map.fitBounds(toBounds(x.bounds),{padding:65,maxZoom:16});close()};
+sh.className="pd-territory-action";sh.textContent="Share";sh.onclick=function(){share(x)};
+del.className="pd-territory-action danger";del.textContent="Delete";del.onclick=function(){if(confirm('Delete "'+x.name+'"?')){write(read().filter(function(y){return y.id!==x.id}));render()}};
+actions.className="pd-territory-actions";actions.appendChild(sh);actions.appendChild(del);li.appendChild(open);li.appendChild(actions);ul.appendChild(li)})}
+function open(){ $("territoryPanel").hidden=false;document.body.classList.add("pd-modal-open");render()}
+function close(){ $("territoryPanel").hidden=true;document.body.classList.remove("pd-modal-open")}
+function save(){var name=$("territoryName").value.trim();if(!name){$("territoryName").focus();toast("Name this territory first");return}var b=selected||bounds(map.getBounds()),x=item(name,b,pinsIn(b));var a=read();a.push(x);write(a);render();toast("Saved "+name+" with "+x.pins.length+" pins")}
+function shareCurrent(){var name=$("territoryName").value.trim()||"Shared territory",b=selected||bounds(map.getBounds());share(item(name,b,pinsIn(b)))}
+function select(){close();selected=null;info();var el=$("map"),canvas=el.querySelector("canvas"),overlay=$("territorySelectBox");if(!canvas){toast("Map is loading");return}toast("Drag across the map to select an area");map.dragPan.disable();var start=null;
+function pt(e){var r=el.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function down(e){if(e.button!==0)return;start=pt(e);overlay.hidden=false;overlay.style.left=start.x+"px";overlay.style.top=start.y+"px";overlay.style.width="0";overlay.style.height="0";e.preventDefault()}
+function move(e){if(!start)return;var p=pt(e);overlay.style.left=Math.min(start.x,p.x)+"px";overlay.style.top=Math.min(start.y,p.y)+"px";overlay.style.width=Math.abs(p.x-start.x)+"px";overlay.style.height=Math.abs(p.y-start.y)+"px"}
+function up(e){if(!start)return;var p=pt(e),a=map.unproject([start.x,start.y]),b=map.unproject([p.x,p.y]);if(Math.abs(p.x-start.x)>12&&Math.abs(p.y-start.y)>12){selected={w:Math.min(a.lng,b.lng),e:Math.max(a.lng,b.lng),s:Math.min(a.lat,b.lat),n:Math.max(a.lat,b.lat)};open();info();toast("Area selected")}else toast("Drag a larger rectangle");start=null;overlay.hidden=true;map.dragPan.enable();canvas.removeEventListener("pointerdown",down);window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",up)}
+canvas.addEventListener("pointerdown",down);window.addEventListener("pointermove",move);window.addEventListener("pointerup",up)}
+function receive(){var m=/#territory=([A-Za-z0-9_-]+)/.exec(location.hash);if(!m)return;try{pending=decode(m[1]);if(pending.v!==1||!pending.bounds||!Array.isArray(pending.pins))throw 0;$("territoryImportTitle").textContent=pending.name||"Territory shared with you";$("territoryImportText").textContent="Includes the exact map area and "+pending.pins.length+" pins. Import the pins and view the shared area?";$("territoryImport").hidden=false;document.body.classList.add("pd-modal-open")}catch(e){toast("Territory link could not be read")}history.replaceState(null,"",location.pathname+location.search)}
+function bind(){api=window.__pindrop;map=api.map;$("btnStartMenu").addEventListener("click",open);$("btnTerritoryClose").onclick=close;$("btnSelectTerritory").onclick=select;$("btnSaveTerritory").onclick=save;$("btnShareTerritory").onclick=shareCurrent;
+$("menuLocate").onclick=function(){$("btnLocate").click();close()};$("menuOffline").onclick=function(){$("btnOffline").click();close()};$("menuDark").onclick=function(){$("btnDark").click()};$("menuLabels").onclick=function(){$("btnLabels").click()};$("menuPins").onclick=function(){$("btnList").click();close()};$("menuFit").onclick=function(){$("btnFitAll").click();close()};
+document.querySelectorAll("[data-menu-tab]").forEach(function(b){b.onclick=function(){var t=b.dataset.menuTab;$("territoryTab").hidden=t!=="territories";$("settingsTab").hidden=t!=="settings";document.querySelectorAll("[data-menu-tab]").forEach(function(x){x.classList.toggle("is-active",x===b)})}});
+$("btnTerritoryImport").onclick=function(){if(!pending)return;api.importPins(pending.pins);map.fitBounds(toBounds(pending.bounds),{padding:65,maxZoom:16});$("territoryImport").hidden=true;document.body.classList.remove("pd-modal-open");pending=null;toast("Territory imported")};
+$("btnTerritoryIgnore").onclick=function(){pending=null;$("territoryImport").hidden=true;document.body.classList.remove("pd-modal-open")};render();receive()}
+var n=0,t=setInterval(function(){if(window.__pindrop&&window.__pindrop.map){clearInterval(t);bind()}else if(++n>150)clearInterval(t)},100);
+})();
