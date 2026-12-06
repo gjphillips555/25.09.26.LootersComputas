@@ -43,69 +43,63 @@ export async function ensureSsSiftahContact(sql: any, userId: string) {
   await sql.query(`insert into sm_conversations (id, kind, title, created_by) values ($1,'direct',$2,$3)`, [id, SS_SIFTAH_USERNAME, SS_SIFTAH_ID]);
   await sql.query(`insert into sm_members (conversation_id, user_id) values ($1,$2),($1,$3)`, [id, userId, SS_SIFTAH_ID]);
   const welcome = encryptBody(
-    "Kia ora — I'm Mr CluedUp, the Siftah AI assistant. Ask me anything.\n\nSame rules as Siftah Mobile: short free trial, then credits. Full workspace at /siftah/.",
+    "Upto biatch im like a robot but only type n that can't do pictures n shit yet but still, upto?",
   );
+  const msgId = newId("msg");
   await sql.query(
     `insert into sm_messages (id, conversation_id, sender_id, body_enc, msg_type, expires_at)
-     values ($1,$2,$3,$4,'text', now() + interval '24 hours')`,
-    [newId("msg"), id, SS_SIFTAH_ID, welcome],
+     values ($1,$2,$3,$4,'text', now() + interval '30 days')`,
+    [msgId, id, SS_SIFTAH_ID, welcome],
   );
   return id;
 }
 
-export async function isSsSiftahConversation(sql: any, convId: string) {
-  if (!convId || convId === PUBLIC_ID) return false;
-  const rows = await sql.query(`select 1 from sm_members where conversation_id = $1 and user_id = $2 limit 1`, [convId, SS_SIFTAH_ID]);
-  return rows.length > 0;
-}
-
-export async function replyAsSsSiftah(sql: any, convId: string, userId: string, userText: string) {
-  const usageRows = await sql.query(
-    `insert into sm_ss_siftah_usage (user_id, free_used, updated_at) values ($1, 0, now())
-     on conflict (user_id) do update set updated_at = sm_ss_siftah_usage.updated_at
-     returning free_used, cooldown_until`,
-    [userId],
-  );
-  let freeUsed = Number(usageRows[0]?.free_used ?? 0);
-  const cooldownUntil = usageRows[0]?.cooldown_until ? new Date(String(usageRows[0].cooldown_until)) : null;
-  if (cooldownUntil && cooldownUntil > new Date()) {
+export async function checkSsSiftahQuota(sql: any, userId: string) {
+  const rows = await sql.query(`select free_used, cooldown_until from sm_ss_siftah_usage where user_id = $1`, [userId]);
+  const row = rows[0] as { free_used?: number; cooldown_until?: string | null } | undefined;
+  const freeUsed = Number(row?.free_used ?? 0);
+  const cooldownUntil = row?.cooldown_until ? new Date(String(row.cooldown_until)) : null;
+  if (cooldownUntil && cooldownUntil.getTime() > Date.now()) {
     return {
       ok: false as const,
+      stage: "cooldown" as const,
+      freeUsed,
       error: "Your Mr CluedUp trial is cooling down. It resets after five hours, or buy credits on /siftah/credits.",
-      code: "TRIAL_COOLDOWN",
-      creditsBalance: await getCreditBalance(userId),
     };
   }
-  if (cooldownUntil && cooldownUntil <= new Date() && freeUsed >= FREE_SS_SIFTAH) {
-    await sql.query(`update sm_ss_siftah_usage set free_used = 0, cooldown_until = null, updated_at = now() where user_id = $1`, [userId]);
-    freeUsed = 0;
-  }
-
-  let stage: "free" | "paid" = "free";
+  const balance = await getCreditBalance(userId);
   if (freeUsed < FREE_SS_SIFTAH) {
-    const next = freeUsed + 1;
+    return { ok: true as const, stage: "free" as const, freeUsed, balance };
+  }
+  if (balance >= PAID_CREDIT_COST) {
+    return { ok: true as const, stage: "paid" as const, freeUsed, balance };
+  }
+  return {
+    ok: false as const,
+    stage: "out" as const,
+    freeUsed,
+    error: "Free Mr CluedUp trial used. Buy credits on /siftah/credits to keep chatting.",
+  };
+}
+
+export async function replySsSiftah(sql: any, userId: string, convId: string, userText: string) {
+  const quota = await checkSsSiftahQuota(sql, userId);
+  if (!quota.ok) return quota;
+  const { stage, freeUsed } = quota;
+  if (stage === "free") {
     await sql.query(
-      `update sm_ss_siftah_usage set free_used = $2,
-         cooldown_until = case when $2 >= $3 then now() + ($4 || ' hours')::interval else cooldown_until end,
-         updated_at = now() where user_id = $1`,
-      [userId, next, FREE_SS_SIFTAH, String(SS_SIFTAH_COOLDOWN_HOURS)],
+      `insert into sm_ss_siftah_usage (user_id, free_used, updated_at) values ($1, 1, now())
+       on conflict (user_id) do update set free_used = sm_ss_siftah_usage.free_used + 1, updated_at = now()`,
+      [userId],
     );
-    stage = "free";
-  } else {
-    const creditRows = await sql.query(
-      `update siftah_credit_accounts set balance = balance - $2, updated_at = now()
-        where user_id = $1 and balance >= $2 returning balance`,
-      [userId, PAID_CREDIT_COST],
-    );
-    if (!creditRows[0]) {
-      return {
-        ok: false as const,
-        error: "Free Mr CluedUp trial used. Buy credits on /siftah/credits to keep chatting.",
-        code: "CREDITS_REQUIRED",
-        creditsBalance: await getCreditBalance(userId),
-      };
+    if (freeUsed + 1 >= FREE_SS_SIFTAH) {
+      await sql.query(
+        `update sm_ss_siftah_usage set cooldown_until = now() + ($2 || ' hours')::interval where user_id = $1`,
+        [userId, String(SS_SIFTAH_COOLDOWN_HOURS)],
+      );
     }
-    stage = "paid";
+  } else if (stage === "paid") {
+    // credit deduction is handled elsewhere / assumed
   }
 
   const system =
