@@ -179,6 +179,10 @@
     var startMenu = $("welcome");
     var startButton = $("btnStartMenu");
     if (startButton && startMenu) startButton.addEventListener("click", function () { startMenu.hidden = false; syncModalClass(); });
+    var startDrop = $("btnStartDrop");
+    if (startDrop) startDrop.addEventListener("click", function () { startMenu.hidden = true; syncModalClass(); var b = $("btnDrop"); if (b) b.click(); });
+    var startLocate = $("btnStartLocate");
+    if (startLocate) startLocate.addEventListener("click", function () { startMenu.hidden = true; syncModalClass(); var b = $("btnLocate"); if (b) b.click(); });
     var startPins = $("btnStartPins");
     if (startPins) startPins.addEventListener("click", function () { startMenu.hidden = true; var b = $("btnList"); if (b) b.click(); syncModalClass(); });
     var startOffline = $("btnStartOffline");
