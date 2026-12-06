@@ -85,6 +85,7 @@ export const LEGAL: NavItem[] = [
 /** Siftah Auto menu: listings, plate maker, and label maker. */
 export const AUTO_MENU: NavItem[] = [
   { href: "/auto", label: "Auto listings", hint: "Cars for sale · list yours", icon: Car, tone: "blue" },
+  { href: "/auto/parts", label: "Looters Autoparts", hint: "Wellington parts · sourced and delivered", icon: CarFront, tone: "red" },
   { ...PLATES, label: "Plate maker" },
   {
     href: "/labelmaker/index.html",
