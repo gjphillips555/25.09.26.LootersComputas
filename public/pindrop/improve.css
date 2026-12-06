@@ -85,3 +85,15 @@ body.pd-modal-open .pd-hint{
 .pd-start-actions .pd-btn span{font-size:18px}
 @media(max-width:380px){.pd-brand{flex-basis:112px}.pd-title{display:none}.pd-start-trigger{padding:0 7px!important}}
 @media(prefers-reduced-motion:reduce){.pd-brand img{animation:none;filter:drop-shadow(0 0 10px #e3121b)}}
+
+/* Saved territory drawer and drag-to-select overlay */
+.pd-territory-panel{position:absolute;z-index:55;top:calc(68px + var(--safe-t));right:10px;bottom:calc(14px + var(--safe-b));width:min(390px,calc(100vw - 20px));overflow:auto;background:#fff;color:#151517;border:3px solid #111;border-radius:18px;padding:14px;box-shadow:0 12px 36px #0005}
+.pd-territory-head{display:flex;align-items:center;justify-content:space-between}.pd-territory-head small{font-size:9px;font-weight:900;letter-spacing:1.5px;color:#d11}.pd-territory-head h2{font-size:21px;margin:2px 0 8px;font-weight:950}
+.pd-territory-tabs{display:flex;gap:6px;border-bottom:2px solid #eee;padding:8px 0}.pd-territory-tabs button{flex:1;border:1px solid #ccc;border-radius:9px;padding:9px;background:#f5f5f5;font-weight:900}.pd-territory-tabs button.is-active{background:#111;color:#fff}
+.pd-territory-content{padding-top:10px}.pd-territory-content h3{font-size:16px;margin:14px 0 6px}.pd-wide{flex:1}.pd-territory-label{display:block;font-size:12px;font-weight:900;margin:12px 0 4px}.pd-territory-input{width:100%;border:2px solid #111;border-radius:9px;padding:11px;font-size:16px}
+.pd-territory-list{list-style:none;padding:0;margin:8px 0}.pd-territory-list li{border-top:1px solid #ddd;padding:9px 0}.pd-territory-open{display:block;width:100%;text-align:left;border:0;background:none;font-weight:900;font-size:15px;padding:3px}.pd-territory-open small{display:block;color:#777;font-size:11px;font-weight:600;margin:3px 0 0 22px}.pd-territory-actions{display:flex;gap:7px;margin:5px 0 0 22px}.pd-territory-action{border:1px solid #aaa;background:#f7f7f7;border-radius:7px;padding:5px 10px;font-weight:800}.pd-territory-action.danger{color:#c11}
+.pd-menu-row{display:block;width:100%;text-align:left;padding:13px 10px;margin:6px 0;border:1px solid #ddd;border-radius:10px;background:#fafafa;font-weight:850;font-size:15px}
+.pd-territory-subhead{border-bottom:2px solid #eee;padding-bottom:6px}.pd-territory-panel .pd-small{line-height:1.4;margin:7px 0}
+#territorySelectBox{position:absolute;z-index:30;border:2px dashed #e3121b;background:#e3121b22;pointer-events:none;box-shadow:0 0 0 9999px #0001}
+body.pd-modal-open #territorySelectBox{pointer-events:none}
+@media(max-width:480px){.pd-territory-panel{top:calc(62px + var(--safe-t));bottom:calc(8px + var(--safe-b));right:7px;width:calc(100vw - 14px)}}
