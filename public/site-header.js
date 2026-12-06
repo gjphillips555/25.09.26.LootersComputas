@@ -32,8 +32,8 @@
     #lc-global-header *{box-sizing:border-box}
     #lc-global-header .lc-inner{position:relative;max-width:1152px;height:64px;margin:0 auto;padding:0 10px 0 186px;display:flex;justify-content:flex-start;align-items:center;gap:6px;overflow:visible}
     #lc-global-header .lc-brand{position:absolute;left:4px;top:0;z-index:2;display:block;width:168px;height:96px;overflow:visible;background:transparent;border:1px solid transparent;border-radius:0 0 18px 18px;padding:6px 8px 12px;box-shadow:none}
-    #lc-global-header .lc-brand img{position:absolute;left:8px;top:6px;width:calc(100% - 16px);height:calc(100% - 18px);object-fit:contain;object-position:left center;animation:lc-logo-a 7s ease-in-out infinite}
-    #lc-global-header .lc-brand img+img{animation:lc-logo-b 7s ease-in-out infinite}
+    #lc-global-header .lc-brand img{position:absolute;left:8px;top:6px;width:calc(100% - 16px);height:calc(100% - 18px);object-fit:contain;object-position:left center;animation:lc-siftah-glow 14s ease-in-out infinite}
+    @keyframes lc-siftah-glow{0%,42%,100%{filter:drop-shadow(0 0 4px #e3121b) drop-shadow(0 0 12px #e3121b) drop-shadow(0 0 22px rgba(227,18,27,.85))}50%,92%{filter:drop-shadow(0 0 4px #5cc8f2) drop-shadow(0 0 14px #14b8a6) drop-shadow(0 0 24px rgba(92,200,242,.9))}}
     #lc-global-header nav{display:flex;align-items:center;gap:2px;min-width:0}
     #lc-global-header nav a,#lc-global-header .lc-menu,#lc-global-header .lc-drop-btn{color:rgba(255,255,255,.78);text-decoration:none;padding:8px 9px;border-radius:999px;white-space:nowrap;font-weight:700}
     #lc-global-header nav a:hover,#lc-global-header .lc-menu:hover,#lc-global-header .lc-drop-btn:hover{background:rgba(255,255,255,.12);color:#fff}
@@ -52,14 +52,12 @@
     #lc-global-header .lc-mobile{display:none;padding:10px 12px 14px;gap:8px;flex-wrap:wrap}
     #lc-global-header .lc-mobile a{color:#fff;text-decoration:none;padding:9px 12px;border-radius:9px;background:rgba(255,255,255,.08)}
     #lc-global-header .lc-mobile a.on{background:#fff;color:#0b0b0c}
-    @keyframes lc-logo-a{0%,38%,100%{opacity:1}48%,88%{opacity:0}}
-    @keyframes lc-logo-b{0%,38%,100%{opacity:0}48%,88%{opacity:1}}
     @media(min-width:640px){#lc-global-header .lc-inner{height:72px;padding-left:280px;padding-right:20px}#lc-global-header .lc-brand{left:12px;width:248px;height:124px}#lc-global-header .lc-avatar{width:40px;height:40px}#lc-global-header .lc-home{height:40px}}
     @media(min-width:1280px){#lc-global-header .lc-inner{padding-left:316px}#lc-global-header .lc-brand{width:280px;height:136px}#lc-global-header nav a,#lc-global-header .lc-drop-btn{padding:9px 11px}}
     @media(min-width:1061px){#lc-global-header .lc-drop-mobile{display:none}}
     @media(max-width:1060px){#lc-global-header nav{display:none}#lc-global-header .lc-menu{display:inline-flex}#lc-global-header .lc-mobile.open{display:flex}#lc-global-header .lc-drop-panel{right:0;left:auto}}
     @media(max-width:639px){#lc-global-header .lc-home span{display:none}}
-    @media(prefers-reduced-motion:reduce){#lc-global-header .lc-brand img{animation:none}#lc-global-header .lc-brand img+img{display:none}}
+    @media(prefers-reduced-motion:reduce){#lc-global-header .lc-brand img{animation:none;filter:drop-shadow(0 0 10px #e3121b)}}
     @media print{#lc-global-header{display:none!important}}
   `;
   const header = document.createElement("header");
@@ -67,8 +65,7 @@
   header.innerHTML = `
     <div class="lc-inner">
       <a class="lc-brand" href="/" aria-label="Looters Computas · Siftah Solutions home">
-        <img src="/artwork/logo-orange.png" alt="" decoding="async">
-        <img src="/brand/siftah-solutions-logo.svg" alt="" decoding="async">
+        <img src="/brand/siftah-solutions-logo.svg" alt="Siftah Solutions" decoding="async">
       </a>
       <nav aria-label="Main site navigation">
         ${link(LINKS[0])}
