@@ -22,7 +22,7 @@ export const Route = createFileRoute("/api/auto/parts")({
         await ensureTables(sql);
         const op = new URL(request.url).searchParams.get("op") || "catalogue";
         if (op === "catalogue") {
-          const items = await sql.query("select id,title,make,model,description,image_url,round((supplier_cost+delivery_cost)*1.25,2)::float as price_nzd,stock_checked_at from looters_auto_parts where status='active' order by created_at desc limit 500");
+          const items = await sql.query("select id,title,make,model,coalesce(category,'Other') as category,coalesce(source_region,'New Zealand') as source_region,description,image_url,round((supplier_cost+delivery_cost)*1.25,2)::float as price_nzd,stock_checked_at from looters_auto_parts where status='active' order by created_at desc limit 5000");
           return json({ items });
         }
         const admin = await getAdminAccess().catch(() => null);
@@ -81,8 +81,8 @@ export const Route = createFileRoute("/api/auto/parts")({
           }
           if (image && (!permission || !image.startsWith("https://"))) return json({ error: "Supplier image reuse permission must be confirmed." }, 400);
           await sql.query(
-            "insert into looters_auto_parts(id,title,make,model,description,image_url,image_permission,supplier_name,supplier_url,supplier_cost,delivery_cost,stock_checked_at,status) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,case when $12='active' then now() else null end,$12) on conflict(id) do update set title=excluded.title,make=excluded.make,model=excluded.model,description=excluded.description,image_url=excluded.image_url,image_permission=excluded.image_permission,supplier_name=excluded.supplier_name,supplier_url=excluded.supplier_url,supplier_cost=excluded.supplier_cost,delivery_cost=excluded.delivery_cost,stock_checked_at=case when excluded.status='active' then now() else null end,status=excluded.status,updated_at=now()",
-            [id, title, s(body.make, 80) || null, s(body.model, 100) || null, s(body.description, 3000), image || null, permission, supplier, s(body.supplierUrl, 1000) || null, cost, delivery, status]
+            "insert into looters_auto_parts(id,title,make,model,description,image_url,image_permission,supplier_name,supplier_url,supplier_cost,delivery_cost,stock_checked_at,status,category,source_region) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,case when $12='active' then now() else null end,$12,$13,$14) on conflict(id) do update set title=excluded.title,make=excluded.make,model=excluded.model,description=excluded.description,image_url=excluded.image_url,image_permission=excluded.image_permission,supplier_name=excluded.supplier_name,supplier_url=excluded.supplier_url,supplier_cost=excluded.supplier_cost,delivery_cost=excluded.delivery_cost,stock_checked_at=case when excluded.status='active' then now() else null end,status=excluded.status,category=excluded.category,source_region=excluded.source_region,updated_at=now()",
+            [id, title, s(body.make, 80) || null, s(body.model, 100) || null, s(body.description, 3000), image || null, permission, supplier, s(body.supplierUrl, 1000) || null, cost, delivery, status, s(body.category, 80) || "Other", s(body.sourceRegion, 40) || "New Zealand"]
           );
           return json({ ok: true, id, priceNzd: Math.round((cost + delivery) * 1.25 * 100) / 100 });
         }
