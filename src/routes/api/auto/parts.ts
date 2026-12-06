@@ -22,7 +22,7 @@ export const Route = createFileRoute("/api/auto/parts")({
         await ensureTables(sql);
         const op = new URL(request.url).searchParams.get("op") || "catalogue";
         if (op === "catalogue") {
-          const items = await sql.query("select id,title,make,model,description,image_url,supplier_name,supplier_url,supplier_cost::float as supplier_price_nzd,round((supplier_cost+delivery_cost)*1.25,2)::float as price_nzd,stock_checked_at from looters_auto_parts where status='active' order by created_at desc limit 200");
+          const items = await sql.query("select id,title,make,model,description,image_url,round((supplier_cost+delivery_cost)*1.25,2)::float as price_nzd,stock_checked_at from looters_auto_parts where status='active' order by created_at desc limit 500");
           return json({ items });
         }
         const admin = await getAdminAccess().catch(() => null);
