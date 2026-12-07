@@ -86,6 +86,7 @@ export const LEGAL: NavItem[] = [
 export const AUTO_MENU: NavItem[] = [
   { href: "/auto", label: "Auto listings", hint: "Cars for sale · list yours", icon: Car, tone: "blue" },
   { href: "/auto/parts", label: "Looters Autoparts", hint: "Wellington parts · sourced and delivered", icon: CarFront, tone: "red" },
+  { href: "/auto/yard", label: "Yard stock", hint: "Pick-a-Part Avondale cars in the yard", icon: MapPin, tone: "ink" },
   { ...PLATES, label: "Plate maker" },
   {
     href: "/labelmaker/index.html",

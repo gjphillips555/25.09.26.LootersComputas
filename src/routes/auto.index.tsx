@@ -222,6 +222,12 @@ function AutoBrowse() {
           <Link to={"/auto/sell" as "/"} hash="mine" className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-4 py-2 text-sm font-bold hover:bg-white/10">
             My listings
           </Link>
+          <Link to={"/auto/parts" as "/"} className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-4 py-2 text-sm font-bold hover:bg-white/10">
+            Autoparts
+          </Link>
+          <Link to={"/auto/yard" as "/"} className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-4 py-2 text-sm font-bold hover:bg-white/10">
+            Yard stock
+          </Link>
           <Link to={"/auto/misc" as "/"} className="inline-flex items-center gap-1.5 rounded-full border border-[#5cc8f2]/50 bg-[#5cc8f2]/10 px-4 py-2 text-sm font-bold text-[#5cc8f2] hover:bg-[#5cc8f2]/20">
             Misc Stuff
           </Link>

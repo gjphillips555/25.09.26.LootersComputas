@@ -18,8 +18,29 @@ const TILE_TONE: Record<NonNullable<NavItem["tone"]>, string> = {
   white: "bg-white text-[#0b0b0c]",
 };
 
-/** Header brand mark — Siftah Solutions, 15% larger, red ↔ teal glow. */
+/** Header brand mark — Siftah Solutions, 15% larger, red ↔ teal glow. Admins also get gold flakes. */
 function HeaderLogo() {
+  const { user, isPending } = useCurrentUserState();
+  const [admin, setAdmin] = useState(false);
+
+  useEffect(() => {
+    if (isPending || !user || user.isDevFallback) {
+      setAdmin(false);
+      return;
+    }
+    let cancel = false;
+    fetch("/api/admin?op=ping", { credentials: "include" })
+      .then((res) => {
+        if (!cancel) setAdmin(res.ok);
+      })
+      .catch(() => {
+        if (!cancel) setAdmin(false);
+      });
+    return () => {
+      cancel = true;
+    };
+  }, [isPending, user?.id, user?.isDevFallback]);
+
   return (
     <span
       className="relative z-10 inline-flex h-[90px] w-[193px] items-center justify-start sm:h-[124px] sm:w-[285px] xl:h-[136px] xl:w-[322px]"
@@ -31,6 +52,21 @@ function HeaderLogo() {
         decoding="async"
         className="h-full w-full origin-left object-contain object-left animate-[siftah-logo-glow_14s_ease-in-out_infinite]"
       />
+      {admin ? (
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[140%] overflow-hidden">
+          {Array.from({ length: 14 }, (_, i) => (
+            <span
+              key={i}
+              className="absolute top-0 size-1.5 rounded-full bg-[#e6bd55] shadow-[0_0_6px_#e6bd55]"
+              style={{
+                left: `${6 + ((i * 17) % 88)}%`,
+                animation: `admin-gold-flake ${2.4 + (i % 5) * 0.35}s linear ${i * 0.22}s infinite`,
+                opacity: 0.85,
+              }}
+            />
+          ))}
+        </span>
+      ) : null}
       <style>{`
         @keyframes siftah-logo-glow {
           0%, 42% {
@@ -51,6 +87,11 @@ function HeaderLogo() {
               drop-shadow(0 0 12px #e3121b)
               drop-shadow(0 0 22px rgba(227, 18, 27, 0.85));
           }
+        }
+        @keyframes admin-gold-flake {
+          0% { transform: translateY(-8px) rotate(0deg); opacity: 0; }
+          12% { opacity: 1; }
+          100% { transform: translateY(130px) rotate(180deg); opacity: 0; }
         }
         @media (prefers-reduced-motion: reduce) {
           .animate-\\[siftah-logo-glow_14s_ease-in-out_infinite\\] {

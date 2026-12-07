@@ -38,10 +38,11 @@ function maskToken(token: string | null | undefined) {
 export const Route = createFileRoute("/api/admin")({
   server: {
     handlers: {
-      GET: async () => {
+      GET: async ({ request }: { request: Request }) => {
         try {
           const admin = await getAdminAccess();
           if (!admin) return json({ error: "Admin access required." }, 403);
+          if (new URL(request.url).searchParams.get("op") === "ping") return json({ ok: true });
           const sql = await getSql();
           try {
             await sql.query(
