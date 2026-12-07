@@ -175,6 +175,15 @@ export function SiftahAppBar() {
               <HeaderLogo />
             </span>
           </Link>
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            className="relative z-40 ml-auto inline-flex h-10 items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] py-1 pl-1 pr-3 text-xs font-bold text-white shadow-lg transition hover:border-[#e3121b] hover:bg-white/10 sm:h-11 sm:gap-2.5 sm:pr-4 sm:text-sm"
+            aria-label={user ? "Open account menu" : "Sign in or sign up"}
+          >
+            <UserAvatar user={isPending ? null : user} className="size-8 shrink-0 sm:size-9" />
+            <span className="whitespace-nowrap">{user ? "Account" : "Sign in / Sign up"}</span>
+          </button>
         </div>
       </header>
 
