@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { Wallet, X } from "lucide-react";
-import { useMemberAccess } from "@/components/member-redact";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { cn } from "@/lib/utils";
 import { AccountPanel } from "./account-panel";
@@ -108,7 +107,6 @@ export function SiftahAppBar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [credits, setCredits] = useState<number | null>(null);
   const { user, isPending } = useCurrentUserState();
-  const { locked } = useMemberAccess();
   const { pathname, searchStr } = useLocation();
 
   useEffect(() => {
