@@ -1,14 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
-import { Car, ChevronDown, Grid3x3, Home, Search, Wallet, X } from "lucide-react";
-import { ShopSearch } from "@/components/shop-search";
+import { Wallet, X } from "lucide-react";
 import { useMemberAccess } from "@/components/member-redact";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
-import { cn } from "@/lib/utils";
 import { AccountPanel } from "./account-panel";
 import { SiftahLogo, SIFTAH_LOGO_SRC } from "./brand";
-import { APPS, AUTO_MENU, LEGAL, PLATES, TOP_LINKS, isActive, type NavItem } from "./nav";
-import { NavLink } from "./nav-link";
+import { APPS, LEGAL, PLATES, isActive } from "./nav";
 import { UserAvatar } from "./user-avatar";
 
 const TILE_TONE: Record<NonNullable<NavItem["tone"]>, string> = {
@@ -207,7 +204,6 @@ function AutoMenu({
 /** App-style top bar (black, animated brand logo) + slide-out app drawer. */
 export function SiftahAppBar() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [credits, setCredits] = useState<number | null>(null);
   const { user, isPending } = useCurrentUserState();
   const { locked } = useMemberAccess();
@@ -215,7 +211,6 @@ export function SiftahAppBar() {
 
   useEffect(() => {
     setMenuOpen(false);
-    setSearchOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -274,109 +269,13 @@ export function SiftahAppBar() {
   return (
     <>
       <header className="sticky top-0 z-40 overflow-visible bg-[#0b0b0c] text-white shadow-[0_6px_24px_-12px_rgba(0,0,0,0.6)]">
-        <div className="relative mx-auto flex h-[64px] max-w-6xl items-center gap-1 overflow-visible pr-2 pl-[13.2rem] sm:h-[72px] sm:gap-2 sm:pr-5 sm:pl-[19.7rem] xl:pl-[22.2rem]">
-          <Link to="/" className="absolute top-0 left-1 z-30 sm:left-3" aria-label="Siftah Solutions home">
+        <div className="relative mx-auto flex h-[64px] max-w-6xl items-center overflow-visible px-3 sm:h-[72px] sm:px-5">
+          <Link to="/" className="absolute inset-y-0 left-2 z-30 flex items-start sm:left-3" aria-label="Siftah Solutions home">
             <span className="flex rounded-b-2xl border border-transparent bg-transparent px-2 pt-1.5 pb-3 shadow-none">
               <HeaderLogo />
             </span>
           </Link>
-
-          <nav className="hidden min-w-0 items-center gap-0.5 lg:flex" aria-label="Main">
-            {TOP_LINKS.map((item, index) => {
-              const active = isActive(pathname, item.href);
-              return (
-                <span key={item.href} className="contents">
-                  <NavLink
-                    item={item}
-                    className={cn(
-                      "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2 text-xs font-bold transition xl:px-3 xl:text-sm",
-                      active
-                        ? "bg-white text-[#0b0b0c]"
-                        : "text-white/75 hover:bg-white/10 hover:text-white",
-                    )}
-                  >
-                    <item.icon className="hidden size-4 2xl:block" strokeWidth={2.2} />
-                    {item.label}
-                  </NavLink>
-                  {index === 0 ? <AutoMenu pathname={pathname} /> : null}
-                </span>
-              );
-            })}
-          </nav>
-
-          <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
-            {pathname !== "/" ? (
-              <NavLink
-                item={{ href: "/", label: "Home", hint: "Marketplace", icon: Home }}
-                className="inline-flex h-9 items-center gap-1 rounded-full bg-white px-2.5 text-xs font-black text-[#0b0b0c] sm:h-10"
-              >
-                <Home className="size-4" strokeWidth={2.4} />
-                <span className="hidden sm:inline">Home</span>
-              </NavLink>
-            ) : null}
-            <div className="lg:hidden">
-              <AutoMenu pathname={pathname} compact align="right" />
-            </div>
-            {/* Credits balance – visible when signed in */}
-            {user && (
-              <Link
-                to="/account"
-                className="hidden items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs font-bold tabular-nums text-white transition hover:bg-white/10 sm:inline-flex"
-                title="Siftah Credits · Account & wallet"
-              >
-                <Wallet className="size-3.5 text-[#5cc8f2]" />
-                <span>{credits === null ? "…" : credits}</span>
-              </Link>
-            )}
-
-            <button
-              type="button"
-              onClick={() => {
-                if (locked) {
-                  window.location.assign(`/login?callbackURL=${encodeURIComponent(pathname + (searchStr || ""))}`);
-                  return;
-                }
-                setSearchOpen((v) => !v);
-              }}
-              className="inline-flex size-10 items-center justify-center rounded-full text-white/80 hover:bg-white/10 hover:text-white"
-              aria-label={searchOpen ? "Close search" : "Search marketplace"}
-              aria-expanded={searchOpen}
-            >
-              {searchOpen ? <X className="size-5" /> : <Search className="size-5" />}
-            </button>
-            <button
-              type="button"
-              onClick={() => setMenuOpen(true)}
-              className="hidden size-10 items-center justify-center rounded-full text-white/80 hover:bg-white/10 hover:text-white sm:inline-flex"
-              aria-label="Open app menu"
-            >
-              <Grid3x3 className="size-5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setMenuOpen(true)}
-              className="relative inline-flex size-10 items-center justify-center rounded-full ring-2 ring-white/15 transition hover:ring-[#e3121b]"
-              aria-label={user ? "Account and app menu" : "Sign in and app menu"}
-            >
-              {isPending ? (
-                <UserAvatar user={null} className="size-10" />
-              ) : (
-                <UserAvatar user={user} className="size-10" />
-              )}
-              {!isPending && !user && (
-                <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#0b0b0c] bg-[#e3121b] px-1.5 text-[8px] font-black uppercase leading-[14px] tracking-wide text-white">
-                  Sign in
-                </span>
-              )}
-            </button>
-          </div>
         </div>
-        <div className="siftah-stripe h-1 w-full" />
-        {searchOpen && (
-          <div className="siftah-fade border-t border-white/10 bg-[#0b0b0c] px-3 py-3 sm:px-6">
-            <ShopSearch className="mx-auto max-w-2xl" autoFocus placeholder="Search computers, gaming, phones…" />
-          </div>
-        )}
       </header>
 
       {menuOpen && (
