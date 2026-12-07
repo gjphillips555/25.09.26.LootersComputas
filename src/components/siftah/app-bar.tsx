@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { Wallet, X } from "lucide-react";
 import { useMemberAccess } from "@/components/member-redact";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
+import { cn } from "@/lib/utils";
 import { AccountPanel } from "./account-panel";
 import { SiftahLogo, SIFTAH_LOGO_SRC } from "./brand";
-import { APPS, LEGAL, PLATES, isActive } from "./nav";
+import { APPS, LEGAL, PLATES, isActive, type NavItem } from "./nav";
+import { NavLink } from "./nav-link";
 import { UserAvatar } from "./user-avatar";
 
 const TILE_TONE: Record<NonNullable<NavItem["tone"]>, string> = {
@@ -98,106 +100,6 @@ function HeaderLogo() {
         }
       `}</style>
     </span>
-  );
-}
-
-function AutoMenu({
-  pathname,
-  compact = false,
-  align = "left",
-}: {
-  pathname: string;
-  compact?: boolean;
-  align?: "left" | "right";
-}) {
-  const { locked } = useMemberAccess();
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  const active = AUTO_MENU.some((item) => isActive(pathname, item.href));
-
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointer = (event: PointerEvent) => {
-      if (!ref.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("pointerdown", onPointer);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
-  if (locked) {
-    return (
-      <NavLink
-        item={AUTO_MENU[0]}
-        className={cn(
-          "inline-flex items-center gap-1 whitespace-nowrap rounded-full font-bold transition",
-          compact ? "h-9 px-2 text-xs sm:h-10 sm:px-2.5" : "px-2 py-2 text-xs xl:px-3 xl:text-sm",
-          "text-white/75",
-        )}
-      >
-        <Car className="size-4" strokeWidth={2.2} />
-        <span className={compact ? "hidden min-[480px]:inline" : undefined}>Auto</span>
-        <ChevronDown className="size-3.5" />
-      </NavLink>
-    );
-  }
-
-  return (
-    <div ref={ref} className="relative">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-haspopup="menu"
-        aria-label="Auto menu"
-        onClick={() => setOpen((value) => !value)}
-        className={cn(
-          "inline-flex items-center gap-1 whitespace-nowrap rounded-full font-bold transition",
-          compact ? "h-9 px-2 text-xs sm:h-10 sm:px-2.5" : "px-2 py-2 text-xs xl:px-3 xl:text-sm",
-          active || open ? "bg-white text-[#0b0b0c]" : "text-white/75 hover:bg-white/10 hover:text-white",
-        )}
-      >
-        <Car className="size-4" strokeWidth={2.2} />
-        <span className={compact ? "hidden min-[480px]:inline" : undefined}>Auto</span>
-        <ChevronDown className={cn("size-3.5 transition", open && "rotate-180")} />
-      </button>
-      {open ? (
-        <div
-          role="menu"
-          className={cn(
-            "absolute top-full z-50 mt-2 w-60 rounded-2xl border border-white/10 bg-[#141416] p-1.5 text-white shadow-2xl",
-            align === "right" ? "right-0" : "left-0",
-          )}
-        >
-          {AUTO_MENU.map((item) => (
-            <NavLink
-              key={item.href}
-              item={item}
-              onClick={() => setOpen(false)}
-              className={cn(
-                "block rounded-xl px-3 py-2.5 hover:bg-white/10",
-                isActive(pathname, item.href) && "bg-white/10",
-              )}
-            >
-              <span className="flex items-center gap-2 text-sm font-bold">
-                <item.icon className="size-4 shrink-0" strokeWidth={2.2} />
-                {item.label}
-              </span>
-              <span className="mt-0.5 block pl-6 text-xs text-white/55">{item.hint}</span>
-            </NavLink>
-          ))}
-        </div>
-      ) : null}
-    </div>
   );
 }
 
