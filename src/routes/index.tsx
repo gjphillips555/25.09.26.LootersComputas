@@ -1,34 +1,6 @@
 import type { ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  Monitor,
-  Laptop,
-  Gamepad2,
-  Joystick,
-  Cpu,
-  Tv,
-  Plane,
-  Bike,
-  Zap,
-  Smartphone,
-  Plug,
-  Fan,
-  Watch,
-  CircuitBoard,
-  Gem,
-  ShieldCheck,
-  Users,
-  RefreshCw,
-  Star,
-  Wallet,
-  MessageSquare,
-  MessagesSquare,
-  Store,
-  Sparkles,
-  ShoppingBag,
-  Printer,
-  type LucideIcon,
-} from "lucide-react";
+import { Users, ShieldCheck, RefreshCw, Star, Wallet } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { SiftahLogo } from "@/components/siftah/brand";
 import { BrandTicker } from "@/components/brand-ticker";
@@ -43,24 +15,6 @@ export const Route = createFileRoute("/")({
   head: () => ({ links: [{ rel: "canonical", href: "https://www.looterscomputas.online/" }] }),
   component: Home,
 });
-
-const CATEGORIES = [
-  { label: "Computers", icon: Monitor },
-  { label: "Laptops", icon: Laptop },
-  { label: "Gaming", icon: Gamepad2 },
-  { label: "Games", icon: Joystick },
-  { label: "Components", icon: Cpu },
-  { label: "TVs", icon: Tv },
-  { label: "Drones", icon: Plane },
-  { label: "E-Bikes", icon: Bike },
-  { label: "E-Scooters", icon: Zap },
-  { label: "Cellphones", icon: Smartphone },
-  { label: "Chargers", icon: Plug },
-  { label: "Vacuums", icon: Fan },
-  { label: "Watches", icon: Watch },
-  { label: "Other Gadgets", icon: CircuitBoard },
-  { label: "Collectables", icon: Gem },
-] as const;
 
 function Home() {
   return (
@@ -115,55 +69,11 @@ function Home() {
         </div>
       </section>
 
-      <section className="relative z-10 -mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" aria-label="Siftah apps">
-        <AppTile to="/arcade" icon={Gamepad2} label="Arcade" hint="Free games" tone="blue" />
-        <AppTile href="/siftah/" icon={Sparkles} label="Mr CluedUp" hint="AI chat & create" tone="red" />
-        <AppTile to="/shop" icon={ShoppingBag} label="Shop" hint="Browse gear" />
-        <AppTile to="/sell" icon={Store} label="Sell" hint="List gear" />
-        <AppTile to="/siftah-message" icon={MessageSquare} label="Message" hint="Member chat" />
-        <AppTile to="/forum" icon={MessagesSquare} label="Forum" hint="Community" />
-        <AppTile to="/account" icon={Wallet} label="Wallet" hint="PayPal & credits" />
-        <AppTile to="/prints" icon={Printer} label="Prints" hint="Print studio" />
-      </section>
-
       <div className="mt-8">
         <BrandTicker />
       </div>
 
       <SiftahMatrixAd />
-
-      <section className="mt-10" aria-label="Marketplace categories">
-        <div className="mb-3 flex items-end justify-between gap-3">
-          <div>
-            <h2 className="font-display text-lg font-bold tracking-tight sm:text-xl">
-              Browse categories
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Computers · gaming · gadgets · mobility · collectables
-            </p>
-          </div>
-          <Link to="/sell" className="text-sm font-medium text-[#e3121b] hover:underline">
-            List yours
-          </Link>
-        </div>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 sm:gap-3 lg:grid-cols-5">
-          {CATEGORIES.map(({ label, icon: Icon }) => (
-            <Link
-              key={label}
-              to="/sell"
-              className="group flex flex-col items-center gap-2 rounded-xl border border-border bg-card px-2 py-3 text-center transition hover:border-[#e3121b]/40 hover:bg-secondary/60"
-              title={`${label} — list yours now`}
-            >
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-[#e3121b] transition group-hover:bg-[#e3121b]/15">
-                <Icon className="h-5 w-5" strokeWidth={1.75} />
-              </span>
-              <span className="text-[11px] font-medium leading-tight text-muted-foreground group-hover:text-foreground sm:text-xs">
-                {label}
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
 
       <section className="mt-8 overflow-hidden rounded-2xl border border-[#003087]/25 bg-gradient-to-r from-[#003087] to-[#009cde]">
         <div className="flex flex-col items-start gap-4 px-5 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-8">
