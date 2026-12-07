@@ -1,4 +1,7 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { CarFront, ChevronDown, Menu } from "lucide-react";
+import { AUTO_MENU } from "@/components/siftah/nav";
 import { ARTWORK } from "@/lib/artwork";
 import { AccountButton } from "@/components/account-button";
 import { LegalLinks } from "@/components/legal-links";
@@ -7,6 +10,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { SITE_URL } from "@/lib/site";
 
 export function SiteFooter() {
+  const [autoOpen, setAutoOpen] = useState(false);
   return (
     <footer className="mt-16 border-t-4 border-[#e3121b] bg-card pb-[var(--music-mini,0px)] text-foreground">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-8 px-4 py-10 sm:px-6">
@@ -30,6 +34,46 @@ export function SiteFooter() {
             >
               Connect PayPal →
             </Link>
+          </div>
+        </div>
+
+        <div className="relative flex w-full flex-wrap items-center justify-center gap-3" aria-label="Main navigation">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event("siftah:open-menu"))}
+            className="inline-flex min-w-36 items-center justify-center gap-2 rounded-full bg-[#e3121b] px-7 py-3.5 text-sm font-black text-white shadow-[0_0_18px_rgba(227,18,27,.35)] transition hover:bg-[#ff2a33]"
+          >
+            <Menu className="size-4" /> Menu
+          </button>
+          <div className="relative">
+            <button
+              type="button"
+              aria-expanded={autoOpen}
+              aria-haspopup="menu"
+              onClick={() => setAutoOpen((value) => !value)}
+              className="inline-flex min-w-36 items-center justify-center gap-2 rounded-full bg-[#14b8a6] px-7 py-3.5 text-sm font-black text-[#062b28] shadow-[0_0_18px_rgba(20,184,166,.3)] transition hover:bg-[#5eead4]"
+            >
+              <CarFront className="size-4" /> Autos <ChevronDown className={autoOpen ? "size-4 rotate-180" : "size-4"} />
+            </button>
+            {autoOpen ? (
+              <div role="menu" className="absolute bottom-full left-1/2 z-50 mb-3 w-64 -translate-x-1/2 rounded-2xl border border-black/10 bg-[#111214] p-2 text-white shadow-2xl">
+                {AUTO_MENU.map((item) => (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    role="menuitem"
+                    onClick={() => setAutoOpen(false)}
+                    className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold transition hover:bg-white/10"
+                  >
+                    <item.icon className="size-4 shrink-0 text-[#5eead4]" />
+                    <span className="min-w-0">
+                      <span className="block">{item.label}</span>
+                      {item.hint ? <span className="mt-0.5 block text-xs font-normal text-white/55">{item.hint}</span> : null}
+                    </span>
+                  </a>
+                ))}
+              </div>
+            ) : null}
           </div>
         </div>
 
