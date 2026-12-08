@@ -69,6 +69,7 @@ function MessageList({
   onDeleteOwn,
   onBan,
   onReply,
+  onReact,
   empty,
   query,
   typingName,
@@ -80,6 +81,7 @@ function MessageList({
   onDeleteOwn?: (m: ChatMessage) => void;
   onBan?: (u: ChatUser) => void;
   onReply?: (m: ChatMessage) => void;
+  onReact?: (m: ChatMessage, emoji: string) => void;
   empty: string;
   query?: string;
   typingName?: string | null;
@@ -128,6 +130,37 @@ function MessageList({
               >
                 {linkify(m.body)}
               </div>
+              {(m.reactions?.length || onReact) && (
+                <div className={cn("mt-1 flex flex-wrap gap-1", mine && "justify-end")}>
+                  {m.reactions?.map((r) => (
+                    <button
+                      key={r.emoji}
+                      type="button"
+                      onClick={() => onReact?.(m, r.emoji)}
+                      className={cn(
+                        "inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs",
+                        r.mine ? "border-[#e3121b] bg-[#e3121b]/10 text-[#e3121b]" : "border-black/10 bg-white text-[#0b0b0c] hover:bg-black/5",
+                      )}
+                      title={r.mine ? "Remove your reaction" : "React"}
+                    >
+                      <span>{r.emoji}</span>
+                      <span className="font-bold">{r.count}</span>
+                    </button>
+                  ))}
+                  {onReact && (
+                    <span className="relative inline-flex opacity-0 transition group-hover:opacity-100">
+                      <details className="group/react">
+                        <summary className="list-none cursor-pointer rounded-full border border-black/10 bg-white px-1.5 py-0.5 text-xs text-[#55555c] hover:bg-black/5">+</summary>
+                        <div className="absolute bottom-6 z-10 grid w-40 grid-cols-5 gap-0.5 rounded-xl border border-black/10 bg-white p-1.5 shadow-lg">
+                          {EMOJIS.map((e) => (
+                            <button key={e} type="button" onClick={() => onReact(m, e)} className="rounded p-0.5 text-base hover:bg-black/5">{e}</button>
+                          ))}
+                        </div>
+                      </details>
+                    </span>
+                  )}
+                </div>
+              )}
               <span className="mt-0.5 flex gap-0.5 opacity-0 transition group-hover:opacity-100">
                 {onReply && (
                   <button type="button" onClick={() => onReply(m)} className="rounded p-1 text-[#55555c] hover:bg-black/5 hover:text-[#1f9fd6]" title="Reply" aria-label="Reply">
@@ -292,6 +325,7 @@ export function RoomPane(props: {
   onSend: (text: string) => Promise<{ ok: boolean; error?: string }>;
   onAdmin: (body: Record<string, unknown>) => Promise<unknown>;
   onDeleteOwn?: (id: number) => Promise<unknown>;
+  onReact?: (id: number, emoji: string) => Promise<unknown>;
   onTyping?: () => void;
   typingName?: string | null;
   active: boolean;
@@ -333,6 +367,7 @@ export function RoomPane(props: {
         query={query}
         typingName={props.typingName}
         onReply={setReplyTo}
+        onReact={props.onReact ? (m, emoji) => props.onReact?.(m.id, emoji) : undefined}
         onDeleteOwn={props.onDeleteOwn ? (m) => void props.onDeleteOwn?.(m.id) : undefined}
         onDelete={me?.isAdmin ? (m) => void props.onAdmin({ action: "admin_delete", id: m.id }) : undefined}
         onBan={me?.isAdmin ? (u) => {
@@ -419,6 +454,7 @@ export function DmPane(props: {
   onBack: () => void;
   onSend: (text: string) => Promise<{ ok: boolean; error?: string }>;
   onDeleteOwn?: (id: number) => Promise<unknown>;
+  onReact?: (id: number, emoji: string) => Promise<unknown>;
   onTyping?: () => void;
   typingName?: string | null;
   active: boolean;
@@ -448,6 +484,7 @@ export function DmPane(props: {
         query={query}
         typingName={props.typingName}
         onReply={setReplyTo}
+        onReact={props.onReact ? (m, emoji) => props.onReact?.(m.id, emoji) : undefined}
         onDeleteOwn={props.onDeleteOwn ? (m) => void props.onDeleteOwn?.(m.id) : undefined}
       />
       <Composer signedIn={props.signedIn} banned={props.me?.banned} placeholder={`Message ${props.peer.name.split(" ")[0]}…`} onSend={props.onSend} autoFocus={props.active} replyTo={replyTo} onClearReply={() => setReplyTo(null)} onTyping={props.onTyping} />

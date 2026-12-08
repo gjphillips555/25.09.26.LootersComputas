@@ -5,6 +5,7 @@ import { getAdminAccess } from "@/lib/admin.server";
 import {
   LOBBY,
   ROOM_TOPIC,
+  attachReactions,
   cleanBody,
   displayName,
   dmInbox,
@@ -21,7 +22,7 @@ import {
 } from "@/lib/site-chat/server";
 
 type Body = {
-  action?: "sync" | "send" | "read" | "leave" | "delete" | "typing" | "admin_delete" | "admin_ban" | "admin_unban" | "admin_clear";
+  action?: "sync" | "send" | "read" | "leave" | "delete" | "typing" | "react" | "admin_delete" | "admin_ban" | "admin_unban" | "admin_clear";
   roomAfter?: number;
   dmPeer?: string;
   dmAfter?: number;
@@ -33,6 +34,7 @@ type Body = {
   id?: number;
   userId?: string;
   reason?: string;
+  emoji?: string;
 };
 
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
@@ -79,12 +81,14 @@ export const Route = createFileRoute("/api/site-chat")({
             }
           }
           const dmPeer = me ? str(body.dmPeer) : "";
-          const [room, online, inbox, dm] = await Promise.all([
+          const [roomRaw, online, inbox, dmRaw] = await Promise.all([
             roomMessages(sql, num(body.roomAfter)),
             onlineUsers(sql),
             me ? dmInbox(sql, me) : Promise.resolve([]),
             dmPeer && me ? dmMessages(sql, me, dmPeer, num(body.dmAfter)) : Promise.resolve(undefined),
           ]);
+          const room = await attachReactions(sql, roomRaw, me);
+          const dm = dmRaw ? await attachReactions(sql, dmRaw, me) : dmRaw;
           const rt = body.full ? realtimeConfig() : null;
           return json({
             signedIn: Boolean(me),
@@ -181,6 +185,24 @@ export const Route = createFileRoute("/api/site-chat")({
             await nudge([{ topic: ROOM_TOPIC, event: "room" }]);
           }
           return json({ ok: true, message });
+        }
+
+        if (action === "react") {
+          const id = num(body.id);
+          const emoji = (typeof body.emoji === "string" ? body.emoji.trim() : "").slice(0, 16);
+          if (!id || !emoji) return json({ error: "Missing message or emoji" }, 400);
+          const exists = await sql.query(`select 1 from site_chat_reactions where message_id = $1 and user_id = $2 and emoji = $3`, [id, me, emoji]);
+          if (exists.length) {
+            await sql.query(`delete from site_chat_reactions where message_id = $1 and user_id = $2 and emoji = $3`, [id, me, emoji]);
+          } else {
+            await sql.query(
+              `insert into site_chat_reactions (message_id, user_id, emoji) values ($1, $2, $3)
+               on conflict do nothing`,
+              [id, me, emoji],
+            );
+          }
+          await nudge([{ topic: ROOM_TOPIC, event: "room", payload: { reacted: id } }]);
+          return json({ ok: true });
         }
 
         if (action === "admin_delete" || action === "admin_ban" || action === "admin_unban" || action === "admin_clear") {

@@ -10,6 +10,7 @@ export const HISTORY = 100;
 export const ONLINE_WINDOW_SECONDS = 45;
 
 export type ChatUser = { id: string; name: string; image: string | null };
+export type ChatReaction = { emoji: string; count: number; mine: boolean };
 export type ChatMessage = {
   id: number;
   senderId: string;
@@ -17,6 +18,7 @@ export type ChatMessage = {
   body: string;
   createdAt: string;
   sender: ChatUser;
+  reactions?: ChatReaction[];
 };
 
 /**
@@ -67,6 +69,32 @@ export function toMessage(r: Row): ChatMessage {
     createdAt: new Date(r.created_at).toISOString(),
     sender: { id: r.sender_id, name: displayName(r.name, r.email), image: safeImage(r.image) },
   };
+}
+
+/** Group reaction rows onto messages. */
+export async function attachReactions(sql: Sql, messages: ChatMessage[], meId: string | null): Promise<ChatMessage[]> {
+  if (!messages.length) return messages;
+  const ids = messages.map((m) => m.id);
+  const rows = await sql.query<{ message_id: number; emoji: string; user_id: string }>(
+    `select message_id, emoji, user_id from site_chat_reactions where message_id = any($1::bigint[])`,
+    [ids],
+  );
+  const byMsg = new Map<number, Map<string, { count: number; mine: boolean }>>();
+  for (const r of rows) {
+    let em = byMsg.get(r.message_id);
+    if (!em) { em = new Map(); byMsg.set(r.message_id, em); }
+    const cur = em.get(r.emoji) ?? { count: 0, mine: false };
+    cur.count += 1;
+    if (meId && r.user_id === meId) cur.mine = true;
+    em.set(r.emoji, cur);
+  }
+  return messages.map((m) => {
+    const em = byMsg.get(m.id);
+    if (!em) return m;
+    const reactions: ChatReaction[] = [...em.entries()].map(([emoji, v]) => ({ emoji, count: v.count, mine: v.mine }));
+    reactions.sort((a, b) => b.count - a.count);
+    return { ...m, reactions };
+  });
 }
 
 const MSG_COLS = `m.id, m.sender_id, m.recipient_id, m.body, m.created_at, u.name, u.email, u.image`;

@@ -3,6 +3,7 @@ import { getBearerToken } from "@/lib/auth/client";
 import { connectRealtime } from "./realtime";
 
 export type ChatUser = { id: string; name: string; image: string | null };
+export type ChatReaction = { emoji: string; count: number; mine: boolean };
 export type ChatMessage = {
   id: number;
   senderId: string;
@@ -10,6 +11,7 @@ export type ChatMessage = {
   body: string;
   createdAt: string;
   sender: ChatUser;
+  reactions?: ChatReaction[];
 };
 export type Me = { id: string; name: string; image: string | null; isAdmin: boolean; banned: boolean };
 export type InboxItem = { peer: ChatUser; unread: number; lastId: number };
@@ -248,6 +250,15 @@ export function useSiteChat({ open, roomVisible, dmPeer }: { open: boolean; room
     [sync],
   );
 
+  const react = useCallback(
+    async (id: number, emoji: string) => {
+      const res = await siteChatCall({ action: "react", id, emoji });
+      await sync({ fullRoom: true });
+      return res;
+    },
+    [sync],
+  );
+
   const pingTyping = useCallback((to: string | null) => {
     void siteChatCall({ action: "typing", to });
   }, []);
@@ -276,5 +287,5 @@ export function useSiteChat({ open, roomVisible, dmPeer }: { open: boolean; room
     [sync],
   );
 
-  return { loaded, signedIn, me, room, online, inbox, dmThread, realtime, dmUnread, roomUnread, typing, send, admin, pingTyping, deleteOwn, refresh: sync };
+  return { loaded, signedIn, me, room, online, inbox, dmThread, realtime, dmUnread, roomUnread, typing, send, admin, pingTyping, deleteOwn, react, refresh: sync };
 }
