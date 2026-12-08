@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Users, ShieldCheck, RefreshCw, Star, Wallet, Store } from "lucide-react";
+import { Users, ShieldCheck, RefreshCw, Star, Wallet } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { SiftahLogo } from "@/components/siftah/brand";
 import { BrandTicker } from "@/components/brand-ticker";
@@ -51,7 +51,7 @@ function Home() {
                 to="/sell"
                 className="inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-bold text-white hover:bg-white/10"
               >
-                <Store className="size-4" /> Start trading
+                <Wallet className="size-4" /> Start trading
               </Link>
             </div>
             <div className="hidden max-w-xl pt-1 md:block [&_input]:bg-white [&_input]:text-[#0b0b0c]">
