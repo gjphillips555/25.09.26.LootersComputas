@@ -101,7 +101,7 @@ export function MusicDockSlot() {
     };
   }, []);
 
-  return <div ref={ref} className="w-full max-w-[440px]" aria-hidden="true" />;
+  return <div ref={ref} className="w-full" aria-hidden="true" />;
 }
 
 function loadApi(): Promise<void> {
@@ -338,14 +338,14 @@ export function YoutubeMusicWidget() {
     const dockNow = dockRect;
     const onScreen = dockNow && dockNow.top > 72 && dockNow.top + 280 < window.innerHeight;
     if (onScreen) return;
-    const w = Math.min(440, window.innerWidth - 16);
+    const w = Math.max(280, window.innerWidth - 16);
     const spot = clamp((window.innerWidth - w) / 2, 88, w, musicWidgetHeight(w));
     setFloating({ ...spot, w });
   };
 
   if (!ready) return null;
 
-  const width = floating?.w ?? dock?.width ?? Math.min(400, window.innerWidth - 24);
+  const width = floating?.w ?? dock?.width ?? Math.max(280, window.innerWidth - 16);
   const place = floating ?? (dock ? { x: dock.left, y: dock.top, w: dock.width } : { x: 16, y: 88, w: width });
   const track = queue[index] ?? START;
 
@@ -371,7 +371,7 @@ export function YoutubeMusicWidget() {
   const node = (
     <div
       ref={shellRef}
-      className={minimized ? "fixed inset-x-0 z-[45] opacity-50 transition-opacity hover:opacity-100" : `fixed ${dragging ? "z-10" : "z-[45]"} w-[min(440px,calc(100vw-16px))]`}
+      className={minimized ? "fixed inset-x-0 z-[45] opacity-50 transition-opacity hover:opacity-100" : `fixed ${dragging ? "z-10" : "z-[45]"}`}
       style={minimized ? { bottom: miniBottom } : { left: place.x, top: place.y, width }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

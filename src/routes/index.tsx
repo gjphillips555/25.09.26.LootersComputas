@@ -40,9 +40,6 @@ function Home() {
                 aria-label="Siftah Mobile promo"
               />
             </div>
-            <div className="pt-2">
-              <MusicDockSlot />
-            </div>
             <p className="max-w-xl text-base text-white/75 sm:text-lg">
               <RedactedPhrase callbackURL="/plates/index.html">True-size NZ plate stickers</RedactedPhrase>, a free arcade, Mr CluedUp AI chat and a marketplace to buy, sell and swap
               tech — all in one app from Siftah Solutions, trading as looterscomputas.online.
@@ -67,6 +64,9 @@ function Home() {
               className="h-auto w-full max-w-[320px] -rotate-3 object-contain drop-shadow-[0_18px_30px_rgba(0,0,0,0.6)] sm:max-w-[420px]"
             />
           </div>
+        </div>
+        <div className="relative mt-6 w-full">
+          <MusicDockSlot />
         </div>
       </section>
 

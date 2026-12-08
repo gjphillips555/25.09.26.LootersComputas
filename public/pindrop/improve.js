@@ -84,6 +84,11 @@
       ev.preventDefault();
       ev.stopPropagation();
     }
+    function markerApi() {
+      var api = window.__pindrop;
+      if (!api || !api.markers) return null;
+      return api.markers()[pid] || null;
+    }
     function onMove(ev) {
       if (!dragging) return;
       moved = true;
@@ -92,14 +97,10 @@
         : [ev.clientX, ev.clientY];
       var rect = map.getCanvas().getBoundingClientRect();
       var ll = map.unproject([pt[0] - rect.left, pt[1] - rect.top]);
-      var pixel = map.project(ll);
-      var root = (el.closest && el.closest(".maplibregl-marker")) || el;
-      var h = el.offsetHeight || 56;
-      var w = el.offsetWidth || 44;
-      if (root && root.style) {
-        root.style.transform = "translate(" + (pixel.x - w / 2) + "px, " + (pixel.y - h) + "px)";
-      }
       el._dragLngLat = { lng: ll.lng, lat: ll.lat };
+      // Let MapLibre own the transform so zoom/pan keep the pin on its coordinate.
+      var m = markerApi();
+      if (m && m.setLngLat) m.setLngLat([ll.lng, ll.lat]);
       ev.preventDefault();
     }
     function onUp() {
@@ -119,6 +120,8 @@
           }
         }
         savePins(pins);
+        var m = markerApi();
+        if (m && m.setLngLat) m.setLngLat([el._dragLngLat.lng, el._dragLngLat.lat]);
         try {
           var core = window.__pindrop.pins();
           if (Array.isArray(core)) {

@@ -517,7 +517,14 @@
     });
     map.on("touchmove", function (e) { if (pressPt && e.point && (Math.abs(e.point.x - pressPt.x) > 10 || Math.abs(e.point.y - pressPt.y) > 10)) cancelPress(); });
     map.on("touchend", cancelPress); map.on("touchcancel", cancelPress); map.on("dragstart", cancelPress); map.on("zoomstart", cancelPress);
-    map.on("moveend", function () { var c = map.getCenter(); saveJSON(LS_VIEW, { lng: +c.lng.toFixed(5), lat: +c.lat.toFixed(5), z: +map.getZoom().toFixed(2) }); });
+    map.on("moveend", function () {
+      var c = map.getCenter();
+      saveJSON(LS_VIEW, { lng: +c.lng.toFixed(5), lat: +c.lat.toFixed(5), z: +map.getZoom().toFixed(2) });
+      pins.forEach(function (p) {
+        var m = markers[p.id];
+        if (m) m.setLngLat([p.lng, p.lat]);
+      });
+    });
   }
 
   function handleAction() {
@@ -540,7 +547,7 @@
       wireMap();
       map.on("load", function () {
         renderAll();
-        window.__pindrop = { map: map, pins: function () { return pins; }, importPins: function (items) { (items || []).forEach(function (p) { if (!validPin(p)) return; var ex = getPin(p.id); if (ex) Object.assign(ex, p); else pins.push(p); }); renderAll(); } };
+        window.__pindrop = { map: map, pins: function () { return pins; }, markers: function () { return markers; }, importPins: function (items) { (items || []).forEach(function (p) { if (!validPin(p)) return; var ex = getPin(p.id); if (ex) Object.assign(ex, p); else pins.push(p); }); renderAll(); } };
         checkHashImport(); handleAction();
         if (!prefs.welcomed) { $("welcome").hidden = false; }
         else {
