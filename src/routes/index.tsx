@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Users, ShieldCheck, RefreshCw, Star, Wallet } from "lucide-react";
+import { Users, ShieldCheck, RefreshCw, Star, Wallet, Store } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { SiftahLogo } from "@/components/siftah/brand";
 import { BrandTicker } from "@/components/brand-ticker";
