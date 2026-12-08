@@ -113,6 +113,15 @@ export function SiftahAppBar() {
     setMenuOpen(false);
   }, [pathname]);
 
+  // Static pages (site-header.js) send their "Menu" tab here as /?menu=1.
+  useEffect(() => {
+    const u = new URL(window.location.href);
+    if (u.searchParams.get("menu") !== "1") return;
+    u.searchParams.delete("menu");
+    window.history.replaceState(null, "", u.pathname + u.search + u.hash);
+    setMenuOpen(true);
+  }, []);
+
   useEffect(() => {
     const open = () => setMenuOpen(true);
     const close = () => setMenuOpen(false);

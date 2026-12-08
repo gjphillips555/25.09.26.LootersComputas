@@ -218,7 +218,7 @@ export function YoutubeMusicWidget() {
       return;
     }
     const place = () => {
-      const tab = window.matchMedia("(max-width: 1023px)").matches ? 76 : 0;
+      const tab = 76;
       setMiniBottom(tab);
       document.documentElement.style.setProperty("--music-mini", `${44 + tab}px`);
     };
