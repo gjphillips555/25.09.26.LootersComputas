@@ -21,7 +21,7 @@ import {
 } from "@/lib/site-chat/server";
 
 type Body = {
-  action?: "sync" | "send" | "read" | "leave" | "admin_delete" | "admin_ban" | "admin_unban";
+  action?: "sync" | "send" | "read" | "leave" | "admin_delete" | "admin_ban" | "admin_unban" | "admin_clear";
   roomAfter?: number;
   dmPeer?: string;
   dmAfter?: number;
@@ -154,9 +154,17 @@ export const Route = createFileRoute("/api/site-chat")({
           return json({ ok: true, message });
         }
 
-        if (action === "admin_delete" || action === "admin_ban" || action === "admin_unban") {
+        if (action === "admin_delete" || action === "admin_ban" || action === "admin_unban" || action === "admin_clear") {
           const admin = await getAdminAccess().catch(() => null);
           if (!admin) return json({ error: "Admins only." }, 403);
+          if (action === "admin_clear") {
+            await sql.query(
+              `update site_chat_messages set deleted_at = now(), deleted_by = $1 where deleted_at is null`,
+              [admin.userId],
+            );
+            await nudge([{ topic: ROOM_TOPIC, event: "room", payload: { cleared: true } }]);
+            return json({ ok: true });
+          }
           if (action === "admin_delete") {
             const id = num(body.id);
             if (!id) return json({ error: "Missing message id" }, 400);

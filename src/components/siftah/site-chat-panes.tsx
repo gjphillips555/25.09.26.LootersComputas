@@ -219,7 +219,23 @@ export function RoomPane(props: {
     <>
       <div className="flex items-center justify-between border-b border-black/10 bg-white px-3 py-1.5 text-[11px] text-[#55555c]">
         <span><b className="text-[#0b0b0c]">Siftah Room</b> · public · last 100 messages</span>
-        <span className="flex items-center gap-1"><span className="size-1.5 rounded-full bg-[#22c55e]" />{props.onlineCount} online</span>
+        <span className="flex items-center gap-2">
+          {me?.isAdmin && (
+            <button
+              type="button"
+              onClick={() => {
+                if (window.confirm("Clear the entire chat for everyone? This hides every room and DM message for all users.")) {
+                  void props.onAdmin({ action: "admin_clear" });
+                }
+              }}
+              className="rounded-full bg-[#e3121b] px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-white hover:bg-[#ff2a33]"
+              title="Admin: clear all messages for everyone"
+            >
+              Clear chat
+            </button>
+          )}
+          <span className="flex items-center gap-1"><span className="size-1.5 rounded-full bg-[#22c55e]" />{props.onlineCount} online</span>
+        </span>
       </div>
       <MessageList
         messages={props.messages}

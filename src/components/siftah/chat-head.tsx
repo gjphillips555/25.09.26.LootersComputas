@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, Bot, Maximize2, MessagesSquare, Minimize2, Minus, UserRound, Users, X } from "lucide-react";
+import { AppWindow, ArrowLeft, Bot, Maximize2, MessagesSquare, Minimize2, Minus, UserRound, Users, X } from "lucide-react";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { useSiteChat, type ChatUser } from "@/lib/site-chat/use-site-chat";
 import { cn } from "@/lib/utils";
@@ -43,13 +43,16 @@ function clampPoint(x: number, y: number, size: number): Point {
 }
 
 function clampBox(b: Box): Box {
-  const w = Math.min(Math.max(280, b.w), Math.max(280, window.innerWidth - 16));
-  const h = Math.min(Math.max(320, b.h), Math.max(320, window.innerHeight - 16));
+  // Keep a grab strip on-screen so the window can be dragged mostly off the page
+  // (as close as a normal page can get to "outside the browser window").
+  const GRAB = 56;
+  const w = Math.min(Math.max(280, b.w), Math.max(280, window.innerWidth + 400));
+  const h = Math.min(Math.max(320, b.h), Math.max(320, window.innerHeight + 400));
   return {
     w,
     h,
-    x: Math.min(Math.max(8, b.x), Math.max(8, window.innerWidth - w - 8)),
-    y: Math.min(Math.max(8, b.y), Math.max(8, window.innerHeight - h - 8)),
+    x: Math.min(Math.max(-w + GRAB, b.x), window.innerWidth - GRAB),
+    y: Math.min(Math.max(-h + GRAB, b.y), window.innerHeight - GRAB),
   };
 }
 
@@ -63,6 +66,34 @@ function placeNearHead(head: Point): Box {
   const w = Math.min(400, window.innerWidth - 16);
   const h = Math.min(520, window.innerHeight - 16);
   return clampBox({ x: head.x + HEAD - w, y: head.y - h - 12, w, h });
+}
+
+/** Open a floating Document Picture-in-Picture window (Chromium).
+ *  The window is a real OS window and can be dragged anywhere on the desktop. */
+async function requestPipWindow(): Promise<Window | null> {
+  const anyDoc = document as unknown as {
+    documentPictureInPicture?: { requestWindow: (opts?: { width?: number; height?: number }) => Promise<Window> };
+  };
+  const api = anyDoc.documentPictureInPicture;
+  if (!api) return null;
+  try {
+    const pip = await api.requestWindow({ width: 440, height: 580 });
+    for (const sheet of Array.from(document.styleSheets)) {
+      try {
+        const rules = Array.from(sheet.cssRules || []).map((r) => r.cssText).join("\n");
+        const style = pip.document.createElement("style");
+        style.textContent = rules;
+        pip.document.head.appendChild(style);
+      } catch {
+        /* cross-origin sheet */
+      }
+    }
+    pip.document.body.style.margin = "0";
+    pip.document.body.style.background = "#fff";
+    return pip;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -83,7 +114,10 @@ export function SiftahChatHead() {
   const [head, setHead] = useState<Point | null>(null);
   const [win, setWin] = useState<Box | null>(null);
   const [popped, setPopped] = useState(false);
+  const [floated, setFloated] = useState(false);
   const dragRef = useRef<Drag | null>(null);
+  const windowNodeRef = useRef<HTMLElement | null>(null);
+  const pipRef = useRef<Window | null>(null);
   const suppressClick = useRef(false);
   const headRef = useRef<Point | null>(null);
   const winRef = useRef<Box | null>(null);
@@ -282,6 +316,25 @@ export function SiftahChatHead() {
     setWin(next);
   };
 
+  const floatOutside = async () => {
+    if (pipRef.current && !pipRef.current.closed) {
+      pipRef.current.close();
+      return;
+    }
+    const pip = await requestPipWindow();
+    if (!pip) {
+      // API not available (Firefox/Safari) — fall back to free-drag in the page.
+      togglePop();
+      return;
+    }
+    pipRef.current = pip;
+    setFloated(true);
+    pip.addEventListener("pagehide", () => {
+      pipRef.current = null;
+      setFloated(false);
+    });
+  };
+
   const togglePop = () => {
     const current = winRef.current;
     if (!current) return;
@@ -316,8 +369,9 @@ export function SiftahChatHead() {
 
   const windowNode = open && win ? (
     <section
+      ref={(el) => { windowNodeRef.current = el; }}
       className="siftah-pop pointer-events-auto fixed z-[71] flex flex-col overflow-hidden rounded-2xl border-2 border-[#0b0b0c] bg-white text-[#0b0b0c] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.55)]"
-      style={{ left: win.x, top: win.y, width: win.w, height: win.h }}
+      style={floated ? { left: 0, top: 0, width: "100%", height: "100%", position: "absolute" } : { left: win.x, top: win.y, width: win.w, height: win.h }}
       aria-label="Siftah messenger"
       role="dialog"
       onPointerMove={onShellMove}
@@ -359,6 +413,15 @@ export function SiftahChatHead() {
             <Maximize2 className="size-3.5" />
           </a>
         )}
+        <button
+          type="button"
+          onClick={() => void floatOutside()}
+          className={cn("inline-flex size-7 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white", floated && "bg-white/15 text-white")}
+          aria-label={floated ? "Close floating messenger" : "Float messenger outside the browser window"}
+          title={floated ? "Close floating window" : "Float outside browser window"}
+        >
+          <AppWindow className="size-3.5" />
+        </button>
         <button
           type="button"
           onClick={() => setOpen(false)}
@@ -512,11 +575,20 @@ export function SiftahChatHead() {
     </button>
   );
 
-  return createPortal(
+  const pipBody = pipRef.current && !pipRef.current.closed ? pipRef.current.document.body : null;
+  return (
     <>
-      {windowNode}
-      {headNode}
-    </>,
-    document.body,
+      {createPortal(
+        <div id="siftah-chat-host">
+          {!floated && windowNode}
+          {headNode}
+        </div>,
+        document.body,
+      )}
+      {floated && pipBody ? createPortal(
+        <div style={{ width: "100vw", height: "100vh" }}>{windowNode}</div>,
+        pipBody,
+      ) : null}
+    </>
   );
 }

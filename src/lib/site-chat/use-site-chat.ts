@@ -136,6 +136,9 @@ export function useSiteChat({ open, roomVisible, dmPeer }: { open: boolean; room
       topics,
       onStatus: setRealtime,
       onEvent: (_topic, event, payload) => {
+        if (event === "room" && payload.cleared === true) {
+          setRoom([]);
+        }
         if (event === "room" && typeof payload.deleted === "number") {
           setRoom((prev) => prev.filter((m) => m.id !== payload.deleted));
         }
