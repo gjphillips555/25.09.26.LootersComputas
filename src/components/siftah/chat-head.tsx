@@ -57,7 +57,7 @@ function clampBox(b: Box): Box {
 }
 
 function defaultHead(): Point {
-  const tab = window.innerWidth < 1024 ? 76 : 16;
+  const tab = 76;
   const music = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--music-mini")) || 0;
   return clampPoint(window.innerWidth - HEAD - 16, window.innerHeight - HEAD - Math.max(tab, music) - 12, HEAD);
 }

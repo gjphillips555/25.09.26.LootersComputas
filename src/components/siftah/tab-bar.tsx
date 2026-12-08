@@ -5,7 +5,7 @@ import { TAB_ITEMS, useTabbarConfig } from "@/lib/tabbar";
 import { isActive, type NavItem } from "./nav";
 import { NavLink } from "./nav-link";
 
-/** Mobile bottom tab bar: raised centre button (Plates by default) + 4 slots, all chosen in Settings (siftah_tabbar cookie). */
+/** Bottom tab bar (mobile and desktop): raised centre button (Plates by default) + 4 slots, all chosen in Settings (siftah_tabbar cookie). */
 export function SiftahTabBar() {
   const { pathname } = useLocation();
   const cfg = useTabbarConfig();
@@ -30,12 +30,12 @@ export function SiftahTabBar() {
   };
   return (
     <nav
-      className="siftah-safe-bottom fixed inset-x-0 bottom-0 z-[55] border-t border-white/10 bg-[#0b0b0c]/95 backdrop-blur-md lg:hidden"
+      className="siftah-safe-bottom fixed inset-x-0 bottom-0 z-[55] border-t border-white/10 bg-[#0b0b0c]/95 backdrop-blur-md"
       aria-label="App tabs"
       data-testid="tab-bar"
       data-center={cfg.center}
     >
-      <div className="mx-auto flex h-16 max-w-md items-stretch px-2">
+      <div className="mx-auto flex h-16 max-w-md items-stretch px-2 lg:max-w-xl">
         {left.map(tab)}
         <div className="flex flex-1 justify-center">
           <NavLink

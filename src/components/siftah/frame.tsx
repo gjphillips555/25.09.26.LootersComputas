@@ -21,7 +21,7 @@ export function SiftahFrame({ children }: { children: ReactNode }) {
   const callbackURL = pathname + (location.searchStr || "");
 
   return (
-    <div className="siftah-has-tabbar min-h-dvh lg:pb-0">
+    <div className="siftah-has-tabbar min-h-dvh">
       <SiftahAppBar />
       <div className="relative">
         <div className={hide ? "pointer-events-none select-none blur-md" : undefined} aria-hidden={hide || undefined}>

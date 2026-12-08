@@ -2596,11 +2596,9 @@ a.loot-outline:hover {
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-/* Leave room for the mobile bottom tab bar. */
-@media (max-width: 1023px) {
-  .siftah-has-tabbar {
-    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
-  }
+/* Leave room for the bottom tab bar (shown at every width). */
+.siftah-has-tabbar {
+  padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
 }
 
 @keyframes siftah-pop {
