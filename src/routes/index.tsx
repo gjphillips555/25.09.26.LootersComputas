@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Users, ShieldCheck, RefreshCw, Star, Wallet } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { SiftahLogo } from "@/components/siftah/brand";
+import { FeaturedCarousel } from "@/components/siftah/featured-carousel";
 import { BrandTicker } from "@/components/brand-ticker";
 import { ShopSearch } from "@/components/shop-search";
 import { SiftahMatrixAd } from "@/components/siftah-matrix-ad";
@@ -72,6 +73,8 @@ function Home() {
       <div className="mt-8">
         <BrandTicker />
       </div>
+
+      <FeaturedCarousel />
 
       <SiftahMatrixAd />
 

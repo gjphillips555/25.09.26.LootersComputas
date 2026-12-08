@@ -32,6 +32,74 @@ function publicPartDescription(value: unknown, supplier: unknown) {
     .trim();
 }
 
+type PartRow = {
+  id: string; title: string; make: string | null; model: string | null; category: string; source_region: string; description: string;
+  image_url: string | null; part_number: string | null; vehicle_year_from: number | null; vehicle_year_to: number | null; engine: string | null;
+  variant: string | null; condition: string; fitment_notes: string | null; price_nzd: number; stock_checked_at: string | null;
+};
+const PER_PAGE_MAX = 5000;
+const SORTS = ["newest", "price_asc", "price_desc", "title", "year_desc"] as const;
+
+function countBy(rows: PartRow[], pick: (p: PartRow) => string | null | undefined) {
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    const key = pick(row);
+    if (key) counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  return [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([name, count]) => ({ name, count }));
+}
+
+/** Filters, sorts and paginates the active catalogue on the server so the browser only receives one page. */
+function queryCatalogue(all: PartRow[], params: URLSearchParams) {
+  const q = s(params.get("q"), 120).toLowerCase();
+  const make = s(params.get("make"), 80);
+  const category = s(params.get("category"), 80);
+  const region = s(params.get("region"), 40) || "all";
+  const condition = s(params.get("condition"), 40);
+  const minRaw = params.get("minPrice");
+  const maxRaw = params.get("maxPrice");
+  const min = minRaw !== null && minRaw !== "" && Number.isFinite(Number(minRaw)) ? Number(minRaw) : null;
+  const max = maxRaw !== null && maxRaw !== "" && Number.isFinite(Number(maxRaw)) ? Number(maxRaw) : null;
+  const sortParam = params.get("sort") || "newest";
+  const sort = (SORTS as readonly string[]).includes(sortParam) ? sortParam : "newest";
+  const terms = q.split(/\s+/).filter(Boolean);
+  const matches = all.filter((p) => {
+    if (make && p.make !== make) return false;
+    if (category && p.category !== category) return false;
+    if (region !== "all" && (p.source_region || "New Zealand") !== region) return false;
+    if (condition && p.condition !== condition) return false;
+    if (min !== null && p.price_nzd < min) return false;
+    if (max !== null && p.price_nzd > max) return false;
+    if (!terms.length) return true;
+    const haystack = [p.title, p.make, p.model, p.category, p.description, p.part_number, p.vehicle_year_from, p.vehicle_year_to, p.engine, p.variant, p.fitment_notes].join(" ").toLowerCase();
+    return terms.every((term) => haystack.includes(term));
+  });
+  if (sort === "price_asc") matches.sort((a, b) => a.price_nzd - b.price_nzd);
+  else if (sort === "price_desc") matches.sort((a, b) => b.price_nzd - a.price_nzd);
+  else if (sort === "title") matches.sort((a, b) => a.title.localeCompare(b.title));
+  else if (sort === "year_desc") matches.sort((a, b) => (b.vehicle_year_to || b.vehicle_year_from || 0) - (a.vehicle_year_to || a.vehicle_year_from || 0));
+  const perPageRaw = params.get("perPage");
+  const perPage = perPageRaw === "all" ? PER_PAGE_MAX : Math.min(PER_PAGE_MAX, Math.max(1, Math.floor(Number(perPageRaw)) || 50));
+  const pages = Math.max(1, Math.ceil(matches.length / perPage));
+  const page = Math.min(pages, Math.max(1, Math.floor(Number(params.get("page"))) || 1));
+  const prices = all.map((p) => p.price_nzd);
+  return {
+    items: matches.slice((page - 1) * perPage, page * perPage),
+    total: matches.length,
+    catalogueTotal: all.length,
+    page,
+    pages,
+    perPage,
+    facets: {
+      categories: countBy(all, (p) => p.category),
+      makes: countBy(all, (p) => p.make),
+      regions: countBy(all, (p) => p.source_region || "New Zealand"),
+      conditions: countBy(all, (p) => p.condition),
+      price: { min: prices.length ? Math.floor(Math.min(...prices)) : 0, max: prices.length ? Math.ceil(Math.max(...prices)) : 0 },
+    },
+  };
+}
+
 export const Route = createFileRoute("/api/auto/parts")({
   server: {
     handlers: {
@@ -39,10 +107,29 @@ export const Route = createFileRoute("/api/auto/parts")({
         const sql = await getSql();
         await ensureTables(sql);
         const op = new URL(request.url).searchParams.get("op") || "catalogue";
-        if (op === "catalogue") {
+        if (op === "catalogue" || op === "featured") {
           const rows = await sql.query("select id,title,make,model,coalesce(category,'Other') as category,coalesce(source_region,'New Zealand') as source_region,description,image_url,part_number,vehicle_year_from,vehicle_year_to,engine,variant,condition,fitment_notes,supplier_name as _supplier_name,round((supplier_cost+delivery_cost)*1.25,2)::float as price_nzd,stock_checked_at from looters_auto_parts where status='active' order by created_at desc limit 5000");
-          const items = rows.map(({ _supplier_name, ...part }) => ({ ...part, description: publicPartDescription(part.description, _supplier_name) }));
-          return json({ items });
+          const all = rows.map(({ _supplier_name, ...part }) => ({ ...part, description: publicPartDescription(part.description, _supplier_name) })) as PartRow[];
+          if (op === "featured") {
+            // A few parts from different categories (photos first) for the homepage carousel.
+            const groups = new Map<string, PartRow[]>();
+            for (const part of [...all].sort((a, b) => Number(Boolean(b.image_url)) - Number(Boolean(a.image_url)))) {
+              const list = groups.get(part.category) || [];
+              list.push(part);
+              groups.set(part.category, list);
+            }
+            const picked: PartRow[] = [];
+            const limit = Math.min(12, Math.max(1, Number(new URL(request.url).searchParams.get("limit")) || 8));
+            for (let round = 0; picked.length < limit; round++) {
+              let added = false;
+              for (const list of groups.values()) {
+                if (list[round] && picked.length < limit) { picked.push(list[round]); added = true; }
+              }
+              if (!added) break;
+            }
+            return json({ items: picked, total: all.length });
+          }
+          return json(queryCatalogue(all, new URL(request.url).searchParams));
         }
         const admin = await getAdminAccess().catch(() => null);
         if (!admin) return json({ error: "Admin access required." }, 403);
