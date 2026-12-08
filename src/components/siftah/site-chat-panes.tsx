@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, Ban, LogIn, MessageCircle, Send, Trash2 } from "lucide-react";
+import { ArrowLeft, Ban, Copy, CornerUpLeft, LogIn, MessageCircle, Search, Send, Smile, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import type { ChatMessage, ChatUser, InboxItem, Me } from "@/lib/site-chat/use-site-chat";
@@ -34,6 +34,19 @@ function timeLabel(iso: string) {
   return sameDay ? t : `${d.toLocaleDateString([], { day: "numeric", month: "short" })} ${t}`;
 }
 
+const EMOJIS = ["😀","😂","😍","🔥","👍","👎","❤️","💯","😮","😢","🙏","🎉","👏","😎","🤔","💀","🚀","✅","❌","👀"];
+
+function linkify(text: string) {
+  const parts = text.split(/(https?:\/\/[^\s]+)/g);
+  return parts.map((part, i) =>
+    /^https?:\/\//.test(part) ? (
+      <a key={i} href={part} target="_blank" rel="noreferrer" className="underline break-all">{part}</a>
+    ) : (
+      <span key={i}>{part}</span>
+    ),
+  );
+}
+
 function useAutoScroll(dep: unknown) {
   const ref = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
@@ -53,24 +66,34 @@ function MessageList({
   me,
   onUser,
   onDelete,
+  onDeleteOwn,
   onBan,
+  onReply,
   empty,
+  query,
+  typingName,
 }: {
   messages: ChatMessage[];
   me: Me | null;
   onUser?: (u: ChatUser) => void;
   onDelete?: (m: ChatMessage) => void;
+  onDeleteOwn?: (m: ChatMessage) => void;
   onBan?: (u: ChatUser) => void;
+  onReply?: (m: ChatMessage) => void;
   empty: string;
+  query?: string;
+  typingName?: string | null;
 }) {
-  const { ref, onScroll } = useAutoScroll(messages.length ? messages[messages.length - 1].id : 0);
+  const q = (query || "").trim().toLowerCase();
+  const shown = q ? messages.filter((m) => m.body.toLowerCase().includes(q) || m.sender.name.toLowerCase().includes(q)) : messages;
+  const { ref, onScroll } = useAutoScroll(shown.length ? shown[shown.length - 1].id : 0);
   return (
     <div ref={ref} onScroll={onScroll} className="min-h-0 flex-1 space-y-2.5 overflow-y-auto bg-[#f4f4f5] px-3 py-3" data-testid="chat-messages">
-      {messages.length === 0 && <p className="py-10 text-center text-xs text-[#55555c]">{empty}</p>}
-      {messages.map((m, i) => {
+      {shown.length === 0 && <p className="py-10 text-center text-xs text-[#55555c]">{q ? "No matches." : empty}</p>}
+      {shown.map((m, i) => {
         const mine = m.senderId === me?.id;
-        const grouped = i > 0 && messages[i - 1].senderId === m.senderId &&
-          new Date(m.createdAt).getTime() - new Date(messages[i - 1].createdAt).getTime() < 120_000;
+        const grouped = i > 0 && shown[i - 1].senderId === m.senderId &&
+          new Date(m.createdAt).getTime() - new Date(shown[i - 1].createdAt).getTime() < 120_000;
         return (
           <div key={m.id} className={cn("group flex gap-2", mine && "flex-row-reverse", grouped && "-mt-1.5")}>
             {grouped ? (
@@ -103,9 +126,25 @@ function MessageList({
                   mine ? "rounded-tr-md bg-[#e3121b] text-white" : "rounded-tl-md bg-white text-[#0b0b0c]",
                 )}
               >
-                {m.body}
+                {linkify(m.body)}
               </div>
+              <span className="mt-0.5 flex gap-0.5 opacity-0 transition group-hover:opacity-100">
+                {onReply && (
+                  <button type="button" onClick={() => onReply(m)} className="rounded p-1 text-[#55555c] hover:bg-black/5 hover:text-[#1f9fd6]" title="Reply" aria-label="Reply">
+                    <CornerUpLeft className="size-3.5" />
+                  </button>
+                )}
+                <button type="button" onClick={() => { void navigator.clipboard.writeText(m.body); toast.success("Copied"); }} className="rounded p-1 text-[#55555c] hover:bg-black/5" title="Copy" aria-label="Copy message">
+                  <Copy className="size-3.5" />
+                </button>
+                {mine && onDeleteOwn && (
+                  <button type="button" onClick={() => { if (window.confirm("Delete this message?")) onDeleteOwn(m); }} className="rounded p-1 text-[#55555c] hover:bg-black/5 hover:text-[#e3121b]" title="Delete your message" aria-label="Delete your message">
+                    <Trash2 className="size-3.5" />
+                  </button>
+                )}
+              </span>
               {me?.isAdmin && (onDelete || onBan) && (
+
                 <span className={cn("ml-1 hidden gap-1 align-middle group-hover:inline-flex", mine && "mr-1")}>
                   {onDelete && (
                     <button type="button" onClick={() => onDelete(m)} className="rounded p-1 text-[#55555c] hover:bg-black/5 hover:text-[#e3121b]" title="Delete message (admin)" aria-label="Delete message">
@@ -123,6 +162,9 @@ function MessageList({
           </div>
         );
       })}
+      {typingName && (
+        <p className="pt-1 text-[11px] italic text-[#55555c]">{typingName} is typing…</p>
+      )}
     </div>
   );
 }
@@ -133,16 +175,24 @@ function Composer({
   placeholder,
   onSend,
   autoFocus,
+  replyTo,
+  onClearReply,
+  onTyping,
 }: {
   signedIn: boolean;
   banned?: boolean;
   placeholder: string;
   onSend: (text: string) => Promise<{ ok: boolean; error?: string }>;
   autoFocus?: boolean;
+  replyTo?: ChatMessage | null;
+  onClearReply?: () => void;
+  onTyping?: () => void;
 }) {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
+  const [emojiOpen, setEmojiOpen] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const typingAt = useRef(0);
   useEffect(() => {
     if (autoFocus && signedIn) setTimeout(() => inputRef.current?.focus(), 60);
   }, [autoFocus, signedIn]);
@@ -164,20 +214,48 @@ function Composer({
     e?.preventDefault();
     const text = draft.trim();
     if (!text || busy) return;
+    const quoted = replyTo ? `↩ ${replyTo.sender.name}: ${replyTo.body.slice(0, 80)}\n${text}` : text;
     setBusy(true);
-    const res = await onSend(text);
+    const res = await onSend(quoted);
     setBusy(false);
-    if (res.ok) setDraft("");
-    else toast.error(res.error || "Couldn't send");
+    if (res.ok) {
+      setDraft("");
+      onClearReply?.();
+    } else toast.error(res.error || "Couldn't send");
+  }
+  function onChange(v: string) {
+    setDraft(v);
+    if (onTyping && Date.now() - typingAt.current > 2000) {
+      typingAt.current = Date.now();
+      onTyping();
+    }
   }
   return (
-    <form onSubmit={submit} className="flex items-end gap-2 border-t border-black/10 bg-white p-2.5">
+    <form onSubmit={submit} className="flex flex-col gap-1 border-t border-black/10 bg-white p-2.5">
+      {replyTo && (
+        <div className="flex items-center gap-2 rounded-lg bg-[#f4f4f5] px-2 py-1 text-[11px] text-[#55555c]">
+          <CornerUpLeft className="size-3.5 shrink-0 text-[#1f9fd6]" />
+          <span className="min-w-0 flex-1 truncate"><b className="text-[#0b0b0c]">{replyTo.sender.name}:</b> {replyTo.body}</span>
+          <button type="button" onClick={onClearReply} aria-label="Cancel reply" className="rounded p-0.5 hover:bg-black/5"><X className="size-3.5" /></button>
+        </div>
+      )}
+      <div className="flex items-end gap-2">
+      <button type="button" onClick={() => setEmojiOpen((v) => !v)} className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-[#55555c] hover:bg-black/5" aria-label="Emoji" title="Emoji">
+        <Smile className="size-5" />
+      </button>
       <div className="relative flex-1">
+        {emojiOpen && (
+          <div className="absolute bottom-12 left-0 z-10 grid w-56 grid-cols-5 gap-1 rounded-xl border border-black/10 bg-white p-2 shadow-lg">
+            {EMOJIS.map((e) => (
+              <button key={e} type="button" onClick={() => { setDraft((d) => (d + e).slice(0, MAX_LEN)); setEmojiOpen(false); inputRef.current?.focus(); }} className="rounded p-1 text-lg hover:bg-black/5">{e}</button>
+            ))}
+          </div>
+        )}
         <textarea
           ref={inputRef}
           value={draft}
           maxLength={MAX_LEN}
-          onChange={(e) => setDraft(e.target.value)}
+          onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
               e.preventDefault();
@@ -200,6 +278,7 @@ function Composer({
       >
         <Send className="size-4" />
       </button>
+      </div>
     </form>
   );
 }
@@ -212,9 +291,14 @@ export function RoomPane(props: {
   onUser: (u: ChatUser) => void;
   onSend: (text: string) => Promise<{ ok: boolean; error?: string }>;
   onAdmin: (body: Record<string, unknown>) => Promise<unknown>;
+  onDeleteOwn?: (id: number) => Promise<unknown>;
+  onTyping?: () => void;
+  typingName?: string | null;
   active: boolean;
 }) {
   const { me } = props;
+  const [query, setQuery] = useState("");
+  const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   return (
     <>
       <div className="flex items-center justify-between border-b border-black/10 bg-white px-3 py-1.5 text-[11px] text-[#55555c]">
@@ -237,17 +321,25 @@ export function RoomPane(props: {
           <span className="flex items-center gap-1"><span className="size-1.5 rounded-full bg-[#22c55e]" />{props.onlineCount} online</span>
         </span>
       </div>
+      <div className="flex items-center gap-1.5 border-b border-black/10 bg-white px-3 py-1">
+        <Search className="size-3.5 text-[#55555c]" />
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search messages" className="w-full bg-transparent text-xs outline-none placeholder:text-[#999]" />
+      </div>
       <MessageList
         messages={props.messages}
         me={me}
         onUser={props.onUser}
         empty="No messages yet. Say kia ora to the room!"
+        query={query}
+        typingName={props.typingName}
+        onReply={setReplyTo}
+        onDeleteOwn={props.onDeleteOwn ? (m) => void props.onDeleteOwn?.(m.id) : undefined}
         onDelete={me?.isAdmin ? (m) => void props.onAdmin({ action: "admin_delete", id: m.id }) : undefined}
         onBan={me?.isAdmin ? (u) => {
           if (window.confirm(`Ban ${u.name} from chat? Their room messages will be hidden.`)) void props.onAdmin({ action: "admin_ban", userId: u.id });
         } : undefined}
       />
-      <Composer signedIn={props.signedIn} banned={me?.banned} placeholder="Message the room…" onSend={props.onSend} autoFocus={props.active} />
+      <Composer signedIn={props.signedIn} banned={me?.banned} placeholder="Message the room…" onSend={props.onSend} autoFocus={props.active} replyTo={replyTo} onClearReply={() => setReplyTo(null)} onTyping={props.onTyping} />
     </>
   );
 }
@@ -326,8 +418,13 @@ export function DmPane(props: {
   messages: ChatMessage[];
   onBack: () => void;
   onSend: (text: string) => Promise<{ ok: boolean; error?: string }>;
+  onDeleteOwn?: (id: number) => Promise<unknown>;
+  onTyping?: () => void;
+  typingName?: string | null;
   active: boolean;
 }) {
+  const [query, setQuery] = useState("");
+  const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   return (
     <>
       <div className="flex items-center gap-2 border-b border-black/10 bg-white px-2 py-1.5">
@@ -340,8 +437,20 @@ export function DmPane(props: {
           <p className="text-[10px] text-[#55555c]">{props.peerOnline ? "Online · private chat" : "Offline · they'll see it next visit"}</p>
         </div>
       </div>
-      <MessageList messages={props.messages} me={props.me} empty={`Start a private conversation with ${props.peer.name}. Only the two of you can see it.`} />
-      <Composer signedIn={props.signedIn} banned={props.me?.banned} placeholder={`Message ${props.peer.name.split(" ")[0]}…`} onSend={props.onSend} autoFocus={props.active} />
+      <div className="flex items-center gap-1.5 border-b border-black/10 bg-white px-3 py-1">
+        <Search className="size-3.5 text-[#55555c]" />
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search this chat" className="w-full bg-transparent text-xs outline-none placeholder:text-[#999]" />
+      </div>
+      <MessageList
+        messages={props.messages}
+        me={props.me}
+        empty={`Start a private conversation with ${props.peer.name}. Only the two of you can see it.`}
+        query={query}
+        typingName={props.typingName}
+        onReply={setReplyTo}
+        onDeleteOwn={props.onDeleteOwn ? (m) => void props.onDeleteOwn?.(m.id) : undefined}
+      />
+      <Composer signedIn={props.signedIn} banned={props.me?.banned} placeholder={`Message ${props.peer.name.split(" ")[0]}…`} onSend={props.onSend} autoFocus={props.active} replyTo={replyTo} onClearReply={() => setReplyTo(null)} onTyping={props.onTyping} />
     </>
   );
 }

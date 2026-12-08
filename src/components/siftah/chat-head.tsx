@@ -494,6 +494,9 @@ export function SiftahChatHead() {
               onUser={openDm}
               onSend={(text) => chat.send(text, null)}
               onAdmin={chat.admin}
+              onDeleteOwn={chat.deleteOwn}
+              onTyping={() => chat.pingTyping(null)}
+              typingName={chat.typing && Date.now() < chat.typing.until ? chat.typing.name : null}
               active={open && tab === "room"}
             />
           )}
@@ -509,6 +512,9 @@ export function SiftahChatHead() {
               messages={chat.dmThread}
               onBack={() => setPeer(null)}
               onSend={(text) => chat.send(text, peer.id)}
+              onDeleteOwn={chat.deleteOwn}
+              onTyping={() => chat.pingTyping(peer.id)}
+              typingName={chat.typing && chat.typing.id === peer.id && Date.now() < chat.typing.until ? chat.typing.name : null}
               active={open}
             />
           )}

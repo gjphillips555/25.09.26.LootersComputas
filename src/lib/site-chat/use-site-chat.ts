@@ -52,6 +52,7 @@ export function useSiteChat({ open, roomVisible, dmPeer }: { open: boolean; room
   const [dms, setDms] = useState<Record<string, ChatMessage[]>>({});
   const [realtime, setRealtime] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [typing, setTyping] = useState<{ id: string; name: string; until: number } | null>(null);
   const [roomSeenId, setRoomSeenId] = useState<number>(() => {
     if (typeof localStorage === "undefined") return 0;
     return Number(localStorage.getItem("site-chat-room-seen") || 0) || 0;
@@ -141,6 +142,14 @@ export function useSiteChat({ open, roomVisible, dmPeer }: { open: boolean; room
         }
         if (event === "room" && typeof payload.deleted === "number") {
           setRoom((prev) => prev.filter((m) => m.id !== payload.deleted));
+          setDms((prev) => {
+            const next: typeof prev = {};
+            for (const [k, list] of Object.entries(prev)) next[k] = list.filter((m) => m.id !== payload.deleted);
+            return next;
+          });
+        }
+        if (event === "typing" && typeof payload.id === "string" && payload.id !== me?.id) {
+          setTyping({ id: payload.id, name: String(payload.name || "Someone"), until: Date.now() + 4000 });
         }
         void sync();
       },
@@ -239,6 +248,25 @@ export function useSiteChat({ open, roomVisible, dmPeer }: { open: boolean; room
     [sync],
   );
 
+  const pingTyping = useCallback((to: string | null) => {
+    void siteChatCall({ action: "typing", to });
+  }, []);
+
+  const deleteOwn = useCallback(
+    async (id: number) => {
+      const res = await siteChatCall({ action: "delete", id });
+      setRoom((prev) => prev.filter((m) => m.id !== id));
+      setDms((prev) => {
+        const next: typeof prev = {};
+        for (const [k, list] of Object.entries(prev)) next[k] = list.filter((m) => m.id !== id);
+        return next;
+      });
+      await sync({ fullRoom: true });
+      return res;
+    },
+    [sync],
+  );
+
   const admin = useCallback(
     async (body: Record<string, unknown>) => {
       const res = await siteChatCall(body);
@@ -248,5 +276,5 @@ export function useSiteChat({ open, roomVisible, dmPeer }: { open: boolean; room
     [sync],
   );
 
-  return { loaded, signedIn, me, room, online, inbox, dmThread, realtime, dmUnread, roomUnread, send, admin, refresh: sync };
+  return { loaded, signedIn, me, room, online, inbox, dmThread, realtime, dmUnread, roomUnread, typing, send, admin, pingTyping, deleteOwn, refresh: sync };
 }

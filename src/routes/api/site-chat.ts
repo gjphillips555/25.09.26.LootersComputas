@@ -21,7 +21,7 @@ import {
 } from "@/lib/site-chat/server";
 
 type Body = {
-  action?: "sync" | "send" | "read" | "leave" | "admin_delete" | "admin_ban" | "admin_unban" | "admin_clear";
+  action?: "sync" | "send" | "read" | "leave" | "delete" | "typing" | "admin_delete" | "admin_ban" | "admin_unban" | "admin_clear";
   roomAfter?: number;
   dmPeer?: string;
   dmAfter?: number;
@@ -113,6 +113,35 @@ export const Route = createFileRoute("/api/site-chat")({
                set last_read_id = greatest(site_chat_reads.last_read_id, excluded.last_read_id)`,
             [me, peer, num(body.lastId)],
           );
+          return json({ ok: true });
+        }
+
+        if (action === "typing") {
+          const to = body.to ? str(body.to) : "";
+          const [u] = await sql.query<{ name: string | null; email: string | null }>(
+            `select name, email from "user" where id = $1`, [me],
+          );
+          const name = displayName(u?.name, u?.email);
+          const payload = { id: me, name };
+          if (to) {
+            await nudge([{ topic: dmTopic(to), event: "typing", payload }]);
+          } else {
+            await nudge([{ topic: ROOM_TOPIC, event: "typing", payload }]);
+          }
+          return json({ ok: true });
+        }
+
+        if (action === "delete") {
+          const id = num(body.id);
+          if (!id) return json({ error: "Missing message id" }, 400);
+          const updated = await sql.query(
+            `update site_chat_messages set deleted_at = now(), deleted_by = $2
+              where id = $1 and sender_id = $2 and deleted_at is null
+              returning id`,
+            [id, me],
+          );
+          if (!updated.length) return json({ error: "You can only delete your own messages." }, 403);
+          await nudge([{ topic: ROOM_TOPIC, event: "room", payload: { deleted: id } }]);
           return json({ ok: true });
         }
 
