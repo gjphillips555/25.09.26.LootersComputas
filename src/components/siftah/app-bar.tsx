@@ -61,46 +61,73 @@ function HeaderLogo() {
             }}
           />
         ))}
-        {admin ? (
-          <span className="absolute bottom-0 right-0 flex h-[92%] w-[34%] items-end justify-center">
-            <svg viewBox="0 0 80 110" className="h-full w-full">
-              <polygon points="40,4 68,42 58,42 78,72 16,72 32,42 12,42" fill="#1f7a3a" />
-              <polygon points="40,18 60,46 20,46" fill="#2f9a4a" />
-              <rect x="34" y="72" width="12" height="14" fill="#6b3a1f" />
-              <circle cx="40" cy="8" r="3" fill="#e6bd55">
-                <animate attributeName="opacity" values="1;0.35;1" dur="1.2s" repeatCount="indefinite" />
+        <span className="absolute bottom-1 right-0 flex h-[78%] w-[30%] items-end justify-center">
+          <svg viewBox="0 0 80 110" className="h-full w-full">
+            <polygon points="40,4 68,42 58,42 78,72 16,72 32,42 12,42" fill="#1f7a3a" />
+            <polygon points="40,18 60,46 20,46" fill="#2f9a4a" />
+            <rect x="34" y="72" width="12" height="14" fill="#6b3a1f" />
+            <circle cx="40" cy="8" r="3" fill="#e6bd55">
+              <animate attributeName="opacity" values="1;0.35;1" dur="1.2s" repeatCount="indefinite" />
+            </circle>
+            {[
+              [28, 30, "#e3121b"],
+              [50, 28, "#5cc8f2"],
+              [36, 46, "#e6bd55"],
+              [54, 50, "#fff"],
+              [24, 58, "#5cc8f2"],
+              [46, 64, "#e3121b"],
+            ].map(([x, y, fill]) => (
+              <circle key={`${x}-${y}`} cx={x as number} cy={y as number} r="2.2" fill={fill as string}>
+                <animate attributeName="opacity" values="0.35;1;0.35" dur="1.6s" repeatCount="indefinite" />
               </circle>
-              {[
-                [28, 30, "#e3121b"],
-                [50, 28, "#5cc8f2"],
-                [36, 46, "#e6bd55"],
-                [54, 50, "#fff"],
-                [24, 58, "#5cc8f2"],
-                [46, 64, "#e3121b"],
-              ].map(([x, y, fill]) => (
-                <circle key={`${x}-${y}`} cx={x as number} cy={y as number} r="2.2" fill={fill as string}>
-                  <animate attributeName="opacity" values="0.35;1;0.35" dur="1.6s" repeatCount="indefinite" />
-                </circle>
-              ))}
-              {(
-                [
-                  ["E", 22, 38],
-                  ["B", 58, 40],
-                  ["G", 30, 62],
-                  ["S", 52, 66],
-                ] as const
-              ).map(([letter, x, y]) => (
-                <g key={letter}>
-                  <circle cx={x} cy={y} r="6" fill="#7a1020" stroke="#e6bd55" strokeWidth="0.8" />
-                  <text x={x} y={y + 2.4} textAnchor="middle" fontSize="7" fontWeight="700" fill="#fff">
-                    {letter}
-                  </text>
-                </g>
-              ))}
-            </svg>
-          </span>
-        ) : null}
+            ))}
+            {(
+              [
+                ["E", 22, 38],
+                ["B", 58, 40],
+                ["G", 30, 62],
+                ["S", 52, 66],
+              ] as const
+            ).map(([letter, x, y]) => (
+              <g key={letter}>
+                <circle cx={x} cy={y} r="6" fill="#7a1020" stroke="#e6bd55" strokeWidth="0.8" />
+                <text x={x} y={y + 2.4} textAnchor="middle" fontSize="7" fontWeight="700" fill="#fff">
+                  {letter}
+                </text>
+              </g>
+            ))}
+          </svg>
+        </span>
       </span>
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-7 overflow-hidden">
+        <svg viewBox="0 0 92 28" className="absolute bottom-0 h-7 w-[92px] animate-[logo-train_7s_linear_infinite]">
+          <rect x="2" y="10" width="28" height="12" rx="2" fill="#e3121b" />
+          <rect x="8" y="4" width="12" height="8" rx="1" fill="#1a1a1a" />
+          <rect x="10" y="6" width="5" height="4" fill="#5cc8f2" />
+          <rect x="32" y="12" width="22" height="10" rx="1" fill="#1f7a3a" />
+          <rect x="56" y="12" width="22" height="10" rx="1" fill="#e6bd55" />
+          <circle cx="10" cy="23" r="3" fill="#111" />
+          <circle cx="24" cy="23" r="3" fill="#111" />
+          <circle cx="40" cy="23" r="3" fill="#111" />
+          <circle cx="70" cy="23" r="3" fill="#111" />
+          <circle cx="18" cy="4" r="2" fill="#ddd" opacity="0.8" />
+        </svg>
+      </span>
+      {admin ? (
+        <span aria-hidden="true" className="pointer-events-none absolute -bottom-1 left-0 z-20 h-9 w-11">
+          <svg viewBox="0 0 64 48" className="h-full w-full drop-shadow">
+            <ellipse cx="34" cy="32" rx="18" ry="11" fill="#c4121a" />
+            <circle cx="16" cy="24" r="11" fill="#e3121b" />
+            <ellipse cx="8" cy="14" rx="5" ry="7" fill="#9d0e14" />
+            <ellipse cx="20" cy="12" rx="4" ry="6" fill="#9d0e14" />
+            <ellipse cx="10" cy="27" rx="6" ry="4" fill="#f4d2c4" />
+            <circle cx="7" cy="27" r="1.6" fill="#1a1a1a" />
+            <circle cx="12" cy="20" r="1.3" fill="#111" />
+            <circle cx="18" cy="19" r="1.3" fill="#111" />
+            <path d="M48 30c4 1 8 6 6 10" stroke="#9d0e14" strokeWidth="3" fill="none" strokeLinecap="round" />
+          </svg>
+        </span>
+      ) : null}
       <style>{`
         @keyframes siftah-logo-glow {
           0%, 42% {
@@ -126,6 +153,10 @@ function HeaderLogo() {
           0% { transform: translateY(-6px); opacity: 0; }
           15% { opacity: 0.95; }
           100% { transform: translateY(140px); opacity: 0; }
+        }
+        @keyframes logo-train {
+          0% { transform: translateX(-110%); }
+          100% { transform: translateX(340%); }
         }
         @media (prefers-reduced-motion: reduce) {
           .animate-\\[siftah-logo-glow_14s_ease-in-out_infinite\\] {
