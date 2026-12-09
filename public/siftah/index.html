@@ -19,13 +19,14 @@
 <link rel="stylesheet" href="./v15.css">
 </head>
 <body>
+<canvas id="matrixRain" aria-hidden="true"></canvas>
 <script src="/site-header.js" defer></script>
 <div class="app">
   <div class="main-row">
     <div class="chat-col">
       <div class="model-bar">
         <div class="model-info">
-          <div class="bot-icon">🤖</div>
+          <div class="bot-icon"><img src="/siftah-mobile-logo.svg" alt="Siftah Mobile"></div>
           <div><div>Siftah Mobile</div><div class="model-meta">Mr CluedUp · General chat</div></div>
         </div>
         <div class="user-chip" id="userChip" title="Account" style="display:none">
@@ -36,7 +37,7 @@
       <main class="chat" id="chat">
         <div class="messages" id="messages">
           <div class="empty-state" id="empty">
-            <div class="logo-big">♛</div>
+            <div class="logo-big"><img src="/siftah-mobile-logo.svg" alt="Siftah Mobile"></div>
             <h2>Siftah Mobile</h2>
             <p>Choose Mr CluedUp for chat, Dexter for code, Da Vinci for images, or Super Saiyan Premium for advanced paid responses.<br><span style="opacity:.8">Chat, code, create and edit images in one workspace.</span></p>
           </div>
@@ -71,7 +72,7 @@
 <div class="menu-overlay" id="menuOverlay">
   <div class="menu-drawer" id="menuDrawer">
     <div class="menu-head">
-      <div class="brand-logo"><span class="crown">♛</span> Menu</div>
+      <div class="brand-logo"><img src="/siftah-mobile-logo.svg" alt=""> Menu</div>
       <button type="button" id="menuClose" aria-label="Close">✕</button>
     </div>
     <div class="menu-user" id="menuUserBlock">
@@ -174,6 +175,7 @@
   </div>
 </div>
 <div class="status-toast" id="toast"></div>
+<script src="./matrix.js"></script>
 <script src="./app.js"></script>
 <script>
 /* Phone: the project drawer was covering Image/Video and Send. Keep it shut until the folder button is tapped. */

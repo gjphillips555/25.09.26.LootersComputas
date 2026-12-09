@@ -383,7 +383,7 @@ export function SiftahChatHead() {
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
       >
-        <img src={SIFTAH_MARK_SRC} alt="" className="size-8 rounded-lg" />
+        <img src={tab === "ai" ? "/siftah-mobile-logo.svg" : SIFTAH_MARK_SRC} alt="" className={tab === "ai" ? "h-8 w-11 object-contain" : "size-8 rounded-lg"} />
         <div className="min-w-0 flex-1">
           <p className="font-display text-sm leading-tight">Siftah Messenger</p>
           <p className="flex items-center gap-1.5 truncate text-[11px] text-white/65">

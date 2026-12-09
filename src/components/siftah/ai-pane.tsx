@@ -3,7 +3,6 @@ import { Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 import { getBearerToken } from "@/lib/auth/client";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
-import { SIFTAH_MARK_SRC } from "./brand";
 import { RedactedPhrase } from "@/components/member-redact";
 import { UserAvatar } from "./user-avatar";
 
@@ -99,7 +98,7 @@ export function SiftahAiPane({ active }: { active: boolean }) {
     <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#f4f4f5] px-3 py-4">
       {msgs.length === 0 && (
         <div className="flex gap-2">
-          <img src={SIFTAH_MARK_SRC} alt="" className="mt-0.5 size-7 shrink-0 rounded-lg" />
+          <img src="/siftah-mobile-logo.svg" alt="" className="mt-0.5 h-7 w-10 shrink-0 object-contain" />
           <div className="max-w-[85%] rounded-2xl rounded-tl-md bg-white px-3.5 py-2.5 text-sm shadow-sm">
             Upto biatch im like a robot but only type n that can't do pictures n shit yet but still, upto?
           </div>
@@ -115,7 +114,7 @@ export function SiftahAiPane({ active }: { active: boolean }) {
           </div>
         ) : (
           <div key={i} className="flex gap-2">
-            <img src={SIFTAH_MARK_SRC} alt="" className="mt-0.5 size-7 shrink-0 rounded-lg" />
+            <img src="/siftah-mobile-logo.svg" alt="" className="mt-0.5 h-7 w-10 shrink-0 object-contain" />
             <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-tl-md bg-white px-3.5 py-2.5 text-sm shadow-sm">
               {m.content}
             </div>
