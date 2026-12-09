@@ -50,18 +50,18 @@ function HeaderLogo() {
         decoding="async"
         className="h-full w-full origin-left object-contain object-left animate-[siftah-logo-glow_14s_ease-in-out_infinite]"
       />
-      {admin ? (
-        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[150%] overflow-hidden">
-          {Array.from({ length: 16 }, (_, i) => (
-            <span
-              key={i}
-              className="absolute top-0 size-1 rounded-full bg-white shadow-[0_0_4px_#fff]"
-              style={{
-                left: `${4 + ((i * 13) % 92)}%`,
-                animation: `admin-snow ${2.8 + (i % 5) * 0.4}s linear ${i * 0.18}s infinite`,
-              }}
-            />
-          ))}
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[150%] overflow-hidden">
+        {Array.from({ length: 16 }, (_, i) => (
+          <span
+            key={i}
+            className="absolute top-0 size-1 rounded-full bg-white shadow-[0_0_4px_#fff]"
+            style={{
+              left: `${4 + ((i * 13) % 92)}%`,
+              animation: `admin-snow ${2.8 + (i % 5) * 0.4}s linear ${i * 0.18}s infinite`,
+            }}
+          />
+        ))}
+        {admin ? (
           <span className="absolute bottom-0 right-0 flex h-[92%] w-[34%] items-end justify-center">
             <svg viewBox="0 0 80 110" className="h-full w-full">
               <polygon points="40,4 68,42 58,42 78,72 16,72 32,42 12,42" fill="#1f7a3a" />
@@ -99,8 +99,8 @@ function HeaderLogo() {
               ))}
             </svg>
           </span>
-        </span>
-      ) : null}
+        ) : null}
+      </span>
       <style>{`
         @keyframes siftah-logo-glow {
           0%, 42% {
