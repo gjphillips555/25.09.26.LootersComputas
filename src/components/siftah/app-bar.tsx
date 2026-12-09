@@ -51,18 +51,54 @@ function HeaderLogo() {
         className="h-full w-full origin-left object-contain object-left animate-[siftah-logo-glow_14s_ease-in-out_infinite]"
       />
       {admin ? (
-        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[140%] overflow-hidden">
-          {Array.from({ length: 14 }, (_, i) => (
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[150%] overflow-hidden">
+          {Array.from({ length: 16 }, (_, i) => (
             <span
               key={i}
-              className="absolute top-0 size-1.5 rounded-full bg-[#e6bd55] shadow-[0_0_6px_#e6bd55]"
+              className="absolute top-0 size-1 rounded-full bg-white shadow-[0_0_4px_#fff]"
               style={{
-                left: `${6 + ((i * 17) % 88)}%`,
-                animation: `admin-gold-flake ${2.4 + (i % 5) * 0.35}s linear ${i * 0.22}s infinite`,
-                opacity: 0.85,
+                left: `${4 + ((i * 13) % 92)}%`,
+                animation: `admin-snow ${2.8 + (i % 5) * 0.4}s linear ${i * 0.18}s infinite`,
               }}
             />
           ))}
+          <span className="absolute bottom-0 right-0 flex h-[92%] w-[34%] items-end justify-center">
+            <svg viewBox="0 0 80 110" className="h-full w-full">
+              <polygon points="40,4 68,42 58,42 78,72 16,72 32,42 12,42" fill="#1f7a3a" />
+              <polygon points="40,18 60,46 20,46" fill="#2f9a4a" />
+              <rect x="34" y="72" width="12" height="14" fill="#6b3a1f" />
+              <circle cx="40" cy="8" r="3" fill="#e6bd55">
+                <animate attributeName="opacity" values="1;0.35;1" dur="1.2s" repeatCount="indefinite" />
+              </circle>
+              {[
+                [28, 30, "#e3121b"],
+                [50, 28, "#5cc8f2"],
+                [36, 46, "#e6bd55"],
+                [54, 50, "#fff"],
+                [24, 58, "#5cc8f2"],
+                [46, 64, "#e3121b"],
+              ].map(([x, y, fill]) => (
+                <circle key={`${x}-${y}`} cx={x as number} cy={y as number} r="2.2" fill={fill as string}>
+                  <animate attributeName="opacity" values="0.35;1;0.35" dur="1.6s" repeatCount="indefinite" />
+                </circle>
+              ))}
+              {(
+                [
+                  ["E", 22, 38],
+                  ["B", 58, 40],
+                  ["G", 30, 62],
+                  ["S", 52, 66],
+                ] as const
+              ).map(([letter, x, y]) => (
+                <g key={letter}>
+                  <circle cx={x} cy={y} r="6" fill="#7a1020" stroke="#e6bd55" strokeWidth="0.8" />
+                  <text x={x} y={y + 2.4} textAnchor="middle" fontSize="7" fontWeight="700" fill="#fff">
+                    {letter}
+                  </text>
+                </g>
+              ))}
+            </svg>
+          </span>
         </span>
       ) : null}
       <style>{`
@@ -86,10 +122,10 @@ function HeaderLogo() {
               drop-shadow(0 0 22px rgba(227, 18, 27, 0.85));
           }
         }
-        @keyframes admin-gold-flake {
-          0% { transform: translateY(-8px) rotate(0deg); opacity: 0; }
-          12% { opacity: 1; }
-          100% { transform: translateY(130px) rotate(180deg); opacity: 0; }
+        @keyframes admin-snow {
+          0% { transform: translateY(-6px); opacity: 0; }
+          15% { opacity: 0.95; }
+          100% { transform: translateY(140px); opacity: 0; }
         }
         @media (prefers-reduced-motion: reduce) {
           .animate-\\[siftah-logo-glow_14s_ease-in-out_infinite\\] {
