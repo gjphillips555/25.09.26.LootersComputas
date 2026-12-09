@@ -30,21 +30,21 @@ const SHARE_META_KEYS = new Set([
 
 export function escapeHtml(value) {
   return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
+    .replaceAll("&", "&")
+    .replaceAll("<", "<")
+    .replaceAll(">", ">")
+    .replaceAll('"', """)
     .replaceAll("'", "&#39;");
 }
 
-/** Inverse of escapeHtml. Decode &amp; last so a single pass undoes one encode. */
+/** Inverse of escapeHtml. Decode & last so a single pass undoes one encode. */
 function unescapeHtml(value) {
   return String(value)
-    .replaceAll("&lt;", "<")
-    .replaceAll("&gt;", ">")
-    .replaceAll("&quot;", '"')
+    .replaceAll("<", "<")
+    .replaceAll(">", ">")
+    .replaceAll(""", '"')
     .replaceAll("&#39;", "'")
-    .replaceAll("&amp;", "&");
+    .replaceAll("&", "&");
 }
 
 /** 6-digit hex for the og.grok.me placeholder, or "" if site.color is missing/invalid. */
@@ -55,9 +55,10 @@ function placeholderCardColor(site = {}) {
 }
 
 /**
- * "wild-race.grok.me" → "Wild Race". Only published app hosts encode the
- * display name in the first label. Preview / guest hosts are image origins
- * only — slugifying them produced internal names like "Hds Abc 3000 Xy".
+ * Host-aware display name for the installed PWA / home-screen icon.
+ * - looterscomputas.online / siftah hosts → "Siftah"
+ * - *.grok.me slug → title-cased slug
+ * - everything else → DEFAULT_APP_NAME
  */
 export function appNameFromHost(hostHeader) {
   const host = String(hostHeader ?? "")
@@ -65,6 +66,17 @@ export function appNameFromHost(hostHeader) {
     .trim()
     .split(":")[0]
     .toLowerCase();
+
+  // Production Looters / Siftah domain
+  if (
+    host === "looterscomputas.online" ||
+    host === "www.looterscomputas.online" ||
+    host.endsWith(".looterscomputas.online") ||
+    host.includes("siftah")
+  ) {
+    return "Siftah";
+  }
+
   if (!host.endsWith(".grok.me")) {
     return DEFAULT_APP_NAME;
   }
@@ -157,23 +169,59 @@ export function renderInstallPageHtml(template, { host, url } = {}) {
     .replaceAll("{{APP_URL}}", escapeHtml(stripInstallParams(url)));
 }
 
+/** Brand colours for the installed PWA (matches site.json / Looters orange). */
+function pwaThemeForHost(hostHeader) {
+  const host = String(hostHeader ?? "")
+    .split(",")[0]
+    .trim()
+    .split(":")[0]
+    .toLowerCase();
+  if (
+    host === "looterscomputas.online" ||
+    host === "www.looterscomputas.online" ||
+    host.endsWith(".looterscomputas.online") ||
+    host.includes("siftah")
+  ) {
+    return { theme_color: "#ff9a00", background_color: "#0b0b0c" };
+  }
+  return { theme_color: "#000000", background_color: "#000000" };
+}
+
 export function renderWebManifest(hostHeader) {
   const name = appNameFromHost(hostHeader);
+  const short =
+    name === "Siftah" ? "Siftah" : name.length > 12 ? name.slice(0, 12) : name;
+  const { theme_color, background_color } = pwaThemeForHost(hostHeader);
+
   return JSON.stringify(
     {
-      name,
-      short_name: name,
+      name: name === "Siftah" ? "Siftah · Looters Computas" : name,
+      short_name: short,
+      description:
+        name === "Siftah"
+          ? "Buy, sell and swap tech. AI chat, marketplace and direct PayPal deals."
+          : undefined,
       id: "/",
       start_url: "/",
       scope: "/",
       display: "standalone",
-      background_color: "#000000",
-      theme_color: "#000000",
+      display_override: ["window-controls-overlay", "standalone", "minimal-ui"],
+      orientation: "any",
+      background_color,
+      theme_color,
+      categories: ["shopping", "social", "productivity"],
       icons: [
         {
           src: "/__grok/icon-180.png",
           sizes: "180x180",
           type: "image/png",
+          purpose: "any",
+        },
+        {
+          src: "/apple-icon.png",
+          sizes: "180x180",
+          type: "image/png",
+          purpose: "any maskable",
         },
       ],
     },
@@ -183,6 +231,8 @@ export function renderWebManifest(hostHeader) {
 }
 
 export function grokPwaHeadTags(appName = DEFAULT_APP_NAME) {
+  const theme =
+    appName === "Siftah" || appName.includes("Looters") ? "#ff9a00" : "#000000";
   return [
     // Standalone display comes from the manifest ("display": "standalone");
     // the legacy *-web-app-capable metas it replaces are deliberately absent.
@@ -196,7 +246,7 @@ export function grokPwaHeadTags(appName = DEFAULT_APP_NAME) {
       "apple-mobile-web-app-status-bar-style",
       '<meta name="apple-mobile-web-app-status-bar-style" content="black">',
     ],
-    ["theme-color", '<meta name="theme-color" content="#000000">'],
+    ["theme-color", `<meta name="theme-color" content="${theme}">`],
   ];
 }
 
