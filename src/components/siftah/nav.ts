@@ -4,6 +4,7 @@ import {
   ClipboardCheck,
   Cpu,
   FileText,
+  Fingerprint,
   Gamepad2,
   Home,
   Layers,
@@ -47,6 +48,15 @@ export const AUTO: NavItem = { href: "/auto", label: "Siftah Auto", hint: "Cars 
 /** Rego Checker: plate lookup (CarJam) + link to the official NZTA expiry check + reminders. */
 export const REGO: NavItem = { href: "/auto/rego", label: "Rego Checker", hint: "Plate lookup & expiry reminders", icon: ClipboardCheck, tone: "blue" };
 
+/** VIN & vehicle ID guide (NZ). */
+export const VIN_GUIDE: NavItem = {
+  href: "/auto/vin",
+  label: "VIN Guide",
+  hint: "Minimum ID, ownership, authenticity, PPSR",
+  icon: Fingerprint,
+  tone: "blue",
+};
+
 /** PinDrop: offline-first map pin app (static PWA at /pindrop/). */
 export const PINDROP: NavItem = {
   href: "/pindrop/",
@@ -63,6 +73,7 @@ export const APPS: NavItem[] = [
   { href: "/", label: "Marketplace", hint: "Buy, sell & swap tech", icon: Home, tone: "ink" },
   AUTO,
   REGO,
+  VIN_GUIDE,
   { href: "/shop", label: "Shop", hint: "Browse categories", icon: ShoppingBag, tone: "ink" },
   { href: "/sell", label: "Sell", hint: "List your gear", icon: Store, tone: "ink" },
   { href: "/arcade", label: "Arcade", hint: "Free browser games", icon: Gamepad2, tone: "blue" },
@@ -82,11 +93,20 @@ export const LEGAL: NavItem[] = [
   { href: "/storepolicy", label: "Store Policy", hint: "", icon: ShieldCheck },
 ];
 
-/** Siftah Auto menu: listings, plate maker, and label maker. */
+/** Siftah Auto menu: listings, guides, plate maker, and label maker. */
 export const AUTO_MENU: NavItem[] = [
   { href: "/auto", label: "Auto listings", hint: "Cars for sale · list yours", icon: Car, tone: "blue" },
   { href: "/auto/parts", label: "Looters Autoparts", hint: "Wellington parts · sourced and delivered", icon: CarFront, tone: "red" },
   { href: "/auto/yard", label: "Yard stock", hint: "Pick-a-Part Avondale cars in the yard", icon: MapPin, tone: "ink" },
+  REGO,
+  VIN_GUIDE,
+  {
+    href: "/auto/misc",
+    label: "Misc Stuff",
+    hint: "Guides, downloads & NZ vehicle security",
+    icon: FileText,
+    tone: "ink",
+  },
   { ...PLATES, label: "Plate maker" },
   {
     href: "/labelmaker/index.html",
@@ -101,11 +121,11 @@ export const AUTO_MENU: NavItem[] = [
 /** Desktop top-bar links. Auto is a dropdown rendered beside these. */
 export const TOP_LINKS: NavItem[] = [
   APPS[2], // Marketplace
-  APPS[5], // Shop
+  APPS[6], // Shop
   PINDROP,
-  APPS[7], // Arcade
-  APPS[8], // Mr CluedUp (AI)
-  APPS[6], // Sell
+  APPS[8], // Arcade
+  APPS[9], // Mr CluedUp (AI)
+  APPS[7], // Sell
 ];
 
 export function isActive(pathname: string, href: string): boolean {
