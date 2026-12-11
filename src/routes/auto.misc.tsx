@@ -57,6 +57,22 @@ function MiscStuffPage() {
           <h2 className="font-display text-xl text-[#0b0b0c]">Guides &amp; Documents</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <Link
+              to={"/auto/vin" as "/"}
+              className="group block rounded-2xl border-2 border-[#0b0b0c] bg-white p-5 shadow-[4px_4px_0_#0b0b0c] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#e3121b]"
+            >
+              <div className="mb-3 flex size-12 items-center justify-center rounded-xl bg-[#0b0b0c] text-[#5cc8f2]">
+                <FileText className="size-6" />
+              </div>
+              <h3 className="font-display text-lg text-[#0b0b0c]">VIN &amp; vehicle ID guide (NZ)</h3>
+              <p className="mt-1 text-sm text-[#55555c]">
+                Minimum VIN on the car, ownership vs registered person, authenticity checks, stolen search, and PPSR money-owing fees.
+              </p>
+              <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-[#e3121b]">
+                Open page <ExternalLink className="size-3.5" />
+              </span>
+            </Link>
+
+            <Link
               to={"/auto/misc/nz-vehicle-security" as "/"}
               className="group block rounded-2xl border-2 border-[#0b0b0c] bg-white p-5 shadow-[4px_4px_0_#0b0b0c] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#e3121b]"
             >
