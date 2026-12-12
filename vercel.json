@@ -18,6 +18,11 @@
     { "source": "/Pindrop", "destination": "/pindrop/", "permanent": false },
     { "source": "/Pindrop/", "destination": "/pindrop/", "permanent": false },
     { "source": "/decals", "destination": "/decals/", "permanent": false },
-    { "source": "/messenger/", "destination": "/messenger", "permanent": false }
+    { "source": "/messenger/", "destination": "/messenger", "permanent": false },
+    { "source": "/browser/", "destination": "/browser", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/decals", "destination": "/decals/index.html" },
+    { "source": "/decals/", "destination": "/decals/index.html" }
   ]
 }
