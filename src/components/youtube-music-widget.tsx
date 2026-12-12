@@ -161,7 +161,6 @@ export function YoutubeMusicWidget() {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Hit[]>([]);
   const [searching, setSearching] = useState(false);
-  const [miniBottom, setMiniBottom] = useState(0);
 
   useEffect(() => {
     queueRef.current = queue;
@@ -212,20 +211,15 @@ export function YoutubeMusicWidget() {
   }, []);
 
   useEffect(() => {
-    if (!minimized) return;
     if (!minimized) {
       document.documentElement.style.removeProperty("--music-mini");
       return;
     }
-    const place = () => {
-      const tab = 76;
-      setMiniBottom(tab);
-      document.documentElement.style.setProperty("--music-mini", `${44 + tab}px`);
-    };
-    place();
-    window.addEventListener("resize", place);
+    document.documentElement.style.setProperty(
+      "--music-mini",
+      "calc(2.75rem + 5.5rem + env(safe-area-inset-bottom))",
+    );
     return () => {
-      window.removeEventListener("resize", place);
       document.documentElement.style.removeProperty("--music-mini");
     };
   }, [minimized]);
@@ -371,31 +365,32 @@ export function YoutubeMusicWidget() {
   const node = (
     <div
       ref={shellRef}
-      className={minimized ? "fixed inset-x-0 z-[45] opacity-50 transition-opacity hover:opacity-100" : `fixed ${dragging ? "z-10" : "z-[45]"}`}
-      style={minimized ? { bottom: miniBottom } : { left: place.x, top: place.y, width }}
+      className={minimized ? "fixed left-0 z-[45] w-1/2 max-w-[50vw] overflow-hidden opacity-50 transition-opacity hover:opacity-100 active:opacity-100" : `fixed ${dragging ? "z-10" : "z-[45]"}`}
+      style={minimized ? { bottom: "calc(5.5rem + env(safe-area-inset-bottom))" } : { left: place.x, top: place.y, width }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
     >
-      <div className={minimized ? "bg-white p-px pr-14 sm:pr-16" : "cursor-grab rounded-2xl bg-white p-0.5 shadow-[0_12px_28px_-16px_rgba(0,0,0,0.75)] active:cursor-grabbing"}>
+      <div className={minimized ? "bg-white p-px" : "cursor-grab rounded-2xl bg-white p-0.5 shadow-[0_12px_28px_-16px_rgba(0,0,0,0.75)] active:cursor-grabbing"}>
         <div className={minimized ? "bg-[#0b0b0c] p-px" : "rounded-[14px] bg-[#0b0b0c] p-0.5"}>
           <div className={minimized ? "bg-[#e3121b] p-px" : "rounded-xl bg-[#e3121b] p-0.5"}>
             <div className={minimized ? "bg-[#0b0b0c] px-2 py-0.5" : "rounded-[10px] bg-[#0b0b0c]"}>
               {minimized ? (
-                <div className="flex items-center gap-1.5 text-white">
-                  <p className="min-w-0 flex-1 truncate text-[10px] font-black uppercase tracking-[0.12em]">{track.title}</p>
-                  {transport(true)}
+                <div className="flex items-center gap-1 pr-9 text-white sm:pr-10">
+                  <button type="button" className={`${btn} bg-[#e3121b] text-white`} onClick={togglePlay} aria-label={playing ? "Pause" : "Play"}>
+                    {playing ? <Pause className="size-3.5" fill="currentColor" /> : <Play className="size-3.5" fill="currentColor" />}
+                  </button>
                   <button
                     type="button"
-                    className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full border border-[#0b0b0c] bg-white px-2 text-[9px] font-black uppercase tracking-wide text-[#0b0b0c]"
+                    className="inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-[#0b0b0c] bg-white text-[#0b0b0c]"
                     onClick={maximize}
                     aria-label="Expand player"
                     title="Expand"
                   >
-                    <Maximize2 className="size-3" />
-                    Expand
+                    <Maximize2 className="size-3.5" />
                   </button>
+                  <p className="min-w-0 flex-1 truncate text-[10px] font-black uppercase tracking-[0.08em]">{track.title}</p>
                 </div>
               ) : (
                 <form onSubmit={onSearch} className="relative flex gap-1 p-1">

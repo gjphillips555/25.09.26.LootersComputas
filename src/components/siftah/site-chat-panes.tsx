@@ -232,8 +232,8 @@ function Composer({
 
   if (!signedIn) {
     return (
-      <div className="flex items-center gap-2 border-t border-black/10 bg-white p-2.5">
-        <p className="flex-1 text-xs text-[#55555c]">Guests can read along. Sign in with Google to post and DM.</p>
+      <div className="flex shrink-0 items-center gap-2 border-t border-black/10 bg-white p-2.5">
+        <p className="min-w-0 flex-1 text-xs text-[#55555c]">Guests can read along. Sign in with Google to post and DM.</p>
         <a href={signInHref()} className="inline-flex items-center gap-1.5 rounded-full bg-[#e3121b] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#ff2a33]">
           <LogIn className="size-3.5" /> Sign in
         </a>
@@ -241,7 +241,7 @@ function Composer({
     );
   }
   if (banned) {
-    return <p className="border-t border-black/10 bg-white p-3 text-center text-xs text-[#a80b12]">A site admin has blocked you from chat.</p>;
+    return <p className="shrink-0 border-t border-black/10 bg-white p-3 text-center text-xs text-[#a80b12]">A site admin has blocked you from chat.</p>;
   }
   async function submit(e?: FormEvent) {
     e?.preventDefault();
@@ -264,7 +264,7 @@ function Composer({
     }
   }
   return (
-    <form onSubmit={submit} className="flex flex-col gap-1 border-t border-black/10 bg-white p-2.5">
+    <form onSubmit={submit} className="flex shrink-0 flex-col gap-1 border-t border-black/10 bg-white p-2.5">
       {replyTo && (
         <div className="flex items-center gap-2 rounded-lg bg-[#f4f4f5] px-2 py-1 text-[11px] text-[#55555c]">
           <CornerUpLeft className="size-3.5 shrink-0 text-[#1f9fd6]" />
@@ -334,9 +334,9 @@ export function RoomPane(props: {
   const [query, setQuery] = useState("");
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   return (
-    <>
-      <div className="flex items-center justify-between border-b border-black/10 bg-white px-3 py-1.5 text-[11px] text-[#55555c]">
-        <span><b className="text-[#0b0b0c]">Siftah Room</b> · public · last 100 messages</span>
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-black/10 bg-white px-3 py-1.5 text-[11px] text-[#55555c]">
+        <span className="min-w-0 truncate"><b className="text-[#0b0b0c]">Siftah Room</b> · public</span>
         <span className="flex items-center gap-2">
           {me?.isAdmin && (
             <button
@@ -355,8 +355,8 @@ export function RoomPane(props: {
           <span className="flex items-center gap-1"><span className="size-1.5 rounded-full bg-[#22c55e]" />{props.onlineCount} online</span>
         </span>
       </div>
-      <div className="flex items-center gap-1.5 border-b border-black/10 bg-white px-3 py-1">
-        <Search className="size-3.5 text-[#55555c]" />
+      <div className="flex shrink-0 items-center gap-1.5 border-b border-black/10 bg-white px-3 py-1">
+        <Search className="size-3.5 shrink-0 text-[#55555c]" />
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search messages" className="w-full bg-transparent text-xs outline-none placeholder:text-[#999]" />
       </div>
       <MessageList
@@ -375,7 +375,7 @@ export function RoomPane(props: {
         } : undefined}
       />
       <Composer signedIn={props.signedIn} banned={me?.banned} placeholder="Message the room…" onSend={props.onSend} autoFocus={props.active} replyTo={replyTo} onClearReply={() => setReplyTo(null)} onTyping={props.onTyping} />
-    </>
+    </div>
   );
 }
 
@@ -462,8 +462,8 @@ export function DmPane(props: {
   const [query, setQuery] = useState("");
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   return (
-    <>
-      <div className="flex items-center gap-2 border-b border-black/10 bg-white px-2 py-1.5">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex shrink-0 items-center gap-2 border-b border-black/10 bg-white px-2 py-1.5">
         <button type="button" onClick={props.onBack} className="inline-flex size-8 items-center justify-center rounded-full hover:bg-black/5" aria-label="Back to people">
           <ArrowLeft className="size-4" />
         </button>
@@ -473,8 +473,8 @@ export function DmPane(props: {
           <p className="text-[10px] text-[#55555c]">{props.peerOnline ? "Online · private chat" : "Offline · they'll see it next visit"}</p>
         </div>
       </div>
-      <div className="flex items-center gap-1.5 border-b border-black/10 bg-white px-3 py-1">
-        <Search className="size-3.5 text-[#55555c]" />
+      <div className="flex shrink-0 items-center gap-1.5 border-b border-black/10 bg-white px-3 py-1">
+        <Search className="size-3.5 shrink-0 text-[#55555c]" />
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search this chat" className="w-full bg-transparent text-xs outline-none placeholder:text-[#999]" />
       </div>
       <MessageList
@@ -488,6 +488,6 @@ export function DmPane(props: {
         onDeleteOwn={props.onDeleteOwn ? (m) => void props.onDeleteOwn?.(m.id) : undefined}
       />
       <Composer signedIn={props.signedIn} banned={props.me?.banned} placeholder={`Message ${props.peer.name.split(" ")[0]}…`} onSend={props.onSend} autoFocus={props.active} replyTo={replyTo} onClearReply={() => setReplyTo(null)} onTyping={props.onTyping} />
-    </>
+    </div>
   );
 }
