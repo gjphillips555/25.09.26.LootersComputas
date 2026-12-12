@@ -1,12 +1,11 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 /**
- * Old messenger page. Siftah Message now lives in the pop-up chat window: send visitors home with
- * ?chat=messages and the chat head opens itself on the Messages (Online + DMs) tab.
+ * Legacy path: send people to the dedicated messenger page (or home with chat open).
  */
 export const Route = createFileRoute("/siftah-message")({
   beforeLoad: () => {
-    throw redirect({ href: "/?chat=messages", statusCode: 302 });
+    throw redirect({ href: "/messenger?chat=messages", statusCode: 302 });
   },
   component: () => null,
 });

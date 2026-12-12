@@ -16,6 +16,8 @@
     { "source": "/PINDROP", "destination": "/pindrop/", "permanent": false },
     { "source": "/PINDROP/", "destination": "/pindrop/", "permanent": false },
     { "source": "/Pindrop", "destination": "/pindrop/", "permanent": false },
-    { "source": "/Pindrop/", "destination": "/pindrop/", "permanent": false }
+    { "source": "/Pindrop/", "destination": "/pindrop/", "permanent": false },
+    { "source": "/decals", "destination": "/decals/", "permanent": false },
+    { "source": "/messenger/", "destination": "/messenger", "permanent": false }
   ]
 }

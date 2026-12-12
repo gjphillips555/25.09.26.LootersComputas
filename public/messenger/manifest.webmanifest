@@ -1,0 +1,17 @@
+{
+  "name": "Siftah Messenger",
+  "short_name": "Messenger",
+  "description": "Room chat, DMs and Mr CluedUp for looterscomputas.online",
+  "start_url": "/messenger",
+  "display": "standalone",
+  "background_color": "#0b0b0c",
+  "theme_color": "#0b0b0c",
+  "icons": [
+    {
+      "src": "/brand/siftah-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
