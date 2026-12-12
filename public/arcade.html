@@ -59,6 +59,9 @@ h1{font:italic 900 clamp(2.2rem,7vw,3.8rem)/1 Archivo,"Arial Black",Impact,sans-
 <body>
 <script src="/site-header.js" defer></script>
 <main>
+  <div style="text-align:center;margin:4px 0 14px">
+    <img src="/brand/siftah-plates-logo.jpg" alt="Siftah Plates" style="display:inline-block;max-width:min(380px,90vw);width:100%;height:auto" />
+  </div>
   <input id="q" type="search" placeholder="Search games…" autocomplete="off">
   <div id="chips"></div>
   <div id="grid"><p id="msg">Loading…</p></div>
@@ -89,39 +92,23 @@ h1{font:italic 900 clamp(2.2rem,7vw,3.8rem)/1 Archivo,"Arial Black",Impact,sans-
     grid.textContent="";shown=0;next();
   }
   function next(){
-    list.slice(shown,shown+PAGE).forEach(function(g){grid.appendChild(card(g))});
-    shown+=PAGE;
+    var slice=list.slice(shown,shown+PAGE);
+    slice.forEach(function(g){grid.appendChild(card(g))});
+    shown+=slice.length;
     more.style.display=shown<list.length?"block":"none";
-    msg.textContent=list.length?"":"No games found. Try a different search.";
-  }
-  function makeChips(){
-    var order=["all","arcade","puzzle","action","racing","shooting","strategy","simulation","adventure","idle","sports","kids","other"];
-    order.forEach(function(c){
-      var b=document.createElement("button");b.type="button";b.textContent=c;
-      b.setAttribute("aria-pressed",c===cat);
-      b.addEventListener("click",function(){
-        cat=c;
-        Array.prototype.forEach.call(chips.children,function(x){x.setAttribute("aria-pressed",x.textContent===c)});
-        filter();
-      });
-      chips.appendChild(b);
-    });
+    if(!list.length) msg.textContent="No games found.";
   }
   function play(g){
     $("ptitle").textContent=g[1];
-    frame.src="https://playgama.com/export/game/"+encodeURIComponent(g[0])+"?clid="+encodeURIComponent(clid);
-    player.classList.add("open");document.body.style.overflow="hidden";
+    frame.src="https://games.playgama.com/game/"+g[0];
+    player.classList.add("open");
   }
-  function close(){player.classList.remove("open");frame.src="about:blank";document.body.style.overflow=""}
-  $("close").addEventListener("click",close);
-  more.addEventListener("click",next);
-  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&player.classList.contains("open"))close()});
-  var timer;
-  $("q").addEventListener("input",function(e){clearTimeout(timer);var v=e.target.value;timer=setTimeout(function(){term=v;filter()},200)});
-
+  $("close").onclick=function(){player.classList.remove("open");frame.src="about:blank"};
+  $("q").oninput=function(){term=this.value;filter()};
+  more.onclick=next;
   fetch("/arcade-games.json").then(function(r){return r.json()}).then(function(d){
-    clid=d.clid;games=d.games;makeChips();filter();
-  }).catch(function(){msg.textContent="The arcade could not load right now. Please try again in a few minutes."});
+    games=d.games||d||[];filter();
+  }).catch(function(){msg.textContent="Could not load games."});
 })();
 </script>
 </body>
