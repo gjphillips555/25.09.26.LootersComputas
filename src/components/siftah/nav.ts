@@ -41,6 +41,16 @@ export const PLATES: NavItem = {
   tone: "red",
 };
 
+/** Japanese OEM-style factory warning labels carousel (static /decals/). */
+export const DECALS: NavItem = {
+  href: "/decals/index.html",
+  label: "Misc Decals",
+  hint: "Japanese OEM radiator, battery & caution labels",
+  icon: Layers,
+  external: true,
+  tone: "ink",
+};
+
 /** Every section of the site, as app tiles. */
 /** Siftah Auto: NZ vehicle marketplace. */
 export const AUTO: NavItem = { href: "/auto", label: "Siftah Auto", hint: "Cars for sale · list yours", icon: Car, tone: "blue" };
@@ -116,6 +126,7 @@ export const AUTO_MENU: NavItem[] = [
     external: true,
     tone: "ink",
   },
+  DECALS,
 ];
 
 /** Desktop top-bar links. Auto is a dropdown rendered beside these. */
