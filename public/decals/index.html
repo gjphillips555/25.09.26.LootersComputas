@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Misc Decals · Japanese OEM Stickers | Siftah Auto</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0c0e;
+      --panel: #141518;
+      --aluminum: #d4d6d0;
+      --muted: #8b8d92;
+      --warm: #ecece8;
+      --accent: #e3121b;
+      --cyan: #5cc8f2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--warm);
+      font-family: "Roboto Condensed", system-ui, sans-serif;
+    }
+    .jp { font-family: "Noto Sans JP", sans-serif; }
+    .carousel-track {
+      display: flex;
+      gap: 1.25rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      padding: 1rem 1.5rem 1.75rem;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: #333 transparent;
+    }
+    .carousel-track::-webkit-scrollbar { height: 8px; }
+    .carousel-track::-webkit-scrollbar-thumb {
+      background: #333;
+      border-radius: 4px;
+    }
+    .sticker-card {
+      scroll-snap-align: center;
+      flex: 0 0 auto;
+      width: min(280px, 78vw);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .sticker-card:hover { transform: translateY(-4px); }
+    .sticker-face {
+      border-radius: 10px;
+      box-shadow:
+        0 1px 0 rgba(255,255,255,0.12) inset,
+        0 8px 24px rgba(0,0,0,0.55),
+        0 2px 4px rgba(0,0,0,0.4);
+      overflow: hidden;
+      position: relative;
+    }
+    .sticker-face::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, transparent 40%, transparent 60%, rgba(0,0,0,0.08) 100%);
+      pointer-events: none;
+      border-radius: inherit;
+    }
+    .chip {
+      border: 1px solid #2a2b30;
+      background: var(--panel);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 0.4rem 0.9rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transition: all 0.15s;
+    }
+    .chip.active, .chip:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(92, 200, 242, 0.08);
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.82);
+      backdrop-filter: blur(6px);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-panel {
+      background: var(--panel);
+      border: 2px solid #222;
+      border-radius: 1.25rem;
+      max-width: 420px;
+      width: 100%;
+      padding: 1.25rem;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    }
+    .nav-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: 2px solid #2a2b30;
+      background: var(--panel);
+      color: var(--warm);
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .nav-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+  </style>
+</head>
+<body>
+  <div class="min-h-screen">
+    <header class="border-b border-white/5 bg-[#0b0c0e]/95 sticky top-0 z-20 backdrop-blur">
+      <div class="mx-auto max-w-6xl px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-[10px] font-black uppercase tracking-[0.25em] text-[#5cc8f2]">Siftah Auto · JDM</p>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#ecece8]">
+            Japanese OEM Stickers
+          </h1>
+          <p class="text-xs text-[#8b8d92] mt-0.5">Factory-style radiator, warning & brand labels · scroll the carousel</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-[#8b8d92]">
+          <span class="hidden sm:inline">Tap a sticker to enlarge · PNG download</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-0 sm:px-4 py-6 space-y-5">
+      <div class="px-4 sm:px-0 flex flex-wrap gap-2" id="filters">
+        <button class="chip active" data-cat="all">All</button>
+        <button class="chip" data-cat="radiator">Radiator / Coolant</button>
+        <button class="chip" data-cat="battery">Battery</button>
+        <button class="chip" data-cat="airbag">Airbag / SRS</button>
+        <button class="chip" data-cat="hybrid">Hybrid / HV</button>
+        <button class="chip" data-cat="fuel">Fuel</button>
+        <button class="chip" data-cat="service">Service / Oil</button>
+        <button class="chip" data-cat="caution">General Caution</button>
+      </div>
+
+      <div class="relative">
+        <div class="absolute left-2 top-1/2 -translate-y-1/2 z-10 hidden sm:block">
+          <button class="nav-btn" id="prevBtn" aria-label="Previous">‹</button>
+        </div>
+        <div class="absolute right-2 top-1/2 -translate-y-1/2 z-10 hidden sm:block">
+          <button class="nav-btn" id="nextBtn" aria-label="Next">›</button>
+        </div>
+        <div class="carousel-track" id="track"></div>
+      </div>
+
+      <p class="px-4 sm:px-0 text-center text-[11px] text-[#55555c]">
+        Reference-style recreations for display / restoration mood boards — not official manufacturer assets.
+        Japanese text follows common OEM caution phrasing.
+      </p>
+    </main>
+  </div>
+
+  <div id="modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <p class="text-[10px] font-black uppercase tracking-widest text-[#5cc8f2]" id="modalCat"></p>
+          <h2 class="text-lg font-bold text-[#ecece8]" id="modalTitle"></h2>
+        </div>
+        <button id="closeModal" class="nav-btn" aria-label="Close">×</button>
+      </div>
+      <div id="modalSticker" class="flex justify-center mb-4"></div>
+      <p class="text-xs text-[#8b8d92] mb-4 jp" id="modalDesc"></p>
+      <div class="flex flex-wrap gap-2">
+        <button id="dlBtn" class="rounded-full bg-[#e3121b] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#ff2a33]">
+          Download PNG
+        </button>
+        <button id="closeModal2" class="rounded-full border-2 border-[#2a2b30] px-5 py-2.5 text-sm font-bold text-[#ecece8] hover:border-[#5cc8f2]">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const stickers = [
+      {
+        id: "rad-hot",
+        cat: "radiator",
+        title: "Radiator Cap — Hot Warning",
+        desc: "Common under-hood caution near radiator cap. Do not open when hot.",
+        w: 220, h: 140,
+        render(el) {
+          el.innerHTML = `
+            <div class="sticker-face jp" style="width:220px;height:140px;background:linear-gradient(180deg,#f5f0e6,#e8e0d0);border:3px solid #1a1a1a;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;text-align:center;">
+              <div style="background:#c41e3a;color:#fff;font-weight:900;font-size:13px;padding:3px 10px;border-radius:3px;letter-spacing:0.05em;">注意 CAUTION</div>
+              <div style="margin-top:8px;font-weight:900;font-size:18px;color:#1a1a1a;line-height:1.25;">高温注意</div>
+              <div style="font-size:11px;color:#333;margin-top:4px;line-height:1.3;font-weight:500;">ラジエーターが熱いときは<br>キャップを外さないでください</div>
+              <div style="font-size:9px;color:#555;margin-top:6px;">DO NOT OPEN WHEN HOT</div>
+            </div>`;
+        }
+      },
+      {
+        id: "rad-coolant",
+        cat: "radiator",
+        title: "Coolant System Notice",
+        desc: "Coolant type / fill notice style used on many Toyota & Nissan models.",
+        w: 200, h: 160,
+        render(el) {
+          el.innerHTML = `
+            <div class="sticker-face jp" style="width:200px;height:160px;background:#0d4f8b;border:3px solid #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center;color:#fff;">
+              <div style="font-weight:900;font-size:15px;letter-spacing:0.08em;">冷却水</div>
+              <div style="font-size:11px;margin-top:2px;opacity:0.9;">COOLANT</div>
+              <div style="margin-top:10px;width:70%;height:1px;background:rgba(255,255,255,0.35);"></div>
+              <div style="margin-top:10px;font-size:10px;line-height:1.45;font-weight:500;">指定のクーラントのみ使用<br>Use specified coolant only</div>
+              <div style="margin-top:8px;font-size:9px;opacity:0.75;">LLC · Long Life Coolant</div>
+            </div>`;
+        }
+      },
+      {
+        id: "rad-fan",
+        cat: "radiator",
+        title: "Cooling Fan Caution",
+        desc: "Fan may start unexpectedly — keep clear of radiator fan.",
+        w: 210, h: 130,
+        render(el) {
+          el.innerHTML = `
+            <div class="sticker-face jp" style="width:210px;height:130px;background:#1a1a1a;border:2px solid #f5c542;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;text-align:center;color:#f5c542;">
+              <div style="font-weight:900;font-size:14px;">ファン注意</div>
+              <div style="font-size:10px;margin-top:2px;color:#ecece8;">COOLING FAN</div>
+              <div style="margin-top:8px;font-size:10px;line-height:1.4;color:#ecece8;font-weight:500;">エンジン停止後も<br>ファンが回ることがあります</div>
+              <div style="font-size:8px;margin-top:6px;color:#8b8d92;">MAY START WITHOUT WARNING</div>
+            </div>`;
+        }
+      },
+      {
+        id: "bat-12v",
+        cat: "battery",
+        title: "12V Battery Caution",
+        desc: "Standard 12-volt battery warning with acid / explosion symbols style.",
+        w: 230, h: 150,
+        render(el) {
+          el.innerHTML = `
+            <div class="sticker-face jp" style="width:230px;height:150px;background:#f7f3e8;border:3px solid #222;display:grid;grid-template-columns:1fr 1.4fr;gap:8px;padding:10px;align-items:center;">
+              <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+                <div style="width:48px;height:48px;border-radius:50%;background:#c41e3a;color:#fff;display:grid;place-items:center;font-weight:900;font-size:22px;">!</div>
+                <div style="font-size:9px;font-weight:700;color:#222;text-align:center;">BATTERY</div>
+              </div>
+              <div style="font-size:11px;line-height:1.35;color:#1a1a1a;">
+                <div style="font-weight:900;font-size:13px;margin-bottom:4px;">バッテリー注意</div>
+                <div>火花・炎を近づけない</div>
+                <div style="font-size:9px;color:#555;margin-top:4px;">No sparks or flame<br>Explosive gas</div>
+              </div>
+            </div>`;
+        }
+      },
+      {
+        id: "bat-hv",
+        cat: "hybrid",
+        title: "Hybrid High Voltage",
+        desc: "Orange high-voltage hybrid system label — typical Toyota / Honda style.",
+        w: 240, h: 140,
+        render(el) {
+          el.innerHTML = `
+            <div class="sticker-face jp" style="width:240px;height:140px;background:#ff6b00;border:3px solid #1a1a1a;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center;color:#1a1a1a;">
+              <div style="font-weight:900;font-size:12px;letter-spacing:0.12em;">HIGH VOLTAGE</div>
+              <div style="font-weight:900;font-size:20px;margin-top:4px;">高電圧</div>
+              <div style="margin-top:8px;font-size:11px;font-weight:700;line-height:1.3;">ハイブリッドシステム<br>HYBRID SYSTEM</div>
+              <div style="margin-top:6px;font-size:9px;font-weight:500;">サービスは資格者のみ · Qualified personnel only</div>
+            </div>`;
+        }
+      },
+      {
+        id: "airbag-srs",
+        cat: "airbag",
+        title: "SRS Airbag Caution",
+        desc: "Sun visor / pillar style SRS airbag information label.",
+        w: 220, h: 155,
+        render(el) {
+          el.innerHTML = `
+            <div class="sticker-face jp" style="width:220px;height:155px;background:#fff;border:3px solid #c41e3a;display:flex;flex-direction:column;padding:10px;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div style="background:#c41e3a;color:#fff;font-weight:900;font-size:11px;padding:4px 8px;border-radius:3px;">SRS</div>
+                <div style="font-weight:900;font-size:14px;color:#1a1a1a;">エアバッグ</div>
+              </div>
+              <div style="margin-top:8px;font-size:10px;line-height:1.4;color:#222;">
+                エアバッグ作動時は強い衝撃があります。<br>
+                正しい姿勢でシートベルトを着用してください。
+              </div>
+              <div style="margin-top:auto;padding-top:8px;border-top:1px solid #ddd;font-size:9px;color:#555;">
+                AIRBAG · Seat belts must be worn
+              </div>
+            </div>`;
+        }
+      },
+      {
+        id: "fuel-unleaded",
+        cat: "fuel",
+        title: "Unleaded Fuel Only",
+        desc: "Fuel filler door / flap style — unleaded petrol only.",
+        w: 180, h: 180,
+        render(el) {
+          el.innerHTML = `
+            <div class="sticker-face jp" style="width:180px;height:180px;border-radius:50%;background:#1a5f2a;border:4px solid #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;box-shadow:0 0 0 3px #1a5f2a;">
+              <div style="font-weight:900;font-size:13px;letter-spacing:0.06em;">UNLEADED</div>
+              <div style="font-weight:900;font-size:22px;margin:6px 0;">無鉛</div>
+              <div style="font-size:11px;opacity:0.9;">ガソリンのみ</div>
+              <div style="font-size:9px;margin-top:6px;opacity:0.75;">PETROL ONLY</div>
+            </div>`;
+        }
+      },
+      {
+        id: "fuel-diesel",
+        cat: "fuel",
+        title: "Diesel Fuel",
+        desc: "Diesel filler identification — common on Japanese commercial & 4WD models.",
+        w: 180, h: 120,
+        render(el) {
+          el.innerHTML = `
+            <div class="sticker-face jp" style="width:180px;height:120px;background:#1a1a1a;border:3px solid #f5c542;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#f5c542;">
+              <div style="font-weight:900;font-size:20px;">軽油</div>
+              <div style="font-size:12px;margin-top:4px;color:#ecece8;">DIESEL FUEL</div>
+              <div style="font-size:9px;margin-top:6px;opacity:0.7;">ONLY</div>
+            </div>`;
+        }
+      },
+      {
+        id: "oil-grade",
+        cat: "service",
+        title: "Engine Oil Spec",
+        desc: "Oil grade reminder often seen on oil filler cap area or under-hood.",
+        w: 200, h: 130,
+        render(el) {
+          el.innerHTML = `
+            <div class="sticker-face jp" style="width:200px;height:130px;background:#1a3a5c;border:3px solid #5cc8f2;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;text-align:center;color:#ecece8;">
+              <div style="font-weight:900;font-size:12px;letter-spacing:0.1em;color:#5cc8f2;">ENGINE OIL</div>
+              <div style="font-weight:900;font-size:22px;margin-top:6px;">0W-20</div>
+              <div style="font-size:11px;margin-top:4px;">API SN / ILSAC GF-5</div>
+              <div style="font-size:9px;margin-top:6px;opacity:0.7;">指定オイルを使用してください</div>
+            </div>`;
+        }
+      },
+      {
+        id: "service-interval",
+        cat: "service",
+        title: "Next Service Reminder",
+        desc: "Generic service reminder sticker style used by Japanese workshops.",
+        w: 220, h: 120,
+        render(el) {
+          el.innerHTML = `
+            <div class="sticker-face jp" style="width:220px;height:120px;background:#fff;border:2px solid #222;display:flex;flex-direction:column;padding:10px;">
+              <div style="font-weight:900;font-size:12px;color:#c41e3a;">次回点検 NEXT SERVICE</div>
+              <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;color:#222;">
+                <div>
+                  <div style="font-size:9px;color:#666;">日付 DATE</div>
+                  <div style="border-bottom:1px solid #ccc;height:18px;"></div>
+                </div>
+                <div>
+                  <div style="font-size:9px;color:#666;">走行距離 km</div>
+                  <div style="border-bottom:1px solid #ccc;height:18px;"></div>
+                </div>
+              </div>
+              <div style="margin-top:auto;font-size:9px;color:#666;">正規ディーラーで点検を</div>
+            </div>`;
+        }
+      },
+      {
+        id: "caution-general",
+        cat: "caution",
+        title: "General Caution Mark",
+        desc: "Yellow caution triangle style used across many Japanese OEM labels.",
+        w: 160, h: 160,
+        render(el) {
+          el.innerHTML = `
+            <div class="sticker-face jp" style="width:160px;height:160px;background:transparent;display:flex;align-items:center;justify-content:center;">
+              <div style="width:140px;height:140px;background:#f5c542;clip-path:polygon(50% 6%, 94% 90%, 6% 90%);display:flex;align-items:center;justify-content:center;border:none;box-shadow:0 4px 12px rgba(0,0,0,0.35);">
+                <div style="margin-top:18px;font-weight:900;font-size:48px;color:#1a1a1a;line-height:1;">!</div>
+              </div>
+            </div>`;
+        }
+      },
+      {
+        id: "belt-caution",
+        cat: "caution",
+        title: "Drive Belt Caution",
+        desc: "Keep hands clear of rotating belts — common engine bay label.",
+        w: 210, h: 120,
+        render(el) {
+          el.innerHTML = `
+            <div class="sticker-face jp" style="width:210px;height:120px;background:#c41e3a;border:2px solid #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;text-align:center;color:#fff;">
+              <div style="font-weight:900;font-size:14px;">ベルト注意</div>
+              <div style="font-size:10px;margin-top:6px;line-height:1.35;opacity:0.95;">回転中のベルトに<br>手を近づけないでください</div>
+              <div style="font-size:8px;margin-top:6px;opacity:0.75;">KEEP CLEAR OF MOVING PARTS</div>
+            </div>`;
+        }
+      },
+      {
+        id: "washer-fluid",
+        cat: "service",
+        title: "Washer Fluid",
+        desc: "Washer reservoir fill label — Japanese + English.",
+        w: 160, h: 100,
+        render(el) {
+          el.innerHTML = `
+            <div class="sticker-face jp" style="width:160px;height:100px;background:#0d6e8a;border:2px solid #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;">
+              <div style="font-weight:900;font-size:16px;">ウォッシャー液</div>
+              <div style="font-size:11px;margin-top:4px;opacity:0.9;">WASHER FLUID</div>
+            </div>`;
+        }
+      },
+    ];
+
+    const track = document.getElementById("track");
+    const modal = document.getElementById("modal");
+    let currentCat = "all";
+    let activeSticker = null;
+
+    function filtered() {
+      return currentCat === "all" ? stickers : stickers.filter(s => s.cat === currentCat);
+    }
+
+    function renderTrack() {
+      const list = filtered();
+      track.innerHTML = "";
+      list.forEach(s => {
+        const card = document.createElement("div");
+        card.className = "sticker-card";
+        card.dataset.id = s.id;
+        const face = document.createElement("div");
+        s.render(face);
+        const meta = document.createElement("div");
+        meta.className = "mt-2 px-1";
+        meta.innerHTML = `
+          <p class="text-sm font-bold text-[#ecece8] truncate">${s.title}</p>
+          <p class="text-[10px] uppercase tracking-wider text-[#8b8d92]">${s.cat}</p>`;
+        card.appendChild(face);
+        card.appendChild(meta);
+        card.addEventListener("click", () => openModal(s));
+        track.appendChild(card);
+      });
+    }
+
+    function openModal(s) {
+      activeSticker = s;
+      document.getElementById("modalCat").textContent = s.cat;
+      document.getElementById("modalTitle").textContent = s.title;
+      document.getElementById("modalDesc").textContent = s.desc;
+      const host = document.getElementById("modalSticker");
+      host.innerHTML = "";
+      const wrap = document.createElement("div");
+      s.render(wrap);
+      host.appendChild(wrap);
+      modal.classList.remove("hidden");
+    }
+
+    function closeModal() {
+      modal.classList.add("hidden");
+      activeSticker = null;
+    }
+
+    document.getElementById("closeModal").onclick = closeModal;
+    document.getElementById("closeModal2").onclick = closeModal;
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+    document.getElementById("dlBtn").onclick = async () => {
+      if (!activeSticker) return;
+      const face = document.querySelector("#modalSticker .sticker-face");
+      if (!face) return;
+      const canvas = await html2canvas(face, {
+        backgroundColor: null,
+        scale: 3,
+        logging: false,
+      });
+      const a = document.createElement("a");
+      a.download = `jdm-sticker-${activeSticker.id}.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+    };
+
+    document.querySelectorAll(".chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+        btn.classList.add("active");
+        currentCat = btn.dataset.cat;
+        renderTrack();
+        track.scrollTo({ left: 0, behavior: "smooth" });
+      });
+    });
+
+    document.getElementById("prevBtn").onclick = () => {
+      track.scrollBy({ left: -300, behavior: "smooth" });
+    };
+    document.getElementById("nextBtn").onclick = () => {
+      track.scrollBy({ left: 300, behavior: "smooth" });
+    };
+
+    renderTrack();
+  </script>
+</body>
+</html>
