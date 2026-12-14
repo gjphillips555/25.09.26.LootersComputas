@@ -80,7 +80,7 @@ export const TOP_LINKS: NavItem[] = [
 ];
 
 export function isActive(pathname: string, href: string): boolean {
-  const clean = href.replace(/index\\.html$/, "").replace(/\\/$/, "") || "/";
+  const clean = href.replace(/index\.html$/, "").replace(/\/$/, "") || "/";
   if (clean === "/") return pathname === "/";
   return pathname === clean || pathname.startsWith(clean + "/");
 }
