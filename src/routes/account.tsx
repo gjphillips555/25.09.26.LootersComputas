@@ -104,14 +104,14 @@ function AccountPage() {
                 </div>
               </div>
               <div id="profile" className="mt-5 rounded-2xl bg-white p-4">
-                <p className="mb-3 font-display text-base text-[#0b0b0c]">Username &amp; avatar</p>
+                <p className="mb-3 font-display text-base text-[#0b0b0c]">Username & avatar</p>
                 <ProfileEditor />
               </div>
               <a
-                href="/siftah-message"
+                href="/messenger"
                 className="mt-3 inline-flex rounded-xl bg-red-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-500"
               >
-                Open Siftah Message
+                Open Messenger
               </a>
             </section>
 
