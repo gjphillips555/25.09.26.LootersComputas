@@ -1,1 +1,116 @@
-PLACEHOLDER
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Archivo", "Archivo Black", ui-sans-serif, system-ui, sans-serif;
+  --font-mark: "Archivo", "Archivo Black", ui-sans-serif, system-ui, sans-serif;
+  --font-oled: "Chakra Petch", ui-monospace, monospace;
+  --font-cmd: "Chakra Petch", ui-monospace, monospace;
+  --color-siftah-red: #e3121b;
+  --color-siftah-red-bright: #ff2a33;
+  --color-siftah-red-deep: #a80b12;
+  --color-siftah-black: #0b0b0c;
+  --color-siftah-ink: #151517;
+  --color-siftah-white: #ffffff;
+  --color-siftah-blue: #5cc8f2;
+  --color-siftah-blue-deep: #1f9fd6;
+  --color-background: #0b0b0c;
+  --color-foreground: #f6f6f7;
+  --color-card: #151517;
+  --color-card-foreground: #f6f6f7;
+  --color-popover: #18181b;
+  --color-popover-foreground: #f6f6f7;
+  --color-primary: #e3121b;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #222226;
+  --color-secondary-foreground: #f6f6f7;
+  --color-muted: #1d1d21;
+  --color-muted-foreground: #a3a3ab;
+  --color-accent: #5cc8f2;
+  --color-accent-foreground: #0b0b0c;
+  --color-destructive: #ff3b30;
+  --color-border: rgb(255 255 255 / 11%);
+  --color-input: rgb(255 255 255 / 16%);
+  --color-ring: #5cc8f2;
+  --color-paypal: #ffc439;
+  --color-paypal-foreground: #003087;
+  --color-trademe: #fde3b5;
+  --color-trademe-foreground: #1a1a1a;
+  --radius-sm: 0.45rem;
+  --radius-md: 0.65rem;
+  --radius-lg: 0.85rem;
+  --radius-xl: 1.1rem;
+  --radius-2xl: 1.5rem;
+}
+
+html.light {
+  color-scheme: light;
+  --color-background: #f4f4f5;
+  --color-foreground: #0b0b0c;
+  --color-card: #ffffff;
+  --color-card-foreground: #0b0b0c;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #0b0b0c;
+  --color-primary: #e3121b;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #ececee;
+  --color-secondary-foreground: #0b0b0c;
+  --color-muted: #ececee;
+  --color-muted-foreground: #55555c;
+  --color-accent: #1f9fd6;
+  --color-accent-foreground: #ffffff;
+  --color-destructive: #d70f17;
+  --color-border: rgb(11 11 12 / 12%);
+  --color-input: rgb(11 11 12 / 16%);
+  --color-ring: #1f9fd6;
+}
+
+@layer base {
+  * { @apply border-border; }
+  html { color-scheme: dark; }
+  html.light { color-scheme: light; }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    min-height: 100dvh;
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
+}
+
+/* Installed Messenger PWA: full-screen chat, hide site chrome */
+html.messenger-app header,
+html.messenger-app [data-siftah="music"],
+html.messenger-app nav[data-tabbar],
+html.messenger-app .siftah-tabbar,
+html.messenger-app [data-siftah="tabbar"] {
+  display: none !important;
+}
+
+html.messenger-app [data-siftah="chat"] {
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  z-index: 80 !important;
+}
+
+@media (display-mode: standalone) {
+  html.messenger-app header,
+  html.messenger-app [data-siftah="music"],
+  html.messenger-app nav[data-tabbar],
+  html.messenger-app .siftah-tabbar {
+    display: none !important;
+  }
+  html.messenger-app [data-siftah="chat"] {
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+}
