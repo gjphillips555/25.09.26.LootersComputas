@@ -19,7 +19,7 @@ export function SiftahTabBar() {
         key={item.href}
         item={item}
         className={cn(
-          "flex flex-1 flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] font-bold uppercase tracking-wide",
+          "relative z-0 translate-y-2 flex flex-1 flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] font-bold uppercase tracking-wide",
           active ? "text-white" : "text-white/55",
         )}
       >
@@ -30,17 +30,17 @@ export function SiftahTabBar() {
   };
   return (
     <nav
-      className="siftah-safe-bottom fixed inset-x-0 bottom-0 z-[55] border-t border-white/10 bg-[#0b0b0c]/95 backdrop-blur-md"
+      className="siftah-safe-bottom fixed inset-x-0 bottom-0 z-[70] isolate border-t border-white/10 bg-[#0b0b0c]/[0.98] backdrop-blur-md"
       aria-label="App tabs"
       data-testid="tab-bar"
       data-center={cfg.center}
     >
-      <div className="mx-auto flex h-16 max-w-md items-stretch px-2 lg:max-w-xl">
+      <div className="relative z-0 mx-auto flex h-16 max-w-md items-stretch px-2 lg:max-w-xl">
         {left.map(tab)}
-        <div className="flex flex-1 justify-center">
+        <div className="relative z-20 flex flex-1 justify-center">
           <NavLink
             item={center}
-            className="relative z-10 -mt-5 flex size-16 flex-col items-center justify-center rounded-full border-4 border-[#0b0b0c] bg-[#e3121b] text-white shadow-[0_8px_24px_-6px_rgba(227,18,27,0.7)]"
+            className="relative z-20 -mt-5 flex size-[68px] flex-col items-center justify-center rounded-full border-4 border-[#0b0b0c] bg-[#e3121b] text-white shadow-[0_8px_24px_-6px_rgba(227,18,27,0.7)]"
             title={center.hint || center.label}
           >
             <center.icon className="size-6" strokeWidth={2.3} />
@@ -51,7 +51,7 @@ export function SiftahTabBar() {
         <button
           type="button"
           onClick={() => window.dispatchEvent(new Event("siftah:open-menu"))}
-          className="flex flex-1 flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] font-bold uppercase tracking-wide text-white/55"
+          className="relative z-0 translate-y-2 flex flex-1 flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] font-bold uppercase tracking-wide text-white/55"
         >
           <Grid3x3 className="size-5" strokeWidth={2.2} />
           Menu
