@@ -74,6 +74,29 @@
       toast("Offline: showing pins saved on this device");
     });
   }
+  function refreshPinAccount() {
+    if (!navigator.onLine) return;
+    fetch("/api/pindrop", { credentials: "same-origin", cache: "no-store" }).then(function (r) {
+      var next = null;
+      if (r.status !== 401) {
+        if (!r.ok) return;
+        return r.json().then(function (data) { next = String(data.accountId || "") || null; return data; });
+      }
+      return null;
+    }).then(function (data) {
+      if (nextAccountUnchanged(data)) return;
+      accountId = data && data.accountId ? String(data.accountId) : null;
+      pins = loadPins();
+      if (accountId && data && Array.isArray(data.pins)) pins = mergePins(pins, data.pins);
+      savePins();
+      if (map) renderAll();
+      toast(accountId ? "Showing pins for your signed-in account" : "Showing local pins");
+    }).catch(function () {});
+    function nextAccountUnchanged(data) {
+      var next = data && data.accountId ? String(data.accountId) : null;
+      return next === accountId;
+    }
+  }
   function savePrefs() { saveJSON(LS_PREFS, prefs); }
   function validPin(p) { return p && typeof p.lat === "number" && typeof p.lng === "number" && isFinite(p.lat) && isFinite(p.lng); }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
@@ -530,6 +553,8 @@
     window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferredPrompt = e; updateInstallChip(); if (prefs.welcomed) setTimeout(function () { showInstall(); }, 1500); });
     window.addEventListener("appinstalled", function () { deferredPrompt = null; $("installCard").hidden = true; updateInstallChip(); toast("PinDrop installed — look for the penguin pin on your home screen 🐧📌", 4000); });
     window.addEventListener("online", updateNet); window.addEventListener("offline", updateNet); updateNet();
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") refreshPinAccount(); });
+    window.addEventListener("focus", refreshPinAccount);
     window.addEventListener("hashchange", checkHashImport);
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (dropMode) disarm(); else closeSheets(); } });
     updateInstallChip();
