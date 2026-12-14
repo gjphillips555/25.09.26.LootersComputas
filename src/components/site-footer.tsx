@@ -97,7 +97,7 @@ export function SiteFooter() {
           <Link to="/sell" className="hover:text-foreground">
             Sell
           </Link>
-          <a href="/siftah-message" className="hover:text-foreground">
+          <a href="/messenger?chat=people" className="hover:text-foreground">
             Inbox
           </a>
           <Link to="/forum" className="hover:text-foreground">
