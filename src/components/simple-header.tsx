@@ -9,7 +9,7 @@ import { useCurrentUserState } from "@/lib/auth/use-current-user";
 
 const TABS = [
   { to: "/" as const, label: "Looters Computas", icon: Store },
-  { to: "/siftah-message" as const, label: "Siftah Message", icon: MessageSquare },
+  { to: "/messenger" as const, label: "Messenger", icon: MessageSquare },
   { to: "/siftah" as const, label: "Mr CluedUp", icon: Sparkles },
   { to: "/arcade" as const, label: "Arcade", icon: Gamepad2 },
 ] as const;
@@ -56,7 +56,7 @@ export function SimpleHeader() {
       <div className="flex items-center gap-1 border-t border-border/40 px-2 py-1.5 sm:px-4">
         {TABS.map(({ to, label, icon: Icon }) => {
           const active = location.pathname === to || (to !== "/" && location.pathname.startsWith(to));
-          const showBadge = to === "/siftah-message" && hasUnread;
+          const showBadge = to === "/messenger" && hasUnread;
           return (
             <Link
               key={label}
