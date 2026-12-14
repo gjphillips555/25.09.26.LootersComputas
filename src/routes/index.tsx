@@ -137,7 +137,7 @@ function Home() {
           </div>
           <div className="flex flex-wrap gap-2">
             <a href="/hidden/forum" className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/20">Open Forum</a>
-            <Link to="/siftah-message" className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/20">Siftah Message</Link>
+            <Link to="/messenger?chat=people" className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/20">Private Messages</Link>
             <Link to="/login" className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/25">Not yet a member? Sign Up</Link>
             <Link to="/sell" className="rounded-full bg-[#e3121b] px-3 py-1.5 text-xs font-bold text-[#ffffff] hover:bg-[#ff2a33]">List an item</Link>
           </div>
