@@ -29,15 +29,12 @@ function Home() {
             </p>
             <h1 className="sr-only">Siftah Solutions · looterscomputas.online</h1>
             <div className="relative w-full max-w-[440px] overflow-hidden rounded-2xl border-2 border-white/20 shadow-[0_12px_28px_-16px_rgba(0,0,0,0.75)]">
-              <video
+              <img
                 className="aspect-square w-full object-cover"
-                src="/grok_video_2026-11-25-05-11-47.mp4"
-                autoPlay
-                muted
-                loop
-                playsInline
-                controls={false}
-                aria-label="Siftah Mobile promo"
+                src="/siftah-solutions-yard.jpg"
+                alt="Siftah Solutions premises with a vehicle transporter carrying cars"
+                loading="eager"
+                fetchPriority="high"
               />
             </div>
             <p className="max-w-xl text-base text-white/75 sm:text-lg">
