@@ -43,7 +43,7 @@ export function parseTabbar(raw: string | null | undefined): TabbarConfig {
     return DEFAULT_TABBAR;
   }
   const [c, s = ""] = v.split("|");
-  if (`${c}|${s}` === "plates|home,shop,auto,pindrop") return DEFAULT_TABBAR;
+  if ([ "plates|home,shop,auto,pindrop", "plates|home,earth,auto,pindrop" ].includes(`${c}|${s}`)) return DEFAULT_TABBAR;
   if (!c || !isId(c)) return DEFAULT_TABBAR;
   const used = new Set<TabId>([c]);
   const slots: TabId[] = [];
