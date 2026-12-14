@@ -84,7 +84,10 @@
       }
       return null;
     }).then(function (data) {
-      if (nextAccountUnchanged(data)) return;
+      if (nextAccountUnchanged(data)) {
+        if (accountId) schedulePinSync();
+        return;
+      }
       accountId = data && data.accountId ? String(data.accountId) : null;
       pins = loadPins();
       if (accountId && data && Array.isArray(data.pins)) pins = mergePins(pins, data.pins);
@@ -552,7 +555,8 @@
     $("btnInstallTop").addEventListener("click", function () { showInstall(true); });
     window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferredPrompt = e; updateInstallChip(); if (prefs.welcomed) setTimeout(function () { showInstall(); }, 1500); });
     window.addEventListener("appinstalled", function () { deferredPrompt = null; $("installCard").hidden = true; updateInstallChip(); toast("PinDrop installed — look for the penguin pin on your home screen 🐧📌", 4000); });
-    window.addEventListener("online", updateNet); window.addEventListener("offline", updateNet); updateNet();
+    window.addEventListener("online", function () { updateNet(); refreshPinAccount(); });
+    window.addEventListener("offline", updateNet); updateNet();
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") refreshPinAccount(); });
     window.addEventListener("focus", refreshPinAccount);
     window.addEventListener("hashchange", checkHashImport);
