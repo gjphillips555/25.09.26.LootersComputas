@@ -25,15 +25,55 @@
   var $ = function (id) { return document.getElementById(id); };
   var hoverCapable = window.matchMedia && window.matchMedia("(hover: hover)").matches;
   var map, tileTemplate = null, markers = {}, meMarker = null, lastFix = null;
-  var pins = loadPins();
+  var accountId = null, pinSyncTimer = null;
+  var pins = [];
   var prefs = loadJSON(LS_PREFS, {});
   var editingId = null, dropMode = null, deferredPrompt = null, pendingImport = null;
 
   // ---------- helpers ----------
   function loadJSON(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { toast("Storage full — export your pins"); } }
-  function loadPins() { var p = loadJSON(LS_PINS, []); return Array.isArray(p) ? p.filter(validPin) : []; }
-  function savePins() { saveJSON(LS_PINS, pins); var c = $("pinCount"); c.textContent = String(pins.length); c.toggleAttribute("data-zero", !pins.length); }
+  function pinStorageKey() { return LS_PINS + "." + (accountId || "guest"); }
+  function loadPins() { var p = loadJSON(pinStorageKey(), []); return Array.isArray(p) ? p.filter(validPin) : []; }
+  function schedulePinSync() {
+    if (!accountId || !navigator.onLine) return;
+    clearTimeout(pinSyncTimer);
+    pinSyncTimer = setTimeout(function () {
+      fetch("/api/pindrop", { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pins: pins }) })
+        .then(function (r) { if (r.status === 401) { accountId = null; toast("Sign in again to sync pins"); } else if (!r.ok) throw new Error("Pin sync failed"); })
+        .catch(function () { toast("Pins saved on this device; cloud sync will retry when online"); });
+    }, 450);
+  }
+  function savePins() {
+    saveJSON(pinStorageKey(), pins);
+    var c = $("pinCount"); c.textContent = String(pins.length); c.toggleAttribute("data-zero", !pins.length);
+    schedulePinSync();
+  }
+  function mergePins(local, remote) {
+    var byId = {};
+    (remote || []).concat(local || []).forEach(function (p) {
+      if (!validPin(p) || !p.id) return;
+      var old = byId[p.id];
+      if (!old || Number(p.updated || p.created || 0) >= Number(old.updated || old.created || 0)) byId[p.id] = p;
+    });
+    return Object.keys(byId).map(function (id) { return byId[id]; });
+  }
+  function initializePinAccount() {
+    return fetch("/api/pindrop", { credentials: "same-origin", cache: "no-store" }).then(function (r) {
+      if (r.status === 401) { accountId = null; pins = loadPins(); return; }
+      if (!r.ok) throw new Error("Unable to load account pins");
+      return r.json().then(function (data) {
+        accountId = String(data.accountId || "");
+        if (!accountId) throw new Error("Account identity missing");
+        pins = mergePins(loadPins(), Array.isArray(data.pins) ? data.pins : []);
+        savePins();
+      });
+    }).catch(function () {
+      accountId = null;
+      pins = loadPins();
+      toast("Offline: showing pins saved on this device");
+    });
+  }
   function savePrefs() { saveJSON(LS_PREFS, prefs); }
   function validPin(p) { return p && typeof p.lat === "number" && typeof p.lng === "number" && isFinite(p.lat) && isFinite(p.lng); }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
@@ -533,7 +573,7 @@
     if (a === "drop-here") { locate({ zoom: 17 }).then(function (f) { var p = addPin({ lat: f.lat, lng: f.lng }); openEditor(p.id, true); }).catch(function (e) { toast(e.message, 4000); }); }
   }
 
-  function start() {
+  function startMap() {
     if (!window.maplibregl) { document.getElementById("map").innerHTML = '<p style="padding:24px;color:#000;font-weight:700">The map library couldn\'t load. Connect to the internet once and reopen PinDrop.</p>'; return; }
     wireUI(); applyLabels(); savePins();
     registerProtocol();
@@ -564,5 +604,6 @@
       window.addEventListener("load", function () { navigator.serviceWorker.register("/pindrop/sw.js", { scope: "/pindrop/" }).catch(function () {}); });
     }
   }
+  function start() { initializePinAccount().then(startMap); }
   start();
 })();
