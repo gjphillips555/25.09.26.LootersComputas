@@ -3,11 +3,11 @@
  * fallback, static assets stale-while-revalidate. Map tiles/fonts/sprites are
  * cached by the page itself (Cache API, "pindrop-map-v1"), not here, so this
  * worker never touches the rest of looterscomputas.online. */
-const VERSION = "pindrop-shell-v4";
+const VERSION = "pindrop-shell-v5";
 const ML = "https://unpkg.com/maplibre-gl@5.24.1/dist/";
 const SHELL = [
   "/pindrop/",
-  "/pindrop/app.js?v=6",
+  "/pindrop/app.js?v=8",
   "/pindrop/app.css?v=6",
   "/pindrop/improve.js?v=7",
   "/pindrop/improve.css?v=7",
