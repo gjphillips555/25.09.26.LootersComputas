@@ -6,6 +6,7 @@ import {
   FileText,
   Fingerprint,
   Gamepad2,
+  Globe,
   Home,
   Layers,
   MapPin,
@@ -77,8 +78,18 @@ export const PINDROP: NavItem = {
   tone: "red",
 };
 
+/** Satellite globe: Esri rooftop imagery and NASA's latest published pass. */
+export const EARTH: NavItem = {
+  href: "/earth",
+  label: "Earth",
+  hint: "Satellite globe, zoom to rooftops",
+  icon: Globe,
+  tone: "blue",
+};
+
 export const APPS: NavItem[] = [
   PLATES,
+  EARTH,
   PINDROP,
   { href: "/", label: "Marketplace", hint: "Buy, sell & swap tech", icon: Home, tone: "ink" },
   AUTO,
@@ -131,12 +142,12 @@ export const AUTO_MENU: NavItem[] = [
 
 /** Desktop top-bar links. Auto is a dropdown rendered beside these. */
 export const TOP_LINKS: NavItem[] = [
-  APPS[2], // Marketplace
-  APPS[6], // Shop
+  APPS[3], // Marketplace
+  APPS[7], // Shop
   PINDROP,
-  APPS[8], // Arcade
-  APPS[9], // Mr CluedUp (AI)
-  APPS[7], // Sell
+  APPS[9], // Arcade
+  APPS[10], // Mr CluedUp (AI)
+  APPS[8], // Sell
 ];
 
 export function isActive(pathname: string, href: string): boolean {

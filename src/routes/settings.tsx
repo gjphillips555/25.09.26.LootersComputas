@@ -125,7 +125,7 @@ export function TabbarSettings() {
           <RotateCcw className="size-4" /> Reset to default
         </button>
       </div>
-      <p className="mt-3 text-[11px] text-[#55555c]">Default: <RedactedPhrase callbackURL="/plates/index.html">Plates</RedactedPhrase> in the centre with Home, Shop, Auto and PinDrop. Stored in the first-party cookie <code>siftah_tabbar</code> for one year.</p>
+      <p className="mt-3 text-[11px] text-[#55555c]">Default: <RedactedPhrase callbackURL="/plates/index.html">Plates</RedactedPhrase> in the centre with Home, Earth, Auto and PinDrop. Stored in the first-party cookie <code>siftah_tabbar</code> for one year.</p>
     </div>
   );
 }

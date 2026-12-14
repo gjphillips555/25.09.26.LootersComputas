@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
 import {
-  Car, CarFront, ClipboardCheck, Gamepad2, Home, MapPin, MessageSquare, MessagesSquare, ShoppingBag, Sparkles, Store, Wallet,
+  Car, CarFront, ClipboardCheck, Gamepad2, Globe, Home, MapPin, MessageSquare, MessagesSquare, ShoppingBag, Sparkles, Store, Wallet,
 } from "lucide-react";
 import type { NavItem } from "@/components/siftah/nav";
 
@@ -15,6 +15,7 @@ export const TAB_ITEMS = {
   messages: { href: "/siftah-message", label: "Messages", hint: "Opens the chat window", icon: MessageSquare },
   ai: { href: "/siftah/", label: "CluedUp", hint: "Mr CluedUp AI", icon: Sparkles, external: true },
   home: { href: "/", label: "Home", hint: "Marketplace", icon: Home },
+  earth: { href: "/earth", label: "Earth", hint: "Satellite globe", icon: Globe },
   shop: { href: "/shop", label: "Shop", hint: "Browse categories", icon: ShoppingBag },
   arcade: { href: "/arcade", label: "Arcade", hint: "Free games", icon: Gamepad2 },
   sell: { href: "/sell", label: "Sell", hint: "List your gear", icon: Store },
@@ -26,7 +27,7 @@ export type TabId = keyof typeof TAB_ITEMS;
 export type TabbarConfig = { center: TabId; slots: [TabId, TabId, TabId, TabId] };
 
 export const TAB_IDS = Object.keys(TAB_ITEMS) as TabId[];
-export const DEFAULT_TABBAR: TabbarConfig = { center: "plates", slots: ["home", "shop", "auto", "pindrop"] };
+export const DEFAULT_TABBAR: TabbarConfig = { center: "plates", slots: ["home", "earth", "auto", "pindrop"] };
 export const TABBAR_COOKIE = "siftah_tabbar";
 
 const isId = (v: string): v is TabId => (TAB_IDS as string[]).includes(v);
@@ -41,6 +42,7 @@ export function parseTabbar(raw: string | null | undefined): TabbarConfig {
     return DEFAULT_TABBAR;
   }
   const [c, s = ""] = v.split("|");
+  if (`${c}|${s}` === "plates|home,shop,auto,pindrop") return DEFAULT_TABBAR;
   if (!c || !isId(c)) return DEFAULT_TABBAR;
   const used = new Set<TabId>([c]);
   const slots: TabId[] = [];

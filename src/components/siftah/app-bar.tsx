@@ -5,7 +5,7 @@ import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { cn } from "@/lib/utils";
 import { AccountPanel } from "./account-panel";
 import { SiftahLogo, SIFTAH_LOGO_SRC } from "./brand";
-import { APPS, LEGAL, PLATES, isActive, type NavItem } from "./nav";
+import { APPS, EARTH, LEGAL, PLATES, isActive, type NavItem } from "./nav";
 import { NavLink } from "./nav-link";
 import { UserAvatar } from "./user-avatar";
 
@@ -319,10 +319,24 @@ export function SiftahAppBar() {
                 </span>
               </NavLink>
 
+              <NavLink
+                item={EARTH}
+                onClick={() => setMenuOpen(false)}
+                className="siftah-tile flex items-center gap-4 overflow-hidden rounded-2xl border border-[#5cc8f2]/40 bg-[#071018] p-4 text-white"
+              >
+                <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[#5cc8f2] text-[#0b0b0c] shadow-lg">
+                  <EARTH.icon className="size-8" strokeWidth={2.2} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-display text-xl leading-tight">Earth</span>
+                  <span className="block text-xs text-white/80">Satellite globe · zoom from orbit to rooftops</span>
+                </span>
+              </NavLink>
+
               <div>
                 <p className="mb-2 px-1 text-[11px] font-black uppercase tracking-[0.18em] text-white/45">Apps</p>
                 <div className="grid grid-cols-3 gap-2.5">
-                  {APPS.filter((a) => a !== PLATES).map((item) => {
+                  {APPS.filter((a) => a !== PLATES && a !== EARTH).map((item) => {
                     const active = isActive(pathname, item.href);
                     return (
                       <NavLink

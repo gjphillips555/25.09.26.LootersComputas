@@ -13,11 +13,14 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ArcadeRouteImport } from './routes/arcade'
+import { Route as BrowserRouteImport } from './routes/browser'
 import { Route as BuildRouteImport } from './routes/build'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as EarthRouteImport } from './routes/earth'
 import { Route as ForumRouteImport } from './routes/forum'
 import { Route as HiddenRouteImport } from './routes/hidden'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MessengerRouteImport } from './routes/messenger'
 import { Route as OverlayRouteImport } from './routes/overlay'
 import { Route as PindropRouteImport } from './routes/pindrop'
 import { Route as PlatesRouteImport } from './routes/plates'
@@ -29,14 +32,20 @@ import { Route as SiftahMessageRouteImport } from './routes/siftah-message'
 import { Route as StorepolicyRouteImport } from './routes/storepolicy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TermsandconditionsRouteImport } from './routes/termsandconditions'
+import { Route as AdminMailRouteImport } from './routes/admin.mail'
+import { Route as AdminPartsImportRouteImport } from './routes/admin.parts-import'
 import { Route as ApiAdminRouteImport } from './routes/api/admin'
 import { Route as ApiMusicSearchRouteImport } from './routes/api/music-search'
 import { Route as ApiSiteChatRouteImport } from './routes/api/site-chat'
 import { Route as AutoIndexRouteImport } from './routes/auto.index'
 import { Route as AutoIdRouteImport } from './routes/auto.$id'
+import { Route as AutoMiscRouteImport } from './routes/auto.misc'
+import { Route as AutoPartsRouteImport } from './routes/auto.parts'
 import { Route as AutoRegoRouteImport } from './routes/auto.rego'
 import { Route as AutoSellRouteImport } from './routes/auto.sell'
 import { Route as AutoShareRouteImport } from './routes/auto.share'
+import { Route as AutoVinRouteImport } from './routes/auto.vin'
+import { Route as AutoYardRouteImport } from './routes/auto.yard'
 import { Route as ListingListingIdRouteImport } from './routes/listing.$listingId'
 import { Route as OrderOrderIdRouteImport } from './routes/order.$orderId'
 import { Route as ShopIndexRouteImport } from './routes/shop.index'
@@ -45,6 +54,7 @@ import { Route as ApiAnalyticsVisitRouteImport } from './routes/api/analytics/vi
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiAutoListingChatRouteImport } from './routes/api/auto/listing-chat'
 import { Route as ApiAutoListingsRouteImport } from './routes/api/auto/listings'
+import { Route as ApiAutoPartsRouteImport } from './routes/api/auto/parts'
 import { Route as ApiAutoRegoRouteImport } from './routes/api/auto/rego'
 import { Route as ApiAutoRegoCheckRouteImport } from './routes/api/auto/rego-check'
 import { Route as ApiAutoSharedRouteImport } from './routes/api/auto/shared'
@@ -57,6 +67,7 @@ import { Route as ApiPaypalWebhookRouteImport } from './routes/api/paypal/webhoo
 import { Route as ApiProfileIndexRouteImport } from './routes/api/profile/index'
 import { Route as ApiSiftahChatRouteImport } from './routes/api/siftah/chat'
 import { Route as AutoListingIdRouteImport } from './routes/auto.listing.$id'
+import { Route as AutoMiscNzVehicleSecurityRouteImport } from './routes/auto.misc.nz-vehicle-security'
 import { Route as HiddenLetterTokenRouteImport } from './routes/hidden.letter.$token'
 import { Route as ApiAutoPhotoIdRouteImport } from './routes/api/auto/photo.$id'
 import { Route as ApiProfileAvatarIdRouteImport } from './routes/api/profile/avatar.$id'
@@ -81,6 +92,11 @@ const ArcadeRoute = ArcadeRouteImport.update({
   path: '/arcade',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BrowserRoute = BrowserRouteImport.update({
+  id: '/browser',
+  path: '/browser',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BuildRoute = BuildRouteImport.update({
   id: '/build',
   path: '/build',
@@ -89,6 +105,11 @@ const BuildRoute = BuildRouteImport.update({
 const CheckoutRoute = CheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EarthRoute = EarthRouteImport.update({
+  id: '/earth',
+  path: '/earth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForumRoute = ForumRouteImport.update({
@@ -104,6 +125,11 @@ const HiddenRoute = HiddenRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MessengerRoute = MessengerRouteImport.update({
+  id: '/messenger',
+  path: '/messenger',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OverlayRoute = OverlayRouteImport.update({
@@ -161,6 +187,16 @@ const TermsandconditionsRoute = TermsandconditionsRouteImport.update({
   path: '/termsandconditions',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminMailRoute = AdminMailRouteImport.update({
+  id: '/mail',
+  path: '/mail',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPartsImportRoute = AdminPartsImportRouteImport.update({
+  id: '/parts-import',
+  path: '/parts-import',
+  getParentRoute: () => AdminRoute,
+} as any)
 const ApiAdminRoute = ApiAdminRouteImport.update({
   id: '/api/admin',
   path: '/api/admin',
@@ -186,6 +222,16 @@ const AutoIdRoute = AutoIdRouteImport.update({
   path: '/auto/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AutoMiscRoute = AutoMiscRouteImport.update({
+  id: '/auto/misc',
+  path: '/auto/misc',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AutoPartsRoute = AutoPartsRouteImport.update({
+  id: '/auto/parts',
+  path: '/auto/parts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AutoRegoRoute = AutoRegoRouteImport.update({
   id: '/auto/rego',
   path: '/auto/rego',
@@ -199,6 +245,16 @@ const AutoSellRoute = AutoSellRouteImport.update({
 const AutoShareRoute = AutoShareRouteImport.update({
   id: '/auto/share',
   path: '/auto/share',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AutoVinRoute = AutoVinRouteImport.update({
+  id: '/auto/vin',
+  path: '/auto/vin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AutoYardRoute = AutoYardRouteImport.update({
+  id: '/auto/yard',
+  path: '/auto/yard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ListingListingIdRoute = ListingListingIdRouteImport.update({
@@ -239,6 +295,11 @@ const ApiAutoListingChatRoute = ApiAutoListingChatRouteImport.update({
 const ApiAutoListingsRoute = ApiAutoListingsRouteImport.update({
   id: '/api/auto/listings',
   path: '/api/auto/listings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAutoPartsRoute = ApiAutoPartsRouteImport.update({
+  id: '/api/auto/parts',
+  path: '/api/auto/parts',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAutoRegoRoute = ApiAutoRegoRouteImport.update({
@@ -302,6 +363,12 @@ const AutoListingIdRoute = AutoListingIdRouteImport.update({
   path: '/auto/listing/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AutoMiscNzVehicleSecurityRoute =
+  AutoMiscNzVehicleSecurityRouteImport.update({
+    id: '/nz-vehicle-security',
+    path: '/nz-vehicle-security',
+    getParentRoute: () => AutoMiscRoute,
+  } as any)
 const HiddenLetterTokenRoute = HiddenLetterTokenRouteImport.update({
   id: '/letter/$token',
   path: '/letter/$token',
@@ -321,13 +388,16 @@ const ApiProfileAvatarIdRoute = ApiProfileAvatarIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/arcade': typeof ArcadeRoute
+  '/browser': typeof BrowserRoute
   '/build': typeof BuildRoute
   '/checkout': typeof CheckoutRoute
+  '/earth': typeof EarthRoute
   '/forum': typeof ForumRoute
   '/hidden': typeof HiddenRouteWithChildren
   '/login': typeof LoginRoute
+  '/messenger': typeof MessengerRoute
   '/overlay': typeof OverlayRoute
   '/pindrop': typeof PindropRoute
   '/plates': typeof PlatesRoute
@@ -339,13 +409,19 @@ export interface FileRoutesByFullPath {
   '/storepolicy': typeof StorepolicyRoute
   '/terms': typeof TermsRoute
   '/termsandconditions': typeof TermsandconditionsRoute
+  '/admin/mail': typeof AdminMailRoute
+  '/admin/parts-import': typeof AdminPartsImportRoute
   '/api/admin': typeof ApiAdminRoute
   '/api/music-search': typeof ApiMusicSearchRoute
   '/api/site-chat': typeof ApiSiteChatRoute
   '/auto/$id': typeof AutoIdRoute
+  '/auto/misc': typeof AutoMiscRouteWithChildren
+  '/auto/parts': typeof AutoPartsRoute
   '/auto/rego': typeof AutoRegoRoute
   '/auto/sell': typeof AutoSellRoute
   '/auto/share': typeof AutoShareRoute
+  '/auto/vin': typeof AutoVinRoute
+  '/auto/yard': typeof AutoYardRoute
   '/listing/$listingId': typeof ListingListingIdRoute
   '/order/$orderId': typeof OrderOrderIdRoute
   '/shop/$category': typeof ShopCategoryRoute
@@ -355,6 +431,7 @@ export interface FileRoutesByFullPath {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/auto/listing-chat': typeof ApiAutoListingChatRoute
   '/api/auto/listings': typeof ApiAutoListingsRoute
+  '/api/auto/parts': typeof ApiAutoPartsRoute
   '/api/auto/rego': typeof ApiAutoRegoRoute
   '/api/auto/rego-check': typeof ApiAutoRegoCheckRoute
   '/api/auto/shared': typeof ApiAutoSharedRoute
@@ -366,6 +443,7 @@ export interface FileRoutesByFullPath {
   '/api/paypal/webhook': typeof ApiPaypalWebhookRoute
   '/api/siftah/chat': typeof ApiSiftahChatRoute
   '/auto/listing/$id': typeof AutoListingIdRoute
+  '/auto/misc/nz-vehicle-security': typeof AutoMiscNzVehicleSecurityRoute
   '/hidden/letter/$token': typeof HiddenLetterTokenRoute
   '/api/profile/': typeof ApiProfileIndexRoute
   '/api/auto/photo/$id': typeof ApiAutoPhotoIdRoute
@@ -374,13 +452,16 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/arcade': typeof ArcadeRoute
+  '/browser': typeof BrowserRoute
   '/build': typeof BuildRoute
   '/checkout': typeof CheckoutRoute
+  '/earth': typeof EarthRoute
   '/forum': typeof ForumRoute
   '/hidden': typeof HiddenRouteWithChildren
   '/login': typeof LoginRoute
+  '/messenger': typeof MessengerRoute
   '/overlay': typeof OverlayRoute
   '/pindrop': typeof PindropRoute
   '/plates': typeof PlatesRoute
@@ -391,13 +472,19 @@ export interface FileRoutesByTo {
   '/storepolicy': typeof StorepolicyRoute
   '/terms': typeof TermsRoute
   '/termsandconditions': typeof TermsandconditionsRoute
+  '/admin/mail': typeof AdminMailRoute
+  '/admin/parts-import': typeof AdminPartsImportRoute
   '/api/admin': typeof ApiAdminRoute
   '/api/music-search': typeof ApiMusicSearchRoute
   '/api/site-chat': typeof ApiSiteChatRoute
   '/auto/$id': typeof AutoIdRoute
+  '/auto/misc': typeof AutoMiscRouteWithChildren
+  '/auto/parts': typeof AutoPartsRoute
   '/auto/rego': typeof AutoRegoRoute
   '/auto/sell': typeof AutoSellRoute
   '/auto/share': typeof AutoShareRoute
+  '/auto/vin': typeof AutoVinRoute
+  '/auto/yard': typeof AutoYardRoute
   '/listing/$listingId': typeof ListingListingIdRoute
   '/order/$orderId': typeof OrderOrderIdRoute
   '/shop/$category': typeof ShopCategoryRoute
@@ -407,6 +494,7 @@ export interface FileRoutesByTo {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/auto/listing-chat': typeof ApiAutoListingChatRoute
   '/api/auto/listings': typeof ApiAutoListingsRoute
+  '/api/auto/parts': typeof ApiAutoPartsRoute
   '/api/auto/rego': typeof ApiAutoRegoRoute
   '/api/auto/rego-check': typeof ApiAutoRegoCheckRoute
   '/api/auto/shared': typeof ApiAutoSharedRoute
@@ -418,6 +506,7 @@ export interface FileRoutesByTo {
   '/api/paypal/webhook': typeof ApiPaypalWebhookRoute
   '/api/siftah/chat': typeof ApiSiftahChatRoute
   '/auto/listing/$id': typeof AutoListingIdRoute
+  '/auto/misc/nz-vehicle-security': typeof AutoMiscNzVehicleSecurityRoute
   '/hidden/letter/$token': typeof HiddenLetterTokenRoute
   '/api/profile': typeof ApiProfileIndexRoute
   '/api/auto/photo/$id': typeof ApiAutoPhotoIdRoute
@@ -427,13 +516,16 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/arcade': typeof ArcadeRoute
+  '/browser': typeof BrowserRoute
   '/build': typeof BuildRoute
   '/checkout': typeof CheckoutRoute
+  '/earth': typeof EarthRoute
   '/forum': typeof ForumRoute
   '/hidden': typeof HiddenRouteWithChildren
   '/login': typeof LoginRoute
+  '/messenger': typeof MessengerRoute
   '/overlay': typeof OverlayRoute
   '/pindrop': typeof PindropRoute
   '/plates': typeof PlatesRoute
@@ -445,13 +537,19 @@ export interface FileRoutesById {
   '/storepolicy': typeof StorepolicyRoute
   '/terms': typeof TermsRoute
   '/termsandconditions': typeof TermsandconditionsRoute
+  '/admin/mail': typeof AdminMailRoute
+  '/admin/parts-import': typeof AdminPartsImportRoute
   '/api/admin': typeof ApiAdminRoute
   '/api/music-search': typeof ApiMusicSearchRoute
   '/api/site-chat': typeof ApiSiteChatRoute
   '/auto/$id': typeof AutoIdRoute
+  '/auto/misc': typeof AutoMiscRouteWithChildren
+  '/auto/parts': typeof AutoPartsRoute
   '/auto/rego': typeof AutoRegoRoute
   '/auto/sell': typeof AutoSellRoute
   '/auto/share': typeof AutoShareRoute
+  '/auto/vin': typeof AutoVinRoute
+  '/auto/yard': typeof AutoYardRoute
   '/listing/$listingId': typeof ListingListingIdRoute
   '/order/$orderId': typeof OrderOrderIdRoute
   '/shop/$category': typeof ShopCategoryRoute
@@ -461,6 +559,7 @@ export interface FileRoutesById {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/auto/listing-chat': typeof ApiAutoListingChatRoute
   '/api/auto/listings': typeof ApiAutoListingsRoute
+  '/api/auto/parts': typeof ApiAutoPartsRoute
   '/api/auto/rego': typeof ApiAutoRegoRoute
   '/api/auto/rego-check': typeof ApiAutoRegoCheckRoute
   '/api/auto/shared': typeof ApiAutoSharedRoute
@@ -472,6 +571,7 @@ export interface FileRoutesById {
   '/api/paypal/webhook': typeof ApiPaypalWebhookRoute
   '/api/siftah/chat': typeof ApiSiftahChatRoute
   '/auto/listing/$id': typeof AutoListingIdRoute
+  '/auto/misc/nz-vehicle-security': typeof AutoMiscNzVehicleSecurityRoute
   '/hidden/letter/$token': typeof HiddenLetterTokenRoute
   '/api/profile/': typeof ApiProfileIndexRoute
   '/api/auto/photo/$id': typeof ApiAutoPhotoIdRoute
@@ -484,11 +584,14 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/arcade'
+    | '/browser'
     | '/build'
     | '/checkout'
+    | '/earth'
     | '/forum'
     | '/hidden'
     | '/login'
+    | '/messenger'
     | '/overlay'
     | '/pindrop'
     | '/plates'
@@ -500,13 +603,19 @@ export interface FileRouteTypes {
     | '/storepolicy'
     | '/terms'
     | '/termsandconditions'
+    | '/admin/mail'
+    | '/admin/parts-import'
     | '/api/admin'
     | '/api/music-search'
     | '/api/site-chat'
     | '/auto/$id'
+    | '/auto/misc'
+    | '/auto/parts'
     | '/auto/rego'
     | '/auto/sell'
     | '/auto/share'
+    | '/auto/vin'
+    | '/auto/yard'
     | '/listing/$listingId'
     | '/order/$orderId'
     | '/shop/$category'
@@ -516,6 +625,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/auto/listing-chat'
     | '/api/auto/listings'
+    | '/api/auto/parts'
     | '/api/auto/rego'
     | '/api/auto/rego-check'
     | '/api/auto/shared'
@@ -527,6 +637,7 @@ export interface FileRouteTypes {
     | '/api/paypal/webhook'
     | '/api/siftah/chat'
     | '/auto/listing/$id'
+    | '/auto/misc/nz-vehicle-security'
     | '/hidden/letter/$token'
     | '/api/profile/'
     | '/api/auto/photo/$id'
@@ -537,11 +648,14 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/arcade'
+    | '/browser'
     | '/build'
     | '/checkout'
+    | '/earth'
     | '/forum'
     | '/hidden'
     | '/login'
+    | '/messenger'
     | '/overlay'
     | '/pindrop'
     | '/plates'
@@ -552,13 +666,19 @@ export interface FileRouteTypes {
     | '/storepolicy'
     | '/terms'
     | '/termsandconditions'
+    | '/admin/mail'
+    | '/admin/parts-import'
     | '/api/admin'
     | '/api/music-search'
     | '/api/site-chat'
     | '/auto/$id'
+    | '/auto/misc'
+    | '/auto/parts'
     | '/auto/rego'
     | '/auto/sell'
     | '/auto/share'
+    | '/auto/vin'
+    | '/auto/yard'
     | '/listing/$listingId'
     | '/order/$orderId'
     | '/shop/$category'
@@ -568,6 +688,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/auto/listing-chat'
     | '/api/auto/listings'
+    | '/api/auto/parts'
     | '/api/auto/rego'
     | '/api/auto/rego-check'
     | '/api/auto/shared'
@@ -579,6 +700,7 @@ export interface FileRouteTypes {
     | '/api/paypal/webhook'
     | '/api/siftah/chat'
     | '/auto/listing/$id'
+    | '/auto/misc/nz-vehicle-security'
     | '/hidden/letter/$token'
     | '/api/profile'
     | '/api/auto/photo/$id'
@@ -589,11 +711,14 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/arcade'
+    | '/browser'
     | '/build'
     | '/checkout'
+    | '/earth'
     | '/forum'
     | '/hidden'
     | '/login'
+    | '/messenger'
     | '/overlay'
     | '/pindrop'
     | '/plates'
@@ -605,13 +730,19 @@ export interface FileRouteTypes {
     | '/storepolicy'
     | '/terms'
     | '/termsandconditions'
+    | '/admin/mail'
+    | '/admin/parts-import'
     | '/api/admin'
     | '/api/music-search'
     | '/api/site-chat'
     | '/auto/$id'
+    | '/auto/misc'
+    | '/auto/parts'
     | '/auto/rego'
     | '/auto/sell'
     | '/auto/share'
+    | '/auto/vin'
+    | '/auto/yard'
     | '/listing/$listingId'
     | '/order/$orderId'
     | '/shop/$category'
@@ -621,6 +752,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/auto/listing-chat'
     | '/api/auto/listings'
+    | '/api/auto/parts'
     | '/api/auto/rego'
     | '/api/auto/rego-check'
     | '/api/auto/shared'
@@ -632,6 +764,7 @@ export interface FileRouteTypes {
     | '/api/paypal/webhook'
     | '/api/siftah/chat'
     | '/auto/listing/$id'
+    | '/auto/misc/nz-vehicle-security'
     | '/hidden/letter/$token'
     | '/api/profile/'
     | '/api/auto/photo/$id'
@@ -641,13 +774,16 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRoute
-  AdminRoute: typeof AdminRoute
+  AdminRoute: typeof AdminRouteWithChildren
   ArcadeRoute: typeof ArcadeRoute
+  BrowserRoute: typeof BrowserRoute
   BuildRoute: typeof BuildRoute
   CheckoutRoute: typeof CheckoutRoute
+  EarthRoute: typeof EarthRoute
   ForumRoute: typeof ForumRoute
   HiddenRoute: typeof HiddenRouteWithChildren
   LoginRoute: typeof LoginRoute
+  MessengerRoute: typeof MessengerRoute
   OverlayRoute: typeof OverlayRoute
   PindropRoute: typeof PindropRoute
   PlatesRoute: typeof PlatesRoute
@@ -663,9 +799,13 @@ export interface RootRouteChildren {
   ApiMusicSearchRoute: typeof ApiMusicSearchRoute
   ApiSiteChatRoute: typeof ApiSiteChatRoute
   AutoIdRoute: typeof AutoIdRoute
+  AutoMiscRoute: typeof AutoMiscRouteWithChildren
+  AutoPartsRoute: typeof AutoPartsRoute
   AutoRegoRoute: typeof AutoRegoRoute
   AutoSellRoute: typeof AutoSellRoute
   AutoShareRoute: typeof AutoShareRoute
+  AutoVinRoute: typeof AutoVinRoute
+  AutoYardRoute: typeof AutoYardRoute
   ListingListingIdRoute: typeof ListingListingIdRoute
   OrderOrderIdRoute: typeof OrderOrderIdRoute
   AutoIndexRoute: typeof AutoIndexRoute
@@ -673,6 +813,7 @@ export interface RootRouteChildren {
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiAutoListingChatRoute: typeof ApiAutoListingChatRoute
   ApiAutoListingsRoute: typeof ApiAutoListingsRoute
+  ApiAutoPartsRoute: typeof ApiAutoPartsRoute
   ApiAutoRegoRoute: typeof ApiAutoRegoRoute
   ApiAutoRegoCheckRoute: typeof ApiAutoRegoCheckRoute
   ApiAutoSharedRoute: typeof ApiAutoSharedRoute
@@ -719,6 +860,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArcadeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/browser': {
+      id: '/browser'
+      path: '/browser'
+      fullPath: '/browser'
+      preLoaderRoute: typeof BrowserRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/build': {
       id: '/build'
       path: '/build'
@@ -731,6 +879,13 @@ declare module '@tanstack/react-router' {
       path: '/checkout'
       fullPath: '/checkout'
       preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/earth': {
+      id: '/earth'
+      path: '/earth'
+      fullPath: '/earth'
+      preLoaderRoute: typeof EarthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forum': {
@@ -752,6 +907,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/messenger': {
+      id: '/messenger'
+      path: '/messenger'
+      fullPath: '/messenger'
+      preLoaderRoute: typeof MessengerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/overlay': {
@@ -831,6 +993,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsandconditionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/mail': {
+      id: '/admin/mail'
+      path: '/mail'
+      fullPath: '/admin/mail'
+      preLoaderRoute: typeof AdminMailRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/parts-import': {
+      id: '/admin/parts-import'
+      path: '/parts-import'
+      fullPath: '/admin/parts-import'
+      preLoaderRoute: typeof AdminPartsImportRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/api/admin': {
       id: '/api/admin'
       path: '/api/admin'
@@ -866,6 +1042,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AutoIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auto/misc': {
+      id: '/auto/misc'
+      path: '/auto/misc'
+      fullPath: '/auto/misc'
+      preLoaderRoute: typeof AutoMiscRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auto/parts': {
+      id: '/auto/parts'
+      path: '/auto/parts'
+      fullPath: '/auto/parts'
+      preLoaderRoute: typeof AutoPartsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auto/rego': {
       id: '/auto/rego'
       path: '/auto/rego'
@@ -885,6 +1075,20 @@ declare module '@tanstack/react-router' {
       path: '/auto/share'
       fullPath: '/auto/share'
       preLoaderRoute: typeof AutoShareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auto/vin': {
+      id: '/auto/vin'
+      path: '/auto/vin'
+      fullPath: '/auto/vin'
+      preLoaderRoute: typeof AutoVinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auto/yard': {
+      id: '/auto/yard'
+      path: '/auto/yard'
+      fullPath: '/auto/yard'
+      preLoaderRoute: typeof AutoYardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/listing/$listingId': {
@@ -941,6 +1145,13 @@ declare module '@tanstack/react-router' {
       path: '/api/auto/listings'
       fullPath: '/api/auto/listings'
       preLoaderRoute: typeof ApiAutoListingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auto/parts': {
+      id: '/api/auto/parts'
+      path: '/api/auto/parts'
+      fullPath: '/api/auto/parts'
+      preLoaderRoute: typeof ApiAutoPartsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/auto/rego': {
@@ -1027,6 +1238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AutoListingIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auto/misc/nz-vehicle-security': {
+      id: '/auto/misc/nz-vehicle-security'
+      path: '/nz-vehicle-security'
+      fullPath: '/auto/misc/nz-vehicle-security'
+      preLoaderRoute: typeof AutoMiscNzVehicleSecurityRouteImport
+      parentRoute: typeof AutoMiscRoute
+    }
     '/hidden/letter/$token': {
       id: '/hidden/letter/$token'
       path: '/letter/$token'
@@ -1051,6 +1269,18 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteChildren {
+  AdminMailRoute: typeof AdminMailRoute
+  AdminPartsImportRoute: typeof AdminPartsImportRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminMailRoute: AdminMailRoute,
+  AdminPartsImportRoute: AdminPartsImportRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 interface HiddenRouteChildren {
   HiddenLetterTokenRoute: typeof HiddenLetterTokenRoute
 }
@@ -1074,16 +1304,31 @@ const ShopRouteChildren: ShopRouteChildren = {
 
 const ShopRouteWithChildren = ShopRoute._addFileChildren(ShopRouteChildren)
 
+interface AutoMiscRouteChildren {
+  AutoMiscNzVehicleSecurityRoute: typeof AutoMiscNzVehicleSecurityRoute
+}
+
+const AutoMiscRouteChildren: AutoMiscRouteChildren = {
+  AutoMiscNzVehicleSecurityRoute: AutoMiscNzVehicleSecurityRoute,
+}
+
+const AutoMiscRouteWithChildren = AutoMiscRoute._addFileChildren(
+  AutoMiscRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
-  AdminRoute: AdminRoute,
+  AdminRoute: AdminRouteWithChildren,
   ArcadeRoute: ArcadeRoute,
+  BrowserRoute: BrowserRoute,
   BuildRoute: BuildRoute,
   CheckoutRoute: CheckoutRoute,
+  EarthRoute: EarthRoute,
   ForumRoute: ForumRoute,
   HiddenRoute: HiddenRouteWithChildren,
   LoginRoute: LoginRoute,
+  MessengerRoute: MessengerRoute,
   OverlayRoute: OverlayRoute,
   PindropRoute: PindropRoute,
   PlatesRoute: PlatesRoute,
@@ -1099,9 +1344,13 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMusicSearchRoute: ApiMusicSearchRoute,
   ApiSiteChatRoute: ApiSiteChatRoute,
   AutoIdRoute: AutoIdRoute,
+  AutoMiscRoute: AutoMiscRouteWithChildren,
+  AutoPartsRoute: AutoPartsRoute,
   AutoRegoRoute: AutoRegoRoute,
   AutoSellRoute: AutoSellRoute,
   AutoShareRoute: AutoShareRoute,
+  AutoVinRoute: AutoVinRoute,
+  AutoYardRoute: AutoYardRoute,
   ListingListingIdRoute: ListingListingIdRoute,
   OrderOrderIdRoute: OrderOrderIdRoute,
   AutoIndexRoute: AutoIndexRoute,
@@ -1109,6 +1358,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiAutoListingChatRoute: ApiAutoListingChatRoute,
   ApiAutoListingsRoute: ApiAutoListingsRoute,
+  ApiAutoPartsRoute: ApiAutoPartsRoute,
   ApiAutoRegoRoute: ApiAutoRegoRoute,
   ApiAutoRegoCheckRoute: ApiAutoRegoCheckRoute,
   ApiAutoSharedRoute: ApiAutoSharedRoute,
