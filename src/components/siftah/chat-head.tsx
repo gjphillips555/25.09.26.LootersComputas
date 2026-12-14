@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useLocation } from "@tanstack/react-router";
 import { ChevronDown, Maximize2, MessageSquare, Sparkles, Users } from "lucide-react";
 import { DmPane, PeoplePane, RoomPane } from "./site-chat-panes";
+import { MessengerInstallButton } from "./messenger-install";
 import { useSiteChat, type ChatUser } from "@/lib/site-chat/use-site-chat";
 
 type Tab = "room" | "people" | "dm" | "ai";
@@ -64,6 +65,7 @@ export function SiftahChatHead() {
 
   const panel = expanded ? (
     <div
+      data-siftah="chat"
       className="fixed right-0 left-0 z-[54] flex flex-col overflow-hidden bg-white text-[#0b0b0c] shadow-[0_16px_40px_-20px_rgba(0,0,0,0.65)] top-[6.75rem] sm:top-[8.75rem] md:top-[4.75rem] md:left-1/2"
       style={{ bottom: DOCK_BOTTOM }}
     >
@@ -84,6 +86,7 @@ export function SiftahChatHead() {
             <span className="max-[420px]:sr-only">CluedUp</span>
           </TabButton>
         </div>
+        {onMessengerPage ? <MessengerInstallButton /> : null}
         <button
           type="button"
           onClick={() => setExpanded(false)}
@@ -139,6 +142,7 @@ export function SiftahChatHead() {
     </div>
   ) : (
     <div
+      data-siftah="chat"
       className="fixed left-1/2 z-[46] w-1/2 max-w-[50vw] overflow-hidden opacity-50 transition-opacity hover:opacity-100 active:opacity-100"
       style={{ bottom: DOCK_BOTTOM }}
     >
