@@ -12,8 +12,9 @@ export const TAB_ITEMS = {
   pindrop: { href: "/pindrop/", label: "PinDrop", hint: "Offline map pins", icon: MapPin, external: true },
   auto: { href: "/auto", label: "Auto", hint: "Siftah Auto", icon: Car },
   rego: { href: "/auto/rego", label: "Rego", hint: "Rego Checker", icon: ClipboardCheck },
-  messages: { href: "/siftah-message", label: "Messages", hint: "Opens the chat window", icon: MessageSquare },
-  ai: { href: "/siftah/", label: "CluedUp", hint: "Mr CluedUp AI", icon: Sparkles, external: true },
+  room: { href: "/messenger?chat=room", label: "Chatroom", hint: "Siftah community chatroom", icon: MessagesSquare, external: true },
+  messages: { href: "/messenger?chat=people", label: "Private", hint: "Siftah private messages", icon: MessageSquare, external: true },
+  ai: { href: "/messenger?chat=ai", label: "AI Chat", hint: "Mr CluedUp AI chatbot", icon: Sparkles, external: true },
   home: { href: "/", label: "Home", hint: "Marketplace", icon: Home },
   earth: { href: "/earth", label: "Earth", hint: "Satellite globe", icon: Globe },
   shop: { href: "/shop", label: "Shop", hint: "Browse categories", icon: ShoppingBag },
@@ -27,7 +28,7 @@ export type TabId = keyof typeof TAB_ITEMS;
 export type TabbarConfig = { center: TabId; slots: [TabId, TabId, TabId, TabId] };
 
 export const TAB_IDS = Object.keys(TAB_ITEMS) as TabId[];
-export const DEFAULT_TABBAR: TabbarConfig = { center: "plates", slots: ["home", "earth", "auto", "pindrop"] };
+export const DEFAULT_TABBAR: TabbarConfig = { center: "messages", slots: ["home", "room", "ai", "pindrop"] };
 export const TABBAR_COOKIE = "siftah_tabbar";
 
 const isId = (v: string): v is TabId => (TAB_IDS as string[]).includes(v);
