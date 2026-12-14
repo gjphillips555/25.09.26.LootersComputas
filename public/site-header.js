@@ -46,14 +46,17 @@
     const tabStyle=document.createElement("style");
     tabStyle.textContent=`
       body{padding-bottom:calc(4.75rem + env(safe-area-inset-bottom))}
-      #lc-tabbar{position:fixed;left:0;right:0;bottom:0;z-index:99990;border-top:1px solid rgba(255,255,255,.1);background:rgba(11,11,12,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding-bottom:env(safe-area-inset-bottom);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-      #lc-tabbar .lc-tabs{display:flex;align-items:stretch;height:64px;max-width:448px;margin:0 auto;padding:0 8px}
+      #lc-tabbar{position:fixed;left:0;right:0;bottom:0;z-index:99999;border-top:1px solid rgba(255,255,255,.1);background:rgba(11,11,12,.98);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding-bottom:env(safe-area-inset-bottom);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+      #lc-tabbar .lc-tabs{position:relative;isolation:isolate;display:flex;align-items:stretch;height:64px;max-width:448px;margin:0 auto;padding:0 8px}
+      #lc-tabbar .lc-tabs>a:not(.lc-mid a),#lc-tabbar .lc-tabs>.lc-mid~a{position:relative;z-index:0;transform:translateY(7px)}
+      #lc-tabbar .lc-mid{position:relative;z-index:4;display:flex;flex:1 1 0;justify-content:center}
+      #lc-tabbar .lc-mid a{z-index:5}
       @media(min-width:1024px){#lc-tabbar .lc-tabs{max-width:576px}}
       #lc-tabbar a,#lc-tabbar .lc-tab{display:flex;flex:1 1 0;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 0;color:rgba(255,255,255,.55);font-size:10px;font-weight:700;letter-spacing:.025em;text-transform:uppercase;text-decoration:none;-webkit-tap-highlight-color:transparent}
       #lc-tabbar a[aria-current=page]{color:#fff}
       #lc-tabbar a[aria-current=page] svg{color:#5cc8f2}
       #lc-tabbar .lc-mid{display:flex;flex:1 1 0;justify-content:center}
-      #lc-tabbar .lc-mid a{position:relative;z-index:1;flex:none;width:64px;height:64px;margin-top:-20px;padding:0;gap:0;border:4px solid #0b0b0c;border-radius:9999px;background:#e3121b;color:#fff;box-shadow:0 8px 24px -6px rgba(227,18,27,.7);box-sizing:border-box}
+      #lc-tabbar .lc-mid a{position:relative;z-index:5;flex:none;width:68px;height:68px;margin-top:-20px;padding:0;gap:0;border:4px solid #0b0b0c;border-radius:9999px;background:#e3121b;color:#fff;box-shadow:0 8px 24px -6px rgba(227,18,27,.7);box-sizing:border-box}
       #lc-tabbar .lc-mid span{font-size:9px;font-weight:900;line-height:1}
     `;
     document.head.appendChild(tabStyle);
