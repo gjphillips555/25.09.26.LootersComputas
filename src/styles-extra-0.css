@@ -1,0 +1,70 @@
+/* styles part 0 restored from production build */
+@keyframes brand-ticker {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+.brand-ticker {
+  position: relative;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
+  width: 100vw;
+  overflow: hidden;
+  z-index: 0;
+  border-block: 1px solid var(--color-border);
+  background: #fff;
+  height: 32px;
+}
+.brand-ticker-track {
+  display: flex;
+  align-items: center;
+  gap: 1.65rem;
+  width: max-content;
+  height: 100%;
+  padding-inline: 1.1rem;
+  animation: brand-ticker 48s linear infinite;
+}
+.brand-ticker:hover .brand-ticker-track { animation-play-state: paused; }
+.brand-ticker-track img {
+  display: block;
+  height: 16px;
+  width: auto;
+  max-width: 86px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+/* Installed Messenger PWA: full-screen chat, hide site chrome */
+html.messenger-app header,
+html.messenger-app [data-siftah="music"],
+html.messenger-app nav[data-tabbar],
+html.messenger-app .siftah-tabbar,
+html.messenger-app [data-siftah="tabbar"] {
+  display: none !important;
+}
+html.messenger-app [data-siftah="chat"] {
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  z-index: 80 !important;
+}
+@media (display-mode: standalone) {
+  html.messenger-app header,
+  html.messenger-app [data-siftah="music"],
+  html.messenger-app nav[data-tabbar],
+  html.messenger-app .siftah-tabbar {
+    display: none !important;
+  }
+  html.messenger-app [data-siftah="chat"] {
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+}

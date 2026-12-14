@@ -1,14 +1,19 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./styles-extra-0.css";
+@import "./styles-extra-1.css";
+@import "./styles-extra-2.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  /* Siftah Solutions brand: red / black / white + light-blue accent. */
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Archivo", "Archivo Black", ui-sans-serif, system-ui, sans-serif;
   --font-mark: "Archivo", "Archivo Black", ui-sans-serif, system-ui, sans-serif;
   --font-oled: "Chakra Petch", ui-monospace, monospace;
   --font-cmd: "Chakra Petch", ui-monospace, monospace;
+
   --color-siftah-red: #e3121b;
   --color-siftah-red-bright: #ff2a33;
   --color-siftah-red-deep: #a80b12;
@@ -17,6 +22,8 @@
   --color-siftah-white: #ffffff;
   --color-siftah-blue: #5cc8f2;
   --color-siftah-blue-deep: #1f9fd6;
+
+  /* Dark (default when html.dark) */
   --color-background: #0b0b0c;
   --color-foreground: #f6f6f7;
   --color-card: #151517;
@@ -39,6 +46,7 @@
   --color-paypal-foreground: #003087;
   --color-trademe: #fde3b5;
   --color-trademe-foreground: #1a1a1a;
+
   --radius-sm: 0.45rem;
   --radius-md: 0.65rem;
   --radius-lg: 0.85rem;
@@ -69,48 +77,39 @@ html.light {
 }
 
 @layer base {
-  * { @apply border-border; }
-  html { color-scheme: dark; }
-  html.light { color-scheme: light; }
+  * {
+    @apply border-border;
+  }
+
+  html {
+    color-scheme: dark;
+  }
+
+  html.light {
+    color-scheme: light;
+  }
+
   body {
     @apply bg-background font-sans text-foreground antialiased;
     min-height: 100dvh;
+    transition:
+      background-color 180ms ease,
+      color 180ms ease;
   }
-  button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
-}
 
-/* Installed Messenger PWA: full-screen chat, hide site chrome */
-html.messenger-app header,
-html.messenger-app [data-siftah="music"],
-html.messenger-app nav[data-tabbar],
-html.messenger-app .siftah-tabbar,
-html.messenger-app [data-siftah="tabbar"] {
-  display: none !important;
-}
-
-html.messenger-app [data-siftah="chat"] {
-  top: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  left: 0 !important;
-  width: 100% !important;
-  max-width: none !important;
-  z-index: 80 !important;
-}
-
-@media (display-mode: standalone) {
-  html.messenger-app header,
-  html.messenger-app [data-siftah="music"],
-  html.messenger-app nav[data-tabbar],
-  html.messenger-app .siftah-tabbar {
-    display: none !important;
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
   }
-  html.messenger-app [data-siftah="chat"] {
-    top: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    left: 0 !important;
-    width: 100% !important;
-    max-width: none !important;
+
+  input,
+  select,
+  textarea {
+    @apply text-foreground;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-primary) 40%, transparent);
+    color: var(--color-foreground);
   }
 }
