@@ -54,6 +54,7 @@
     "@tanstack/react-table": "^8.21.0",
     "@tanstack/router-plugin": "^1.168.0",
     "@tanstack/start-server-core": "^1.169.45",
+    "@vercel/analytics": "^2.0.1",
     "@vercel/blob": "^2.9.0",
     "better-auth": "~1.6.30",
     "class-variance-authority": "^0.7.1",

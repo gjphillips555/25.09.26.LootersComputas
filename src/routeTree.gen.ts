@@ -36,6 +36,7 @@ import { Route as AdminMailRouteImport } from './routes/admin.mail'
 import { Route as AdminPartsImportRouteImport } from './routes/admin.parts-import'
 import { Route as ApiAdminRouteImport } from './routes/api/admin'
 import { Route as ApiMusicSearchRouteImport } from './routes/api/music-search'
+import { Route as ApiPindropRouteImport } from './routes/api/pindrop'
 import { Route as ApiSiteChatRouteImport } from './routes/api/site-chat'
 import { Route as AutoIndexRouteImport } from './routes/auto.index'
 import { Route as AutoIdRouteImport } from './routes/auto.$id'
@@ -205,6 +206,11 @@ const ApiAdminRoute = ApiAdminRouteImport.update({
 const ApiMusicSearchRoute = ApiMusicSearchRouteImport.update({
   id: '/api/music-search',
   path: '/api/music-search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPindropRoute = ApiPindropRouteImport.update({
+  id: '/api/pindrop',
+  path: '/api/pindrop',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSiteChatRoute = ApiSiteChatRouteImport.update({
@@ -413,6 +419,7 @@ export interface FileRoutesByFullPath {
   '/admin/parts-import': typeof AdminPartsImportRoute
   '/api/admin': typeof ApiAdminRoute
   '/api/music-search': typeof ApiMusicSearchRoute
+  '/api/pindrop': typeof ApiPindropRoute
   '/api/site-chat': typeof ApiSiteChatRoute
   '/auto/$id': typeof AutoIdRoute
   '/auto/misc': typeof AutoMiscRouteWithChildren
@@ -476,6 +483,7 @@ export interface FileRoutesByTo {
   '/admin/parts-import': typeof AdminPartsImportRoute
   '/api/admin': typeof ApiAdminRoute
   '/api/music-search': typeof ApiMusicSearchRoute
+  '/api/pindrop': typeof ApiPindropRoute
   '/api/site-chat': typeof ApiSiteChatRoute
   '/auto/$id': typeof AutoIdRoute
   '/auto/misc': typeof AutoMiscRouteWithChildren
@@ -541,6 +549,7 @@ export interface FileRoutesById {
   '/admin/parts-import': typeof AdminPartsImportRoute
   '/api/admin': typeof ApiAdminRoute
   '/api/music-search': typeof ApiMusicSearchRoute
+  '/api/pindrop': typeof ApiPindropRoute
   '/api/site-chat': typeof ApiSiteChatRoute
   '/auto/$id': typeof AutoIdRoute
   '/auto/misc': typeof AutoMiscRouteWithChildren
@@ -607,6 +616,7 @@ export interface FileRouteTypes {
     | '/admin/parts-import'
     | '/api/admin'
     | '/api/music-search'
+    | '/api/pindrop'
     | '/api/site-chat'
     | '/auto/$id'
     | '/auto/misc'
@@ -670,6 +680,7 @@ export interface FileRouteTypes {
     | '/admin/parts-import'
     | '/api/admin'
     | '/api/music-search'
+    | '/api/pindrop'
     | '/api/site-chat'
     | '/auto/$id'
     | '/auto/misc'
@@ -734,6 +745,7 @@ export interface FileRouteTypes {
     | '/admin/parts-import'
     | '/api/admin'
     | '/api/music-search'
+    | '/api/pindrop'
     | '/api/site-chat'
     | '/auto/$id'
     | '/auto/misc'
@@ -797,6 +809,7 @@ export interface RootRouteChildren {
   TermsandconditionsRoute: typeof TermsandconditionsRoute
   ApiAdminRoute: typeof ApiAdminRoute
   ApiMusicSearchRoute: typeof ApiMusicSearchRoute
+  ApiPindropRoute: typeof ApiPindropRoute
   ApiSiteChatRoute: typeof ApiSiteChatRoute
   AutoIdRoute: typeof AutoIdRoute
   AutoMiscRoute: typeof AutoMiscRouteWithChildren
@@ -1019,6 +1032,13 @@ declare module '@tanstack/react-router' {
       path: '/api/music-search'
       fullPath: '/api/music-search'
       preLoaderRoute: typeof ApiMusicSearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/pindrop': {
+      id: '/api/pindrop'
+      path: '/api/pindrop'
+      fullPath: '/api/pindrop'
+      preLoaderRoute: typeof ApiPindropRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/site-chat': {
@@ -1342,6 +1362,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsandconditionsRoute: TermsandconditionsRoute,
   ApiAdminRoute: ApiAdminRoute,
   ApiMusicSearchRoute: ApiMusicSearchRoute,
+  ApiPindropRoute: ApiPindropRoute,
   ApiSiteChatRoute: ApiSiteChatRoute,
   AutoIdRoute: AutoIdRoute,
   AutoMiscRoute: AutoMiscRouteWithChildren,

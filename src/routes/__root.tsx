@@ -4,6 +4,7 @@ import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { Toaster } from "sonner";
 import { SiftahFrame } from "@/components/siftah/frame";
 import { THEME_BOOT_SCRIPT, ThemeProvider, useTheme } from "@/lib/theme";
+import { Analytics } from "@vercel/analytics/react";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "Looters Computas";
@@ -77,6 +78,7 @@ function RootDocument() {
           </AuthProvider>
           <ThemedToaster />
         </ThemeProvider>
+        <Analytics />
         <Scripts />
       </body>
     </html>
