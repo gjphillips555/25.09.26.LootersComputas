@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useLocation } from "@tanstack/react-router";
 import { ChevronDown, Maximize2, MessageSquare, Sparkles, Users } from "lucide-react";
 import { DmPane, PeoplePane, RoomPane } from "./site-chat-panes";
+import { SiftahAiPane } from "./ai-pane";
 import { MessengerInstallButton } from "./messenger-install";
 import { useSiteChat, type ChatUser } from "@/lib/site-chat/use-site-chat";
 
@@ -30,6 +31,26 @@ export function SiftahChatHead() {
   });
 
   useEffect(() => setReady(true), []);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    if (document.getElementById("clued-up-glow-css")) return;
+    const style = document.createElement("style");
+    style.id = "clued-up-glow-css";
+    style.textContent = `
+      @keyframes cluedGlow {
+        0% { box-shadow: 0 0 0 1px rgba(225,29,46,0.7), 0 0 12px 2px rgba(225,29,46,0.45); }
+        100% { box-shadow: 0 0 0 1px rgba(59,130,246,0.7), 0 0 12px 2px rgba(59,130,246,0.45); }
+      }
+      .clued-up-tab { animation: cluedGlow 2.2s ease-in-out infinite alternate; }
+      .clued-up-tab-active { animation: cluedGlow 1.6s ease-in-out infinite alternate; }
+      .clued-up-pane {
+        animation: cluedGlow 2.4s ease-in-out infinite alternate;
+        border-top: 1px solid rgba(225,29,46,0.35);
+      }
+    `;
+    document.head.appendChild(style);
+  }, []);
 
   useEffect(() => {
     if (onMessengerPage) setExpanded(true);
@@ -81,12 +102,12 @@ export function SiftahChatHead() {
             <span className="max-[420px]:sr-only">Room</span>
             {chat.roomUnread > 0 ? <Badge n={chat.roomUnread} /> : null}
           </TabButton>
-          <TabButton active={tab === "ai"} onClick={() => setTab("ai")}>
+          <TabButton active={tab === "ai"} onClick={() => setTab("ai")} cluedUp>
             <Sparkles className="size-3.5 shrink-0" />
             <span className="max-[420px]:sr-only">CluedUp</span>
           </TabButton>
         </div>
-        {onMessengerPage ? <MessengerInstallButton /> : null}
+        <MessengerInstallButton />
         <button
           type="button"
           onClick={() => setExpanded(false)}
@@ -134,8 +155,8 @@ export function SiftahChatHead() {
           />
         ) : null}
         {tab === "ai" ? (
-          <div className="relative min-h-0 flex-1 bg-[#0b0b0c]">
-            <iframe title="Mr CluedUp" src="/siftah/" className="absolute inset-0 h-full w-full border-0" />
+          <div className="clued-up-pane relative flex min-h-0 flex-1 flex-col overflow-hidden">
+            <SiftahAiPane active />
           </div>
         ) : null}
       </div>
@@ -176,17 +197,25 @@ function TabButton({
   active,
   onClick,
   children,
+  cluedUp,
 }: {
   active: boolean;
   onClick: () => void;
   children: ReactNode;
+  cluedUp?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-2 text-[11px] font-bold sm:px-2.5 ${
-        active ? "bg-white text-[#0b0b0c]" : "text-white/75 hover:bg-white/10"
+        cluedUp
+          ? active
+            ? "clued-up-tab clued-up-tab-active bg-white text-[#0b0b0c]"
+            : "clued-up-tab text-white/90 hover:bg-white/10"
+          : active
+            ? "bg-white text-[#0b0b0c]"
+            : "text-white/75 hover:bg-white/10"
       }`}
     >
       {children}
