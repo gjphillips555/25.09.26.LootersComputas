@@ -17,29 +17,40 @@ type Stage = "super_saiyan" | "siftah" | "paid" | "admin";
 const GUEST_COOKIE = "siftah_guest";
 const GUEST_MAX_AGE = 60 * 60 * 24 * 30;
 /**
- * Sir Nukzalot — Qwen4-35B-A3B Uncensored without downloading GGUFs.
+ * Sir Nukzalot — free-first routing (no paid credits required).
  *
- * Easiest path: OpenUncensored hosted API (same family as FTPBucket weights).
- *   OPENUNCENSORED_API_KEY or OU_API_KEY or SIFTAH_LLM_API_KEY = ou-...
- *   SIFTAH_LLM_MODEL = qwen4-35b-a3b-uncensored (default)
+ * Priority:
+ *  1) SIFTAH_LLM_BASE_URL custom/self-host (if set)
+ *  2) OpenRouter FREE models (OPENROUTER_API_KEY — free signup, no card)
+ *     https://openrouter.ai/keys
+ *  3) Hugging Face router (HF_TOKEN / HUGGINGFACE_API_TOKEN / admin DB token)
+ *  4) OpenUncensored / AI/ML / Featherless only if those keys exist
  *
- * Get a prepaid key: https://openuncensored.com/credits
- * Fallback: HF router + smaller models if only HF_TOKEN is set.
+ * Default free models (~50 req/day on OpenRouter free tier):
+ *   z-ai/glm-5.3:free, nvidia/nemotron-3.5-lightning:free, google/gemma-4-31b-it:free
  *
  * Builds from the repository root (not siftah-v3).
  */
+const FREE_OPENROUTER_MODELS = [
+  "z-ai/glm-5.3:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "google/gemma-4-31b-it:free",
+  "google/gemma-4-26b-a4b-it:free",
+  "prime-intellect/intellect-4:free",
+] as const;
 const NUKZALOT_MODEL =
   (typeof process !== "undefined" && (process.env.SIFTAH_LLM_MODEL || process.env.SIFTAH_MODEL || "").trim()) ||
-  "qwen4-35b-a3b-uncensored";
+  FREE_OPENROUTER_MODELS[0];
 const SUPER_SAIYAN_MODEL = NUKZALOT_MODEL;
 const SIFTAH_MODELS = [
-  NUKZALOT_MODEL,
-  "OpenUncensored/Qwen4-35B-A3B-Uncensored",
-  "Qwen/Qwen4-35B-A3B",
+  ...FREE_OPENROUTER_MODELS,
   "Qwen/Qwen3.5-9B:deepinfra",
   "google/gemma-3-12b-it:deepinfra",
+  "Qwen/Qwen4-35B-A3B",
+  "qwen4-35b-a3b-uncensored",
 ] as const;
 const OPENUNCENSORED_BASE = "https://api.openuncensored.com/v1";
+const OPENROUTER_BASE = "https://openrouter.ai/api/v1";
 const FREE_SUPER_SAIYAN = 5;
 const FREE_SIFTAH = 5;
 const COOLDOWN_HOURS = 5;
@@ -173,11 +184,15 @@ async function runModel(opts: {
   const system =
     "You are Sir Nukzalot, the AI assistant on Siftah Solutions (Looters Computas, NZ). " +
     "If asked your name, say Sir Nukzalot. Be helpful, friendly, direct and clear. " +
-    "You run on Qwen4-35B-A3B Uncensored. Prefer practical answers and working code when relevant.";
-  // Single chatbot: Sir Nukzalot on Qwen4-35B-A3B Uncensored, then fallbacks
-  const modelQueue = [NUKZALOT_MODEL, superModel, ...fallbackModels].filter(
-    (m, i, arr) => m && arr.indexOf(m) === i,
-  );
+    "Prefer practical answers and working code when relevant. Do not claim to be a specific paid model.";
+  // Free OpenRouter models first, then any configured fallbacks
+  const modelQueue = [
+    ...FREE_OPENROUTER_MODELS,
+    NUKZALOT_MODEL,
+    superModel,
+    ...fallbackModels,
+    ...SIFTAH_MODELS,
+  ].filter((m, i, arr) => m && arr.indexOf(m) === i);
   let modelUsed = "";
   let lastError: unknown;
   let content = "";
@@ -191,7 +206,8 @@ async function runModel(opts: {
   } catch {
     dbToken = "";
   }
-  const altKey = (process.env.FEATHERLESS_API_KEY || process.env.OPENROUTER_API_KEY || "").trim();
+  const openRouterKey = (process.env.OPENROUTER_API_KEY || "").trim();
+  const featherlessKey = (process.env.FEATHERLESS_API_KEY || "").trim();
   const ouKey = (
     process.env.OPENUNCENSORED_API_KEY ||
     process.env.OU_API_KEY ||
@@ -201,54 +217,67 @@ async function runModel(opts: {
   ).trim();
   const customBase = (process.env.SIFTAH_LLM_BASE_URL || process.env.LLM_BASE_URL || "").trim().replace(/\/+$/, "");
   const aimlKey = (process.env.AIMLAPI_KEY || process.env.AIML_API_KEY || "").trim();
-  const routes: Array<{ endpoint: string; bearer: string; hf: boolean }> = [];
+  const routes: Array<{ endpoint: string; bearer: string; kind: "openrouter" | "hf" | "other" }> = [];
 
   // 1) Explicit custom base (self-host or override)
   if (customBase) {
     const ep = customBase.endsWith("/chat/completions") ? customBase : `${customBase}/chat/completions`;
-    const key = ouKey || envToken || dbToken || "sk-local";
-    routes.push({ endpoint: ep, bearer: key, hf: false });
+    const key = ouKey || openRouterKey || envToken || dbToken || "sk-local";
+    routes.push({ endpoint: ep, bearer: key, kind: "other" });
   }
 
-  // 2) OpenUncensored hosted API — no GGUF download
-  if (ouKey) {
+  // 2) OpenRouter FREE models first (signup free, no card) — primary for zero-budget
+  if (openRouterKey) {
     routes.push({
-      endpoint: `${OPENUNCENSORED_BASE}/chat/completions`,
-      bearer: ouKey,
-      hf: false,
+      endpoint: `${OPENROUTER_BASE}/chat/completions`,
+      bearer: openRouterKey,
+      kind: "openrouter",
     });
   }
 
-  // 3) AI/ML API optional alternate host
-  if (aimlKey) {
-    routes.push({
-      endpoint: "https://api.aimlapi.com/v1/chat/completions",
-      bearer: aimlKey,
-      hf: false,
-    });
-  }
-
-  // 4) Hugging Face router fallbacks
+  // 3) Hugging Face router (free quota with HF token)
   for (const token of [envToken, dbToken]) {
-    if (token && !routes.some((route) => route.bearer === token && route.hf)) {
-      routes.push({ endpoint: "https://router.huggingface.co/v1/chat/completions", bearer: token, hf: true });
+    if (token && !routes.some((route) => route.bearer === token && route.kind === "hf")) {
+      routes.push({ endpoint: "https://router.huggingface.co/v1/chat/completions", bearer: token, kind: "hf" });
     }
   }
-  if (altKey) routes.push({ endpoint: "https://api.featherless.ai/v1/chat/completions", bearer: altKey, hf: false });
+
+  // 4) Paid/uncensored hosts only if keys exist
+  if (ouKey) {
+    routes.push({ endpoint: `${OPENUNCENSORED_BASE}/chat/completions`, bearer: ouKey, kind: "other" });
+  }
+  if (aimlKey) {
+    routes.push({ endpoint: "https://api.aimlapi.com/v1/chat/completions", bearer: aimlKey, kind: "other" });
+  }
+  if (featherlessKey) {
+    routes.push({ endpoint: "https://api.featherless.ai/v1/chat/completions", bearer: featherlessKey, kind: "other" });
+  }
 
   outer: for (const route of routes) {
     for (const candidate of modelQueue) {
       try {
         let modelId = candidate;
+        // OpenRouter free path: only try :free models on that route
+        if (route.kind === "openrouter") {
+          if (!modelId.endsWith(":free") && !FREE_OPENROUTER_MODELS.includes(modelId as (typeof FREE_OPENROUTER_MODELS)[number])) {
+            // map legacy uncensored names onto free queue head
+            modelId = FREE_OPENROUTER_MODELS[0];
+          }
+        }
         if (route.endpoint.includes("aimlapi.com") && !modelId.includes("/")) {
           modelId = "aimlapi/qwen4-35b-a3b-uncensored";
         }
+        const headers: Record<string, string> = {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${route.bearer}`,
+        };
+        if (route.kind === "openrouter") {
+          headers["HTTP-Referer"] = "https://www.looterscomputas.online";
+          headers["X-Title"] = "Sir Nukzalot / Siftah";
+        }
         const response = await fetch(route.endpoint, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${route.bearer}`,
-          },
+          headers,
           body: JSON.stringify({
             model: modelId,
             messages: [{ role: "system", content: system }, ...messages],
