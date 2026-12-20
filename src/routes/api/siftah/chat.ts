@@ -2,7 +2,6 @@ import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { createFileRoute } from "@tanstack/react-router";
 import { getSql } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth/verify.server";
-import { getCreditBalance } from "@/lib/paypal.server";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 type Body = {
@@ -21,12 +20,13 @@ const GUEST_MAX_AGE = 60 * 60 * 24 * 30;
  * Sir Nukzalot — Qwen4-35B-A3B Uncensored without downloading GGUFs.
  *
  * Easiest path: OpenUncensored hosted API (same family as FTPBucket weights).
- *   SIFTAH_LLM_BASE_URL = https://api.openuncensored.com/v1   (optional; this is the default)
  *   OPENUNCENSORED_API_KEY or OU_API_KEY or SIFTAH_LLM_API_KEY = ou-...
- *   SIFTAH_LLM_MODEL = qwen4-35b-a3b-uncensored               (default)
+ *   SIFTAH_LLM_MODEL = qwen4-35b-a3b-uncensored (default)
  *
  * Get a prepaid key: https://openuncensored.com/credits
  * Fallback: HF router + smaller models if only HF_TOKEN is set.
+ *
+ * Builds from the repository root (not siftah-v3).
  */
 const NUKZALOT_MODEL =
   (typeof process !== "undefined" && (process.env.SIFTAH_LLM_MODEL || process.env.SIFTAH_MODEL || "").trim()) ||
@@ -118,7 +118,7 @@ export const Route = createFileRoute("/api/siftah/chat")({
         let messages = body.messages;
         if ((!messages || !messages.length) && body.message) {
           const hist = Array.isArray(body.history) ? body.history : [];
-          messages = [...hist, { rolele: "user", content: String(body.message) }];
+          messages = [...hist, { role: "user", content: String(body.message) }];
         }
         if (!messages || !messages.length) {
           return withCookie(json({ error: "Type a message first." }, 400));
@@ -210,7 +210,7 @@ async function runModel(opts: {
     routes.push({ endpoint: ep, bearer: key, hf: false });
   }
 
-  // 2) OpenUncensored hosted API — no GGUF download; exact Uncensored model family
+  // 2) OpenUncensored hosted API — no GGUF download
   if (ouKey) {
     routes.push({
       endpoint: `${OPENUNCENSORED_BASE}/chat/completions`,
@@ -219,7 +219,7 @@ async function runModel(opts: {
     });
   }
 
-  // 3) AI/ML API optional alternate host for same model family
+  // 3) AI/ML API optional alternate host
   if (aimlKey) {
     routes.push({
       endpoint: "https://api.aimlapi.com/v1/chat/completions",
@@ -239,7 +239,6 @@ async function runModel(opts: {
   outer: for (const route of routes) {
     for (const candidate of modelQueue) {
       try {
-        // AIML API uses a namespaced model id
         let modelId = candidate;
         if (route.endpoint.includes("aimlapi.com") && !modelId.includes("/")) {
           modelId = "aimlapi/qwen4-35b-a3b-uncensored";
