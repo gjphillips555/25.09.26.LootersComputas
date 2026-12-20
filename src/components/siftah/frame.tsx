@@ -3,7 +3,6 @@ import { useLocation } from "@tanstack/react-router";
 import { isOpenPath, loginHref, useMemberAccess } from "@/components/member-redact";
 import { authEnabled } from "@/lib/auth/client";
 import { SiftahAppBar } from "./app-bar";
-import { SiftahChatHead } from "./chat-head";
 import { SiftahTabBar } from "./tab-bar";
 import { YoutubeMusicWidget } from "@/components/youtube-music-widget";
 
@@ -38,7 +37,6 @@ export function SiftahFrame({ children }: { children: ReactNode }) {
       </div>
       <YoutubeMusicWidget />
       <SiftahTabBar />
-      <SiftahChatHead />
     </div>
   );
 }
