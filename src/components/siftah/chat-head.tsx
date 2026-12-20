@@ -104,7 +104,7 @@ export function SiftahChatHead() {
           </TabButton>
           <TabButton active={tab === "ai"} onClick={() => setTab("ai")} cluedUp>
             <Sparkles className="size-3.5 shrink-0" />
-            <span className="max-[420px]:sr-only">CluedUp</span>
+            <span className="max-[420px]:sr-only">Sir Nukzalot</span>
           </TabButton>
         </div>
         <MessengerInstallButton />
@@ -136,7 +136,7 @@ export function SiftahChatHead() {
           />
         ) : null}
         {tab === "people" ? (
-          <PeoplePane me={chat.me} signedIn={chat.signedIn} online={chat.online} inbox={chat.inbox} onOpen={openDm} />
+          <PeoplePane me={chat.me} signedIn={chat.signedIn} online={chat.online} members={chat.members} inbox={chat.inbox} onOpen={openDm} />
         ) : null}
         {tab === "dm" && peer ? (
           <DmPane
