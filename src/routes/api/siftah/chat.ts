@@ -18,23 +18,28 @@ type Stage = "super_saiyan" | "siftah" | "paid" | "admin";
 const GUEST_COOKIE = "siftah_guest";
 const GUEST_MAX_AGE = 60 * 60 * 24 * 30;
 /**
- * Sir Nukzalot primary model: Qwen4-35B-A3B Uncensored.
- * Weights live in the HF storage bucket goodtimegary/FTPBucket (GGUF + safetensors).
- * HF router needs a model id; self-hosted inference can point at those weights via:
- *   SIFTAH_LLM_BASE_URL  (OpenAI-compatible, e.g. https://your-vllm/v1)
- *   SIFTAH_LLM_API_KEY
- *   SIFTAH_LLM_MODEL     (defaults to NUKZALOT_MODEL)
+ * Sir Nukzalot — Qwen4-35B-A3B Uncensored without downloading GGUFs.
+ *
+ * Easiest path: OpenUncensored hosted API (same family as FTPBucket weights).
+ *   SIFTAH_LLM_BASE_URL = https://api.openuncensored.com/v1   (optional; this is the default)
+ *   OPENUNCENSORED_API_KEY or OU_API_KEY or SIFTAH_LLM_API_KEY = ou-...
+ *   SIFTAH_LLM_MODEL = qwen4-35b-a3b-uncensored               (default)
+ *
+ * Get a prepaid key: https://openuncensored.com/credits
+ * Fallback: HF router + smaller models if only HF_TOKEN is set.
  */
 const NUKZALOT_MODEL =
   (typeof process !== "undefined" && (process.env.SIFTAH_LLM_MODEL || process.env.SIFTAH_MODEL || "").trim()) ||
-  "OpenUncensored/Qwen4-35B-A3B-Uncensored";
+  "qwen4-35b-a3b-uncensored";
 const SUPER_SAIYAN_MODEL = NUKZALOT_MODEL;
 const SIFTAH_MODELS = [
   NUKZALOT_MODEL,
+  "OpenUncensored/Qwen4-35B-A3B-Uncensored",
   "Qwen/Qwen4-35B-A3B",
   "Qwen/Qwen3.5-9B:deepinfra",
   "google/gemma-3-12b-it:deepinfra",
 ] as const;
+const OPENUNCENSORED_BASE = "https://api.openuncensored.com/v1";
 const FREE_SUPER_SAIYAN = 5;
 const FREE_SIFTAH = 5;
 const COOLDOWN_HOURS = 5;
@@ -113,7 +118,7 @@ export const Route = createFileRoute("/api/siftah/chat")({
         let messages = body.messages;
         if ((!messages || !messages.length) && body.message) {
           const hist = Array.isArray(body.history) ? body.history : [];
-          messages = [...hist, { role: "user", content: String(body.message) }];
+          messages = [...hist, { rolele: "user", content: String(body.message) }];
         }
         if (!messages || !messages.length) {
           return withCookie(json({ error: "Type a message first." }, 400));
@@ -124,7 +129,6 @@ export const Route = createFileRoute("/api/siftah/chat")({
         }
 
         try {
-          const isAdmin = false; // admin path still works via credits/stage; free mode covers all
           const stage: Stage = TEMP_FREE_AI ? "admin" : "siftah";
           const persona = body.persona || "siftah";
           const isPremiumPersona = persona === "super-saiyan" || persona === "dexter";
@@ -165,12 +169,12 @@ async function runModel(opts: {
   isPremiumPersona: boolean;
   sql: Awaited<ReturnType<typeof getSql>>;
 }): Promise<{ content: string; model: string }> {
-  const { persona, messages, superModel, fallbackModels, stage, isPremiumPersona, sql } = opts;
+  const { messages, superModel, fallbackModels, sql } = opts;
   const system =
     "You are Sir Nukzalot, the AI assistant on Siftah Solutions (Looters Computas, NZ). " +
     "If asked your name, say Sir Nukzalot. Be helpful, friendly, direct and clear. " +
     "You run on Qwen4-35B-A3B Uncensored. Prefer practical answers and working code when relevant.";
-  // Single chatbot for now: Sir Nukzalot on Qwen4-35B-A3B Uncensored, then fallbacks
+  // Single chatbot: Sir Nukzalot on Qwen4-35B-A3B Uncensored, then fallbacks
   const modelQueue = [NUKZALOT_MODEL, superModel, ...fallbackModels].filter(
     (m, i, arr) => m && arr.indexOf(m) === i,
   );
@@ -188,23 +192,58 @@ async function runModel(opts: {
     dbToken = "";
   }
   const altKey = (process.env.FEATHERLESS_API_KEY || process.env.OPENROUTER_API_KEY || "").trim();
+  const ouKey = (
+    process.env.OPENUNCENSORED_API_KEY ||
+    process.env.OU_API_KEY ||
+    process.env.SIFTAH_LLM_API_KEY ||
+    process.env.LLM_API_KEY ||
+    ""
+  ).trim();
   const customBase = (process.env.SIFTAH_LLM_BASE_URL || process.env.LLM_BASE_URL || "").trim().replace(/\/+$/, "");
-  const customKey = (process.env.SIFTAH_LLM_API_KEY || process.env.LLM_API_KEY || envToken || dbToken || "sk-local").trim();
+  const aimlKey = (process.env.AIMLAPI_KEY || process.env.AIML_API_KEY || "").trim();
   const routes: Array<{ endpoint: string; bearer: string; hf: boolean }> = [];
-  // Prefer a self-hosted / bucket-backed OpenAI-compatible server (loads weights from FTPBucket)
+
+  // 1) Explicit custom base (self-host or override)
   if (customBase) {
     const ep = customBase.endsWith("/chat/completions") ? customBase : `${customBase}/chat/completions`;
-    routes.push({ endpoint: ep, bearer: customKey, hf: false });
+    const key = ouKey || envToken || dbToken || "sk-local";
+    routes.push({ endpoint: ep, bearer: key, hf: false });
   }
+
+  // 2) OpenUncensored hosted API — no GGUF download; exact Uncensored model family
+  if (ouKey) {
+    routes.push({
+      endpoint: `${OPENUNCENSORED_BASE}/chat/completions`,
+      bearer: ouKey,
+      hf: false,
+    });
+  }
+
+  // 3) AI/ML API optional alternate host for same model family
+  if (aimlKey) {
+    routes.push({
+      endpoint: "https://api.aimlapi.com/v1/chat/completions",
+      bearer: aimlKey,
+      hf: false,
+    });
+  }
+
+  // 4) Hugging Face router fallbacks
   for (const token of [envToken, dbToken]) {
     if (token && !routes.some((route) => route.bearer === token && route.hf)) {
       routes.push({ endpoint: "https://router.huggingface.co/v1/chat/completions", bearer: token, hf: true });
     }
   }
   if (altKey) routes.push({ endpoint: "https://api.featherless.ai/v1/chat/completions", bearer: altKey, hf: false });
+
   outer: for (const route of routes) {
     for (const candidate of modelQueue) {
       try {
+        // AIML API uses a namespaced model id
+        let modelId = candidate;
+        if (route.endpoint.includes("aimlapi.com") && !modelId.includes("/")) {
+          modelId = "aimlapi/qwen4-35b-a3b-uncensored";
+        }
         const response = await fetch(route.endpoint, {
           method: "POST",
           headers: {
@@ -212,7 +251,7 @@ async function runModel(opts: {
             Authorization: `Bearer ${route.bearer}`,
           },
           body: JSON.stringify({
-            model: candidate,
+            model: modelId,
             messages: [{ role: "system", content: system }, ...messages],
             temperature: 0.7,
             max_tokens: 2048,
@@ -222,11 +261,11 @@ async function runModel(opts: {
           lastError = new Error(`Credential rejected (${response.status}) by ${route.endpoint}`);
           continue outer;
         }
-        if (!response.ok) throw new Error(`Model ${candidate} failed: ${response.status}`);
+        if (!response.ok) throw new Error(`Model ${modelId} failed: ${response.status}`);
         const data = (await response.json()) as { choices?: Array<{ message?: { content?: string } }> };
         content = data.choices?.[0]?.message?.content || "";
         if (!content) throw new Error("Empty response");
-        modelUsed = candidate;
+        modelUsed = modelId;
         break outer;
       } catch (error) {
         lastError = error;
