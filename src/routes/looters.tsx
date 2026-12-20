@@ -1,0 +1,5 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { AppShell } from "@/components/app-shell";
+import { ShopSearch } from "@/components/shop-search";
+export const Route = createFileRoute("/looters")({component:Looters});
+function Looters(){return <AppShell><section className="space-y-6 pb-8"><img src="/brand/entrance-looters.avif" alt="Looters Computas" className="w-full rounded-2xl"/><h1 className="font-display text-3xl font-black">Quality tech. Real value.</h1><p>Buy, sell and swap computers, gaming gear, phones and gadgets with other Looters.</p><ShopSearch variant="hero" placeholder="Search tech and gadgets…"/><div className="flex flex-wrap gap-3">{[["/shop","Shop deals"],["/sell","List an item"],["/account","Account & wallet"],["/","Choose destination"]].map(([href,label])=><a key={href} href={href} className="rounded-xl bg-[#e3121b] px-5 py-3 font-bold text-white">{label}</a>)}</div></section></AppShell>}
