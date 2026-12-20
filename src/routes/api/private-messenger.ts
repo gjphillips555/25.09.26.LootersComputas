@@ -25,9 +25,24 @@ export const Route=createFileRoute("/api/private-messenger")({server:{handlers:{
  await sql.query("update siftah_private_profiles set display_name=$1,search_name=$2,discoverable=$3 where user_id=$4",[display,search,b.discoverable===true,u.id]);
  }else if(b.action==="rotate"){
  if(b.confirm!==true)return json({error:"Confirmation required"},400);
+ await sql.query("delete from siftah_private_signals where sender_id=$1 or recipient_id=$1",[me.contact_id]);
  const next=typeof b.newId==="string"&&/^[A-Za-z0-9]{10}$/.test(b.newId)?b.newId:code();
  if(next===me.contact_id)return json({error:"Choose a different Contact ID"},400);
  await sql.query(`with removed as (delete from siftah_private_contacts where owner_id=$1 or peer_id=$1 returning owner_id) update siftah_private_profiles set contact_id=$2 where user_id=$3 and contact_id=$1`,[me.contact_id,next,u.id]);
+ }else if(b.action==="signal"||b.action==="poll"){
+ await sql.query("delete from siftah_private_signals where expires_at<=now()");
+ if(b.action==="poll"){
+ const rows=await sql.query<{call_id:string;kind:string;sdp:string;sender_id:string;display_name:string}>(`with received as (delete from siftah_private_signals where recipient_id=$1 and expires_at>now() returning *) select received.call_id,received.kind,received.sdp,received.sender_id,p.display_name from received join siftah_private_profiles p on p.contact_id=received.sender_id`,[me.contact_id]);
+ return json({signals:rows.map(x=>({callId:x.call_id,kind:x.kind,sdp:x.sdp,peer:token(x.sender_id,u.id),name:x.display_name}))});
+ }
+ const peers=await sql.query<Profile>(`select distinct p.* from siftah_private_profiles p join siftah_private_contacts c on (c.owner_id=$1 and c.peer_id=p.contact_id) or (c.peer_id=$1 and c.owner_id=p.contact_id)`,[me.contact_id]);
+ const peer=peers.find(p=>token(p.contact_id,u.id)===b.key);
+ const callId=typeof b.callId==="string"?b.callId:"",kind=b.kind,sdp=typeof b.sdp==="string"?b.sdp:"";
+ if(!peer||!(/^[a-f0-9-]{36}$/i.test(callId))||(kind!=="offer"&&kind!=="answer")||sdp.length>24000||!sdp.startsWith("v=0")||!sdp.includes("m=application")||/m=(audio|video)/.test(sdp))return json({error:"Invalid connection negotiation"},400);
+ const [count]=await sql.query<{n:string}>("select count(*)::text as n from siftah_private_signals where sender_id=$1",[me.contact_id]);
+ if(Number(count.n)>20)return json({error:"Too many connection requests"},429);
+ await sql.query("insert into siftah_private_signals(id,sender_id,recipient_id,call_id,kind,sdp,expires_at) values($1,$2,$3,$4,$5,$6,now()+interval '2 minutes')",[randomUUID(),me.contact_id,peer.contact_id,callId,kind,sdp]);
+ return json({ok:true});
  }else if(b.action==="search"||b.action==="add"){
  const bucket=Math.floor(Date.now()/60000);
  const [limit]=await sql.query<{hits:number}>(`insert into siftah_private_search_limits(user_id,bucket,hits) values($1,$2,1) on conflict(user_id) do update set hits=case when siftah_private_search_limits.bucket=$2 then siftah_private_search_limits.hits+1 else 1 end,bucket=$2 returning hits`,[u.id,bucket]);
