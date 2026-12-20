@@ -14,7 +14,7 @@ export function SiftahFrame({ children }: { children: ReactNode }) {
   const location = useLocation();
   const { locked } = useMemberAccess();
   const { pathname } = location;
-  if (pathname === "/" || BARE.some((re) => re.test(pathname))) return <>{children}</>;
+  if (pathname === "/" || pathname === "/looters" || pathname === "/siftahsolutions" || BARE.some((re) => re.test(pathname))) return <>{children}</>;
   const open = !authEnabled || isOpenPath(pathname);
   const hide = !open && locked;
   const callbackURL = pathname + (location.searchStr || "");
