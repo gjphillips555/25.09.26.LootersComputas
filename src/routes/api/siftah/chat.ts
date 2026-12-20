@@ -5,7 +5,14 @@ import { getSessionUser } from "@/lib/auth/verify.server";
 import { getCreditBalance } from "@/lib/paypal.server";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
-type Body = { action?: "status" | "chat" | "guest" | "media_access"; messages?: ChatMessage[]; persona?: "siftah" | "dexter" | "super-saiyan" };
+type Body = {
+  action?: "status" | "chat" | "guest" | "media_access";
+  messages?: ChatMessage[];
+  /** Messenger CluedUp pane sends a single message + history */
+  message?: string;
+  history?: ChatMessage[];
+  persona?: "siftah" | "dexter" | "super-saiyan";
+};
 type Stage = "super_saiyan" | "siftah" | "paid" | "admin";
 
 const GUEST_COOKIE = "siftah_guest";
@@ -21,6 +28,12 @@ const FREE_SIFTAH = 5;
 const COOLDOWN_HOURS = 5;
 /** Credits charged per paid message. */
 const PAID_CREDIT_COST = 2;
+
+/**
+ * Temporary open access while HF token / credits are sorted out.
+ * Set to false to restore trial limits + credit charges.
+ */
+const TEMP_FREE_AI = true;
 
 type Usage = {
   super_saiyan_used: number;
@@ -60,12 +73,19 @@ export const Route = createFileRoute("/api/siftah/chat")({
         }
 
         let access: Access | null = null;
+        let setGuestCookie: string | null = null;
         try {
           const signedIn = await getSessionUser();
           if (signedIn) access = { userId: signedIn.id, mode: "account" };
           else {
             const guestId = readGuestId(request);
             if (guestId) access = { userId: `guest:${guestId}`, mode: "guest" };
+            else if (TEMP_FREE_AI) {
+              // Open the door for anyone while free mode is on
+              const newGuestId = randomUUID();
+              setGuestCookie = `${GUEST_COOKIE}=${newGuestId}.${signGuestId(newGuestId)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${GUEST_MAX_AGE}`;
+              access = { userId: `guest:${newGuestId}`, mode: "guest" };
+            }
           }
         } catch {
           access = null;
@@ -94,11 +114,15 @@ export const Route = createFileRoute("/api/siftah/chat")({
           [userId, "gjphillips555@gmail.com", "webssite48@gmail.com"],
         );
         const isAdmin = adminRows[0]?.verified === true;
-        if (isGuest && globalSettings?.guest_enabled === false) return json({ error: "Guest access is currently disabled. Please sign in." }, 403);
-        if (!isGuest && !isAdmin && memberSettings?.enabled === false) return json({ error: "Siftah access has been disabled for this account. Contact support." }, 403);
+        // While TEMP_FREE_AI is on, allow guests even if guest_enabled is false in admin settings
+        if (isGuest && globalSettings?.guest_enabled === false && !TEMP_FREE_AI) {
+          return json({ error: "Guest access is currently disabled. Please sign in." }, 403);
+        }
+        if (!isGuest && !isAdmin && memberSettings?.enabled === false) {
+          return json({ error: "Siftah access has been disabled for this account. Contact support." }, 403);
+        }
         const freeSuper = isGuest ? globalSettings?.free_super_saiyan ?? FREE_SUPER_SAIYAN : 0;
         const freeSiftah = isGuest ? globalSettings?.free_siftah ?? FREE_SIFTAH : 0;
-        const cooldownHours = isGuest ? COOLDOWN_HOURS : 0;
         const superModel = memberSettings?.model_override || globalSettings?.default_super_model || SUPER_SAIYAN_MODEL;
         const allowedModels = new Set<string>([...SIFTAH_MODELS, SUPER_SAIYAN_MODEL]);
         const configuredFallbacks = Array.isArray(globalSettings?.fallback_models)
@@ -118,6 +142,9 @@ export const Route = createFileRoute("/api/siftah/chat")({
             where user_id = $1 and cooldown_until is not null and cooldown_until <= now()`,
           [userId],
         );
+
+        const extraHeaders: Record<string, string> = {};
+        if (setGuestCookie) extraHeaders["Set-Cookie"] = setGuestCookie;
 
         if (body.action === "status") {
           const [usage] = await sql.query<Usage>(
@@ -142,14 +169,17 @@ export const Route = createFileRoute("/api/siftah/chat")({
           return json({
             mode,
             isAdmin,
+            freeMode: TEMP_FREE_AI,
             user: userInfo,
-            trialLimit: isGuest ? freeSuper + freeSiftah : 0,
+            trialLimit: TEMP_FREE_AI ? 0 : isGuest ? freeSuper + freeSiftah : 0,
             usage: { ...publicUsage(usage), creditsBalance: isGuest ? 0 : await getCreditBalance(userId) },
-          });
+          }, 200, extraHeaders);
         }
 
         if (body.action === "media_access") {
-          if (isAdmin) return json({ ok: true, mode, isAdmin: true });
+          if (TEMP_FREE_AI || isAdmin) {
+            return json({ ok: true, mode, isAdmin, freeMode: TEMP_FREE_AI }, 200, extraHeaders);
+          }
           if (isGuest) {
             const mediaTrialRows = await sql.query<Usage & { stage: "super_saiyan" | "siftah" }>(
               `update siftah_usage
@@ -216,13 +246,68 @@ export const Route = createFileRoute("/api/siftah/chat")({
           });
         }
 
-        const messages = Array.isArray(body.messages)
-          ? body.messages.slice(-12).filter((message) =>
-              message && (message.role === "user" || message.role === "assistant") && typeof message.content === "string",
-            ).map((message) => ({ role: message.role, content: message.content.slice(0, 8000) }))
-          : [];
+        // Normalise messages from either API shape
+        let rawMessages: ChatMessage[] = Array.isArray(body.messages) ? body.messages : [];
+        if (!rawMessages.length) {
+          const hist = Array.isArray(body.history) ? body.history : [];
+          const single = typeof body.message === "string" ? body.message.trim() : "";
+          rawMessages = [
+            ...hist.filter(
+              (m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string",
+            ),
+          ];
+          if (single) rawMessages.push({ role: "user", content: single });
+        }
+        const messages = rawMessages
+          .slice(-12)
+          .filter(
+            (message) =>
+              message &&
+              (message.role === "user" || message.role === "assistant") &&
+              typeof message.content === "string",
+          )
+          .map((message) => ({ role: message.role, content: message.content.slice(0, 8000) }));
         if (!messages.length || messages.at(-1)?.role !== "user") {
           return json({ error: "A user message is required." }, 400);
+        }
+
+        // ---- Temporary free path: no trial burn, no credit charge ----
+        if (TEMP_FREE_AI || isAdmin) {
+          const stage: Stage = isAdmin ? "admin" : "super_saiyan";
+          try {
+            const reply = await runModel({
+              persona,
+              messages,
+              superModel,
+              fallbackModels,
+              stage,
+              isPremiumPersona,
+              sql,
+            });
+            return json(
+              {
+                ok: true,
+                reply: reply.content,
+                content: reply.content,
+                model: reply.model,
+                mode,
+                isAdmin,
+                stage,
+                freeMode: true,
+                usage: {
+                  superSaiyanUsed: 0,
+                  siftahUsed: 0,
+                  cooldownUntil: null,
+                  creditsBalance: isGuest ? 0 : await getCreditBalance(userId),
+                },
+              },
+              200,
+              extraHeaders,
+            );
+          } catch (error) {
+            console.error("Siftah chat error", error);
+            return json({ error: "Mr CluedUp is temporarily unavailable. Please try again." }, 502);
+          }
         }
 
         const reservedRows = isPremiumPersona || isAdmin ? [] : await sql.query<
@@ -289,84 +374,27 @@ export const Route = createFileRoute("/api/siftah/chat")({
         }
 
         try {
-          const system = persona === "dexter"
-            ? "You are Mr CluedUp, the AI assistant on Siftah Solutions (Looters Computas), in Dexter coding mode. Be helpful and friendly, and follow normal safety rules. Be precise, practical and concise. Prefer working code and clear steps."
-            : persona === "super-saiyan"
-              ? "You are Mr CluedUp, the AI assistant on Siftah Solutions (Looters Computas), in Super Saiyan premium mode. Be helpful and friendly, and follow normal safety rules. Give thorough, high-quality answers."
-              : "You are Mr CluedUp, the AI assistant on Siftah Solutions (Looters Computas, NZ). If asked your name, say Mr CluedUp. Be helpful, friendly, direct and clear, and follow normal safety rules.";
-          const modelQueue = stage === "super_saiyan" || stage === "admin" || isPremiumPersona
-            ? [superModel, ...fallbackModels]
-            : [...fallbackModels];
-          let modelUsed = "";
-          let lastError: unknown;
-          let content = "";
-          // Credentials are tried in order: HUGGINGFACE_API_TOKEN / HF_TOKEN (Vercel env) first, then the
-          // admin-settings token stored in the DB. If one is rejected (401/403) the next is tried, so a stale
-          // value in either place can't block a fresh one in the other. HF tokens go through
-          // router.huggingface.co (model ids carry ":provider" suffixes for HF Inference Providers);
-          // a Featherless/OpenRouter key, if set, is the last resort.
-          const envToken = (process.env.HUGGINGFACE_API_TOKEN || process.env.HF_TOKEN || "").trim();
-          let dbToken = "";
-          try {
-            const [tokRow] = await sql.query<{ hf_token: string | null }>(
-              "select hf_token from siftah_admin_settings where id = 1",
-            );
-            dbToken = (tokRow?.hf_token || "").trim();
-          } catch {
-            dbToken = "";
-          }
-          const altKey = (process.env.FEATHERLESS_API_KEY || process.env.OPENROUTER_API_KEY || "").trim();
-          const routes: Array<{ endpoint: string; bearer: string; hf: boolean }> = [];
-          for (const token of [envToken, dbToken]) {
-            if (token && !routes.some((route) => route.bearer === token)) {
-              routes.push({ endpoint: "https://router.huggingface.co/v1/chat/completions", bearer: token, hf: true });
-            }
-          }
-          if (altKey) routes.push({ endpoint: "https://api.featherless.ai/v1/chat/completions", bearer: altKey, hf: false });
-          outer: for (const route of routes) {
-            for (const candidate of modelQueue) {
-              try {
-                const response = await fetch(route.endpoint, {
-                  method: "POST",
-                  headers: {
-                    "Authorization": `Bearer ${route.bearer}`,
-                    "Content-Type": "application/json",
-                    "HTTP-Referer": "https://www.looterscomputas.online",
-                    "X-Title": "Siftah Mobile",
-                  },
-                  body: JSON.stringify({
-                    model: route.hf ? candidate : candidate.replace(/:[a-z0-9-]+$/i, ""),
-                    messages: [{ role: "system", content: system }, ...messages],
-                    temperature: 0.7,
-                    max_tokens: 2048,
-                  }),
-                });
-                if (response.status === 401 || response.status === 403) {
-                  lastError = new Error(`Credential rejected (${response.status}) by ${route.endpoint}`);
-                  continue outer;
-                }
-                if (!response.ok) throw new Error(`Model ${candidate} failed: ${response.status}`);
-                const data = await response.json() as { choices?: Array<{ message?: { content?: string } }> };
-                content = data.choices?.[0]?.message?.content || "";
-                if (!content) throw new Error("Empty response");
-                modelUsed = candidate;
-                break outer;
-              } catch (error) {
-                lastError = error;
-              }
-            }
-          }
-          if (!modelUsed) throw lastError ?? new Error("All Siftah models are currently busy.");
-
+          const reply = await runModel({
+            persona,
+            messages,
+            superModel,
+            fallbackModels,
+            stage,
+            isPremiumPersona,
+            sql,
+          });
           return json({
             ok: true,
-            reply: content,
-            content,
-            model: modelUsed,
+            reply: reply.content,
+            content: reply.content,
+            model: reply.model,
             mode,
             isAdmin,
             stage,
-            usage: { ...publicUsage(reserved), creditsBalance: stage === "paid" ? (await getCreditBalance(userId)) : (isGuest ? 0 : await getCreditBalance(userId)) },
+            usage: {
+              ...publicUsage(reserved),
+              creditsBalance: isGuest ? 0 : await getCreditBalance(userId),
+            },
           });
         } catch (error) {
           console.error("Siftah chat error", error);
@@ -376,6 +404,84 @@ export const Route = createFileRoute("/api/siftah/chat")({
     },
   },
 });
+
+async function runModel(opts: {
+  persona: string;
+  messages: ChatMessage[];
+  superModel: string;
+  fallbackModels: string[];
+  stage: Stage;
+  isPremiumPersona: boolean;
+  sql: Awaited<ReturnType<typeof getSql>>;
+}): Promise<{ content: string; model: string }> {
+  const { persona, messages, superModel, fallbackModels, stage, isPremiumPersona, sql } = opts;
+  const system =
+    persona === "dexter"
+      ? "You are Mr CluedUp, the AI assistant on Siftah Solutions (Looters Computas), in Dexter coding mode. Be helpful and friendly, and follow normal safety rules. Be precise, practical and concise. Prefer working code and clear steps."
+      : persona === "super-saiyan"
+        ? "You are Mr CluedUp, the AI assistant on Siftah Solutions (Looters Computas), in Super Saiyan premium mode. Be helpful and friendly, and follow normal safety rules. Give thorough, high-quality answers."
+        : "You are Mr CluedUp, the AI assistant on Siftah Solutions (Looters Computas, NZ). If asked your name, say Mr CluedUp. Be helpful, friendly, direct and clear, and follow normal safety rules.";
+  const modelQueue =
+    stage === "super_saiyan" || stage === "admin" || isPremiumPersona
+      ? [superModel, ...fallbackModels]
+      : [...fallbackModels];
+  let modelUsed = "";
+  let lastError: unknown;
+  let content = "";
+  const envToken = (process.env.HUGGINGFACE_API_TOKEN || process.env.HF_TOKEN || "").trim();
+  let dbToken = "";
+  try {
+    const [tokRow] = await sql.query<{ hf_token: string | null }>(
+      "select hf_token from siftah_admin_settings where id = 1",
+    );
+    dbToken = (tokRow?.hf_token || "").trim();
+  } catch {
+    dbToken = "";
+  }
+  const altKey = (process.env.FEATHERLESS_API_KEY || process.env.OPENROUTER_API_KEY || "").trim();
+  const routes: Array<{ endpoint: string; bearer: string; hf: boolean }> = [];
+  for (const token of [envToken, dbToken]) {
+    if (token && !routes.some((route) => route.bearer === token)) {
+      routes.push({ endpoint: "https://router.huggingface.co/v1/chat/completions", bearer: token, hf: true });
+    }
+  }
+  if (altKey) routes.push({ endpoint: "https://api.featherless.ai/v1/chat/completions", bearer: altKey, hf: false });
+  outer: for (const route of routes) {
+    for (const candidate of modelQueue) {
+      try {
+        const response = await fetch(route.endpoint, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${route.bearer}`,
+            "Content-Type": "application/json",
+            "HTTP-Referer": "https://www.looterscomputas.online",
+            "X-Title": "Siftah Mobile",
+          },
+          body: JSON.stringify({
+            model: route.hf ? candidate : candidate.replace(/:[a-z0-9-]+$/i, ""),
+            messages: [{ role: "system", content: system }, ...messages],
+            temperature: 0.7,
+            max_tokens: 2048,
+          }),
+        });
+        if (response.status === 401 || response.status === 403) {
+          lastError = new Error(`Credential rejected (${response.status}) by ${route.endpoint}`);
+          continue outer;
+        }
+        if (!response.ok) throw new Error(`Model ${candidate} failed: ${response.status}`);
+        const data = (await response.json()) as { choices?: Array<{ message?: { content?: string } }> };
+        content = data.choices?.[0]?.message?.content || "";
+        if (!content) throw new Error("Empty response");
+        modelUsed = candidate;
+        break outer;
+      } catch (error) {
+        lastError = error;
+      }
+    }
+  }
+  if (!modelUsed) throw lastError ?? new Error("All Siftah models are currently busy.");
+  return { content, model: modelUsed };
+}
 
 function json(body: unknown, status = 200, headers: Record<string, string> = {}) {
   return new Response(JSON.stringify(body), {
@@ -397,7 +503,15 @@ function readGuestId(request: Request): string | null {
   const match = cookie.match(new RegExp(`(?:^|;\\s*)${GUEST_COOKIE}=([^;]+)`));
   if (!match) return null;
   const [id, signature] = decodeURIComponent(match[1]).split(".");
-  if (!id || !signature || !timingSafeEqual(Buffer.from(signature), Buffer.from(signGuestId(id)))) return null;
+  if (!id || !signature) return null;
+  try {
+    const expected = signGuestId(id);
+    const a = Buffer.from(signature);
+    const b = Buffer.from(expected);
+    if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  } catch {
+    return null;
+  }
   return id;
 }
 
