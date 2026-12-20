@@ -9,11 +9,34 @@
     var style = document.createElement("style");
     style.id = "siftahEngagementCSS";
     style.textContent =
-      ".se-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.78);backdrop-filter:blur(7px)}" +
-      ".se-card{position:relative;width:min(456px,100%);background:linear-gradient(145deg,#17151d,#09090d 70%);border:1px solid #ff2938;border-radius:16px;box-shadow:0 0 0 1px #ff293866,0 0 34px #e11d2e55;color:#fff;overflow:hidden;padding:18px;text-align:center;transform:scale(0.9);transform-origin:center center}" +
-      ".se-close{position:absolute;right:12px;top:10px;width:36px;height:36px;border:1px solid #6a3038;border-radius:50%;background:#1a1115;color:#fff;font-size:23px;cursor:pointer;z-index:2}" +
-      ".se-art{height:120px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;position:relative}.se-bot{font-size:78px;filter:drop-shadow(0 0 14px #e11d2e)}.se-art img{width:min(264px,100%);height:120px;object-fit:contain;filter:drop-shadow(0 0 14px #e11d2e)}" +
-      ".se-kicker{font-size:10px;letter-spacing:.16em;color:#ff7c85;font-weight:900;text-transform:uppercase}.se-title{font-size:clamp(22px,5vw,32px);line-height:1.06;margin:5px 0 8px;font-weight:950}.se-title span{color:#ff303e}.se-offer{font-size:clamp(19px,4vw,27px);font-weight:1000;color:#ffd84d;text-shadow:0 2px 11px #ff5a00}.se-code{display:inline-block;border:2px dashed #ffd84d;border-radius:8px;padding:6px 16px;margin:8px auto 12px;font-weight:950;letter-spacing:.1em;font-size:17px;color:#fff}.se-copy{color:#c8c4ce;max-width:360px;margin:6px auto 14px;line-height:1.45;font-size:13px}.se-cta{display:block;width:100%;border:0;border-radius:10px;padding:11px 14px;background:linear-gradient(135deg,#ff303d,#a90011);color:#fff;font-size:14px;font-weight:900;cursor:pointer}.se-secondary{display:block;width:100%;margin-top:9px;padding:12px;border:1px solid #49434e;border-radius:11px;background:#17151d;color:#fff;font-weight:800;cursor:pointer}.se-small{font-size:11px;color:#9994a2;margin-top:12px}.se-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}.se-links a{color:#ff8c95;font-weight:800;text-decoration:none}.se-welcome .se-art{height:95px}.se-welcome .se-bot{font-size:64px}.se-card a.se-cta{text-decoration:none;box-sizing:border-box}";
+      /* Full-screen dimmer; card stays compact on desktop and mobile */
+      ".se-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}" +
+      /* Desktop default: tight card ~300–320px */
+      ".se-card{position:relative;width:min(300px,calc(100vw - 24px));max-height:min(92vh,560px);overflow-y:auto;background:linear-gradient(145deg,#17151d,#09090d 70%);border:1px solid #ff2938;border-radius:12px;box-shadow:0 0 0 1px #ff293866,0 0 22px #e11d2e44;color:#fff;padding:12px 12px 14px;text-align:center;-webkit-overflow-scrolling:touch}" +
+      ".se-close{position:absolute;right:8px;top:8px;width:28px;height:28px;border:1px solid #6a3038;border-radius:50%;background:#1a1115;color:#fff;font-size:18px;line-height:1;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center}" +
+      ".se-art{height:64px;display:flex;align-items:center;justify-content:center;margin:0 auto 4px}.se-bot{font-size:42px;filter:drop-shadow(0 0 8px #e11d2e)}.se-art img{width:min(140px,70%);height:64px;object-fit:contain;filter:drop-shadow(0 0 8px #e11d2e)}" +
+      ".se-kicker{font-size:9px;letter-spacing:.12em;color:#ff7c85;font-weight:900;text-transform:uppercase}.se-title{font-size:clamp(15px,3.6vw,18px);line-height:1.15;margin:4px 0 6px;font-weight:950}.se-title span{color:#ff303e}" +
+      ".se-offer{font-size:clamp(14px,3.4vw,16px);font-weight:1000;color:#ffd84d;text-shadow:0 1px 8px #ff5a00;margin:2px 0}" +
+      ".se-code{display:inline-block;border:1.5px dashed #ffd84d;border-radius:6px;padding:4px 10px;margin:6px auto 8px;font-weight:950;letter-spacing:.08em;font-size:13px;color:#fff}" +
+      ".se-copy{color:#c8c4ce;max-width:100%;margin:4px auto 10px;line-height:1.35;font-size:11px}" +
+      ".se-cta{display:block;width:100%;border:0;border-radius:8px;padding:9px 12px;background:linear-gradient(135deg,#ff303d,#a90011);color:#fff;font-size:12px;font-weight:900;cursor:pointer;box-sizing:border-box;text-decoration:none}" +
+      ".se-secondary{display:block;width:100%;margin-top:7px;padding:9px 12px;border:1px solid #49434e;border-radius:8px;background:#17151d;color:#fff;font-size:12px;font-weight:800;cursor:pointer;box-sizing:border-box}" +
+      ".se-small{font-size:10px;color:#9994a2;margin-top:8px;line-height:1.3}.se-links{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}.se-links a{color:#ff8c95;font-weight:800;text-decoration:none;font-size:11px}" +
+      ".se-welcome .se-art{height:52px}.se-welcome .se-bot{font-size:36px}.se-welcome .se-art img{height:52px}.se-card a.se-cta{text-decoration:none;box-sizing:border-box}" +
+      /* Phones: slightly wider usable width, still compact height */
+      "@media (max-width:480px){" +
+        ".se-overlay{padding:10px;align-items:flex-end}" +
+        ".se-card{width:min(100%,calc(100vw - 20px));max-height:min(78vh,520px);border-radius:14px 14px 10px 10px;padding:14px 14px 16px;margin-bottom:env(safe-area-inset-bottom,0)}" +
+        ".se-art{height:56px}.se-art img{height:56px;width:min(120px,65%)}.se-bot{font-size:38px}" +
+        ".se-title{font-size:16px}.se-offer{font-size:15px}.se-code{font-size:12px;padding:4px 9px}" +
+        ".se-copy{font-size:11px}.se-cta,.se-secondary{padding:10px 12px;font-size:13px}" +
+      "}" +
+      /* Large desktop: keep card small, never balloon */
+      "@media (min-width:900px){" +
+        ".se-card{width:min(280px,28vw)}" +
+        ".se-art{height:56px}.se-art img{height:56px;width:min(120px,60%)}" +
+        ".se-title{font-size:16px}.se-offer{font-size:14px}" +
+      "}";
     document.head.appendChild(style);
   }
   function remove(id) { var el = $(id); if (el) el.remove(); }
@@ -30,9 +53,9 @@
         '<h2 class="se-title" id="seOfferTitle"><span>Siftah Mobile</span><br>Power up your ideas</h2>' +
         '<div class="se-offer">GET 10% OFF CREDITS</div>' +
         '<div class="se-code">SIFTAH10</div>' +
-        '<p class="se-copy">Top up your Credits and keep chatting, coding with Dexter, and creating with Da Vinci.</p>' +
-        '<a class="se-cta" href="' + CREDIT_URL + '">Buy Credits with 10% off</a>' +
-        '<div class="se-small">Enter code SIFTAH10 at checkout. Offer applies to eligible Siftah Credit packages.</div>' +
+        '<p class="se-copy">Top up Credits for chat, Dexter coding, and Da Vinci creates.</p>' +
+        '<a class="se-cta" href="' + CREDIT_URL + '">Buy Credits · 10% off</a>' +
+        '<div class="se-small">Code SIFTAH10 at checkout. Eligible packages only.</div>' +
       '</section>';
     document.body.appendChild(overlay);
     $("seOfferClose").onclick = function () { remove("siftahOfferPopup"); if (afterClose) afterClose(); };
@@ -49,23 +72,23 @@
         '<div class="se-art"><img src="./promo-robot.svg" alt="Siftah robot mascot"></div>' +
         '<div class="se-kicker">Welcome to the Looters community</div>' +
         '<h2 class="se-title" id="seWelcomeTitle">Sign in to unlock <span>everything</span></h2>' +
-        '<p class="se-copy">Not yet a member? Sign up and enjoy all the features of Looters Computas, Siftah Message, Siftah Musik, Looters Arcade and much more across the Marketplace and Community.</p>' +
-        '<a class="se-cta" href="' + LOGIN + '">Sign in / Sign up with Google or email</a>' +
-        '<button class="se-secondary" id="seStartTrial" type="button">Start your free trial</button>' +
-        '<div class="se-small">Use the same Looters account across the marketplace and Siftah. Email sign-up can use Proton Mail.</div>' +
+        '<p class="se-copy">Join for Siftah Message, Musik, Arcade, Marketplace and more.</p>' +
+        '<a class="se-cta" href="' + LOGIN + '">Sign in / Sign up</a>' +
+        '<button class="se-secondary" id="seStartTrial" type="button">Start free trial</button>' +
+        '<div class="se-small">Same Looters account across the site. Email sign-up supports Proton Mail.</div>' +
       '</section>';
     document.body.appendChild(overlay);
     $("seWelcomeClose").onclick = function () { remove("siftahWelcomePopup"); };
     overlay.addEventListener("click", function (e) { if (e.target === overlay) remove("siftahWelcomePopup"); };
     $("seStartTrial").onclick = async function () {
-      this.disabled = true; this.textContent = "Starting your trial…";
+      this.disabled = true; this.textContent = "Starting…";
       try {
         if (window.siftahAccess && window.siftahAccess.startGuest) await window.siftahAccess.startGuest();
         if (window.siftahAccess && window.siftahAccess.refresh) await window.siftahAccess.refresh();
         remove("siftahWelcomePopup");
         if (typeof window.showToast === "function") window.showToast("Your Siftah guest trial is ready.");
       } catch (error) {
-        this.disabled = false; this.textContent = "Start your free trial";
+        this.disabled = false; this.textContent = "Start free trial";
         if (typeof window.showToast === "function") window.showToast(error.message || "Guest trial could not start.");
       }
     };
