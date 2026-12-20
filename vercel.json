@@ -1,43 +1,159 @@
 {
   "redirects": [
-    { "source": "/labels", "destination": "/labelmaker/", "permanent": false },
-    { "source": "/labels/", "destination": "/labelmaker/", "permanent": false },
-    { "source": "/labelmaker", "destination": "/labelmaker/", "permanent": false },
-    { "source": "/siftah", "destination": "/siftah/", "permanent": true },
-    { "source": "/Siftah", "destination": "/siftah/", "permanent": true },
-    { "source": "/Siftah/", "destination": "/siftah/", "permanent": true },
-    { "source": "/SIFTAH", "destination": "/siftah/", "permanent": true },
-    { "source": "/SIFTAH/", "destination": "/siftah/", "permanent": true },
-    { "source": "/SiFtAh", "destination": "/siftah/", "permanent": true },
-    { "source": "/SiFtAh/", "destination": "/siftah/", "permanent": true },
-    { "source": "/pindrop", "destination": "/pindrop/", "permanent": false },
-    { "source": "/PinDrop", "destination": "/pindrop/", "permanent": false },
-    { "source": "/PinDrop/", "destination": "/pindrop/", "permanent": false },
-    { "source": "/PINDROP", "destination": "/pindrop/", "permanent": false },
-    { "source": "/PINDROP/", "destination": "/pindrop/", "permanent": false },
-    { "source": "/Pindrop", "destination": "/pindrop/", "permanent": false },
-    { "source": "/Pindrop/", "destination": "/pindrop/", "permanent": false },
-    { "source": "/decals", "destination": "/decals/", "permanent": false },
-    { "source": "/messenger/", "destination": "/messenger", "permanent": false },
-    { "source": "/browser/", "destination": "/browser", "permanent": false }
+    {
+      "source": "/siftahsolutions/messenger",
+      "destination": "/siftahsolutions/messenger/",
+      "permanent": false
+    },
+    {
+      "source": "/labels",
+      "destination": "/labelmaker/",
+      "permanent": false
+    },
+    {
+      "source": "/labels/",
+      "destination": "/labelmaker/",
+      "permanent": false
+    },
+    {
+      "source": "/labelmaker",
+      "destination": "/labelmaker/",
+      "permanent": false
+    },
+    {
+      "source": "/siftah",
+      "destination": "/siftah/",
+      "permanent": true
+    },
+    {
+      "source": "/Siftah",
+      "destination": "/siftah/",
+      "permanent": true
+    },
+    {
+      "source": "/Siftah/",
+      "destination": "/siftah/",
+      "permanent": true
+    },
+    {
+      "source": "/SIFTAH",
+      "destination": "/siftah/",
+      "permanent": true
+    },
+    {
+      "source": "/SIFTAH/",
+      "destination": "/siftah/",
+      "permanent": true
+    },
+    {
+      "source": "/SiFtAh",
+      "destination": "/siftah/",
+      "permanent": true
+    },
+    {
+      "source": "/SiFtAh/",
+      "destination": "/siftah/",
+      "permanent": true
+    },
+    {
+      "source": "/pindrop",
+      "destination": "/pindrop/",
+      "permanent": false
+    },
+    {
+      "source": "/PinDrop",
+      "destination": "/pindrop/",
+      "permanent": false
+    },
+    {
+      "source": "/PinDrop/",
+      "destination": "/pindrop/",
+      "permanent": false
+    },
+    {
+      "source": "/PINDROP",
+      "destination": "/pindrop/",
+      "permanent": false
+    },
+    {
+      "source": "/PINDROP/",
+      "destination": "/pindrop/",
+      "permanent": false
+    },
+    {
+      "source": "/Pindrop",
+      "destination": "/pindrop/",
+      "permanent": false
+    },
+    {
+      "source": "/Pindrop/",
+      "destination": "/pindrop/",
+      "permanent": false
+    },
+    {
+      "source": "/decals",
+      "destination": "/decals/",
+      "permanent": false
+    },
+    {
+      "source": "/messenger/",
+      "destination": "/messenger",
+      "permanent": false
+    },
+    {
+      "source": "/browser/",
+      "destination": "/browser",
+      "permanent": false
+    }
   ],
   "rewrites": [
-    { "source": "/decals", "destination": "/decals/index.html" },
-    { "source": "/decals/", "destination": "/decals/index.html" }
+    {
+      "source": "/siftahsolutions/messenger/",
+      "destination": "/siftahsolutions/messenger/index.html"
+    },
+    {
+      "source": "/decals",
+      "destination": "/decals/index.html"
+    },
+    {
+      "source": "/decals/",
+      "destination": "/decals/index.html"
+    }
   ],
   "headers": [
     {
       "source": "/messenger-sw.js",
       "headers": [
-        { "key": "Cache-Control", "value": "no-cache" },
-        { "key": "Service-Worker-Allowed", "value": "/messenger" }
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        },
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/messenger"
+        }
       ]
     },
     {
       "source": "/messenger/manifest.webmanifest",
       "headers": [
-        { "key": "Content-Type", "value": "application/manifest+json; charset=utf-8" },
-        { "key": "Cache-Control", "value": "no-cache" }
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/siftahsolutions/messenger/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
       ]
     }
   ]
