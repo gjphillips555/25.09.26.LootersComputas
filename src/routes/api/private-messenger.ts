@@ -46,6 +46,6 @@ export const Route=createFileRoute("/api/private-messenger")({server:{handlers:{
  }else if(b.action!=="load")return json({error:"Unknown action"},400);
  [me]=await sql.query<Profile>("select * from siftah_private_profiles where user_id=$1",[u.id]);
  const rows=await sql.query<Profile>("select p.* from siftah_private_profiles p join siftah_private_contacts c on c.peer_id=p.contact_id where c.owner_id=$1 order by p.display_name",[me.contact_id]);
- return json({me:{id:me.contact_id,displayName:me.display_name,searchName:me.search_name,discoverable:me.discoverable},contacts:rows.map(p=>publicProfile(p,u.id))});
+ return json({me:{deviceNamespace:token("local-device-storage",u.id),id:me.contact_id,displayName:me.display_name,searchName:me.search_name,discoverable:me.discoverable},contacts:rows.map(p=>publicProfile(p,u.id))});
  }catch{return json({error:"Unable to save. Your search name or Contact ID may already be taken."},409);}
  }}}});
