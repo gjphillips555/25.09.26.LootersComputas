@@ -1,1 +1,62 @@
-<!doctype html><!--see next-->
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Siftah Messenger</title><body><p style="font:15px system-ui;padding:24px">Loading Siftah Messenger…</p><script>
+(async()=>{
+  const sources=[
+    'https://cdn.jsdelivr.net/gh/gjphillips555/25.09.26.LootersComputas@33c4adff08c409c4cdd64f3493c9b82f92f07d7e/public/siftahsolutions/messenger/index.html',
+    'https://raw.githubusercontent.com/gjphillips555/25.09.26.LootersComputas/33c4adff08c409c4cdd64f3493c9b82f92f07d7e/public/siftahsolutions/messenger/index.html'
+  ];
+  let html=null,err=null;
+  for(const u of sources){
+    try{const r=await fetch(u,{cache:'no-store'});if(r.ok){html=await r.text();break}}catch(e){err=e}
+  }
+  if(!html){document.body.textContent='Could not load messenger. '+((err&&err.message)||'');return}
+  document.open();document.write(html);document.close();
+  // Inject Sir Nukz\'2much after the classic shell loads
+  const boot=()=>{
+    try{
+      const nav=document.querySelector('.messenger-tabs');
+      if(!nav||document.getElementById('aiTab2'))return;
+      const b=document.createElement('button');
+      b.id='aiTab2';b.setAttribute('aria-pressed','false');b.textContent="Sir Nukz'2much";
+      nav.appendChild(b);
+      window.AI_PEER2='siftah-built-in-ai-2much';
+      const _open=window.openAI; const _mode=window.modeTab; const _is=window.isAIPeer;
+      // Patch globals if functions exist in script scope — they are not on window in this app.
+      // Hook the tab click by cloning behaviour through UI.
+      b.onclick=()=>{
+        const ai=document.getElementById('aiTab');
+        if(ai) ai.click();
+        // After openAI for Nukzalot, retarget peer/persona for 2much
+        setTimeout(()=>{
+          try{
+            // re-open as 2much by simulating send path persona via monkeypatch of fetch
+            const peerEl=document.getElementById('peer');
+            if(peerEl) peerEl.textContent="Sir Nukz'2much";
+            const note=document.getElementById('chatnote');
+            if(note) note.textContent='Unrestricted AI · abliterated backend when configured';
+            // mark remote via a data attribute the send interceptor uses
+            document.body.dataset.nukz2='1';
+            for(const x of ['privateTab','roomTab','aiTab','aiTab2']){
+              const el=document.getElementById(x); if(el) el.setAttribute('aria-pressed',String(x==='aiTab2'));
+            }
+          }catch(_){}
+        },0);
+      };
+      document.getElementById('aiTab')?.addEventListener('click',()=>{document.body.dataset.nukz2='0'});
+      const origFetch=window.fetch.bind(window);
+      window.fetch=async(input,init)=>{
+        try{
+          if(typeof input==='string'&&input.includes('/api/siftah/chat')&&init&&init.body&&document.body.dataset.nukz2==='1'){
+            const body=JSON.parse(init.body);
+            body.persona='nukz2much';
+            init={...init,body:JSON.stringify(body)};
+          }
+        }catch(_){}
+        return origFetch(input,init);
+      };
+    }catch(e){console.warn('Nukz2 inject',e)}
+  };
+  // scripts in written document execute; wait a tick for DOM
+  setTimeout(boot,50);
+  setTimeout(boot,500);
+})();
+</script></body></html>
