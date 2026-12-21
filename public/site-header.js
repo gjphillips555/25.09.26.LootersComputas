@@ -13,7 +13,7 @@
   `;
   const header=document.createElement("header");
   header.id="lc-global-header";
-  header.innerHTML='<div class="lc-inner"><a class="lc-brand" href="/" aria-label="Siftah Solutions home"><img src="/brand/siftah-solutions-logo.svg" alt="Siftah Solutions" decoding="async"></a></div>';
+  header.innerHTML='<div class="lc-inner"><a class="lc-brand" href="/" aria-label="Siftah Solutions home"><img src="/brand/entrance-siftah.avif" alt="Siftah Solutions" decoding="async"></a></div>';
   const mount=()=>{if(!document.body||document.getElementById("lc-global-header"))return;if(!document.head.contains(style))document.head.appendChild(style);document.body.prepend(header);};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
 

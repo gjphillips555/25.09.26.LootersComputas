@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-export const SIFTAH_LOGO_SRC = "/brand/siftah-solutions-logo.svg";
+export const SIFTAH_LOGO_SRC = "/brand/entrance-siftah.avif";
 export const SIFTAH_MARK_SRC = "/brand/siftah-mark.svg";
 
 /** The Siftah Solutions sticker logo ("trading as: looterscomputas.online"). */

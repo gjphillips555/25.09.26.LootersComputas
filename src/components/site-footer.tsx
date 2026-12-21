@@ -132,7 +132,7 @@ export function SiteFooter() {
         <LegalLinks className="text-muted-foreground [&_a]:text-muted-foreground [&_a:hover]:text-foreground" />
         <a href={SITE_URL} className="mt-1 block" aria-label="Siftah Solutions home">
           <img
-            src="/brand/siftah-solutions-logo.svg"
+            src="/brand/entrance-siftah.avif"
             alt="Siftah Solutions – trading as looterscomputas.online"
             className="mx-auto h-auto w-full max-w-[16rem]"
             loading="lazy"
