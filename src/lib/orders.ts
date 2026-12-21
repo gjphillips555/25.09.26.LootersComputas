@@ -122,6 +122,7 @@ function asOrder(input: unknown): PlacedOrder {
   if (!/^LR-[A-Z0-9-]+$/.test(id)) throw new Error("Invalid order id");
   const lines = Array.isArray(o.lines) ? o.lines : [];
   if (lines.length === 0 || lines.length > 30) throw new Error("Invalid items");
+  if (lines.some(line => String(line?.id || "").startsWith("local-"))) throw new Error("Contact the shop for owner-managed products.");
   const total = Number(o.total);
   if (!Number.isFinite(total) || total < 0 || total > 20000) {
     throw new Error("Invalid total");

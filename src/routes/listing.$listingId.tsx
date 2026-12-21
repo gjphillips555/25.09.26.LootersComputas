@@ -269,6 +269,8 @@ function ProductPageContent({ product, suggestions }: { product: Product; sugges
                   Browse live stock
                 </KeyLink>
               </>
+            ) : product.id.startsWith("local-") ? (
+              <a className="block rounded-lg bg-red-600 p-3 text-center font-bold text-white" href={"mailto:LootersRetail@protonmail.com?subject="+encodeURIComponent("Enquiry: "+product.title)}>Enquire about this item</a>
             ) : canBuy ? (
               <>
                 {product.maxQty > 1 && (

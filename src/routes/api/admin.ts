@@ -76,7 +76,7 @@ export const Route = createFileRoute("/api/admin")({
             settings?.feature_flags && typeof settings.feature_flags === "object"
               ? { ...DEFAULT_FLAGS, ...settings.feature_flags }
               : DEFAULT_FLAGS;
-          const admins = await sql.query("select email, role, created_at from siftah_admins order by role, email");
+          const admins = [{ email: OWNER_EMAIL, role: "owner" }];
           const members = await sql.query(
             `select u.id, u.name, u.email, u."emailVerified" as email_verified, u."createdAt" as joined_at,
                     (select max(s."createdAt") from "session" s where s."userId" = u.id) as last_seen,
@@ -159,26 +159,7 @@ export const Route = createFileRoute("/api/admin")({
           const sql = await getSql();
 
           if (body.action === "add_admin" || body.action === "remove_admin") {
-            if (admin.role !== "owner") {
-              return json({ error: "Only the owner can manage the admin allowlist." }, 403);
-            }
-            const targetEmail = String(body.email || "").trim().toLowerCase();
-            if (!targetEmail || !targetEmail.includes("@")) {
-              return json({ error: "Valid email required." }, 400);
-            }
-            if (targetEmail === OWNER_EMAIL) {
-              return json({ error: "The owner account cannot be removed or demoted." }, 400);
-            }
-            if (body.action === "add_admin") {
-              await sql.query(
-                `insert into siftah_admins (email, role) values ($1, 'admin')
-                 on conflict (email) do update set role = 'admin'`,
-                [targetEmail],
-              );
-              return json({ success: true });
-            }
-            await sql.query(`delete from siftah_admins where lower(email) = $1 and role <> 'owner'`, [targetEmail]);
-            return json({ success: true });
+            return json({ error: "Only the designated owner can administer this site. Additional administrators are disabled." }, 403);
           }
 
           if (body.action === "update_defaults") {
