@@ -2,6 +2,7 @@ import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { createFileRoute } from "@tanstack/react-router";
 import { getSql } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth/verify.server";
+import {hasNativeHeader,nativeIdentity} from "@/lib/auth/siftah-native.server";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 type Body = {
@@ -94,7 +95,9 @@ export const Route = createFileRoute("/api/siftah/chat")({
           setGuestCookie = `${GUEST_COOKIE}=${encodeURIComponent(signed)}; Path=/; Max-Age=${GUEST_MAX_AGE}; SameSite=Lax; HttpOnly`;
         }
 
-        const session = await getSessionUser().catch(() => null);
+        const isNative=hasNativeHeader(request);
+        const session = await (isNative?nativeIdentity(request):getSessionUser()).catch(() => null);
+        if(isNative&&!session)return json({error:"Native session expired. Sign in again."},401,{"Cache-Control":"no-store"});
         const access: Access | null = session?.id
           ? { userId: session.id, mode: "account" }
           : guestId

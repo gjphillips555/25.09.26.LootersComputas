@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { randomInt, createHmac, randomUUID } from "node:crypto";
-import { getSessionUser } from "@/lib/auth/verify.server";
+import { messengerIdentity } from "@/lib/auth/siftah-native.server";
 import { getSql } from "@/lib/db";
 const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
 const alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -10,9 +10,9 @@ const token=(id:string,owner:string)=>createHmac("sha256",secret()).update(owner
 type Profile={user_id:string;contact_id:string;display_name:string;search_name:string;discoverable:boolean;avatar:string|null};
 const publicProfile=(p:Profile,owner:string)=>({key:token(p.contact_id,owner),name:p.display_name,searchName:p.search_name,avatar:p.avatar});
 export const Route=createFileRoute("/api/private-messenger")({server:{handlers:{POST:async({request})=>{
- const u=await getSessionUser(); if(!u)return json({error:"Sign in with Google"},401);
+ const u=await messengerIdentity(request); if(!u)return json({error:"Sign in with Google"},401);
  if(!secret())return json({error:"Authentication configuration unavailable"},503);
- if(request.headers.get("origin")!==new URL(request.url).origin)return json({error:"Invalid origin"},403);
+
  let b:Record<string,unknown>;try{b=await request.json();if(!b||typeof b!=="object")throw Error();}catch{return json({error:"Invalid request"},400);}
  const sql=await getSql();
  try{

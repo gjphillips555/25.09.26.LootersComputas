@@ -1,12 +1,12 @@
 import {createFileRoute} from "@tanstack/react-router";
 import {randomUUID} from "node:crypto";
-import {getSessionUser} from "@/lib/auth/verify.server";
+import {messengerIdentity} from "@/lib/auth/siftah-native.server";
 import {getSql} from "@/lib/db";
 const json=(x:unknown,status=200)=>new Response(JSON.stringify(x),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
 const uuid=(v:unknown):v is string=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 export const Route=createFileRoute("/api/siftah-room")({server:{handlers:{POST:async({request})=>{
-const u=await getSessionUser();if(!u)return json({error:"Sign in required"},401);
-if(request.headers.get("origin")!==new URL(request.url).origin)return json({error:"Invalid origin"},403);
+const u=await messengerIdentity(request);if(!u)return json({error:"Sign in required"},401);
+
 let b:Record<string,unknown>;try{b=await request.json();if(!b||typeof b!=="object")throw Error()}catch{return json({error:"Invalid request"},400)}
 const sql=await getSql();try{
 await sql.query("delete from siftah_room_sessions where expires_at<=now()");
