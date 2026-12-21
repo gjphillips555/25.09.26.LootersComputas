@@ -6,7 +6,7 @@
 <link rel="icon" href="/brand/siftah-mark.svg">
 <script src="/member-gate.js"></script>
 <script src="/labelmaker/licenz-font.js"></script>
-<script src="/fonts/tinos-regular.js"></script>
+
 <style>
 :root{--logo:url(/brand/label-maker-logo.webp);--bg:#f4f4f2;--fg:#1a1a1a;--card:#fff;--bd:#d0d0cc;--ac:#1f5fae;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1c1e;--fg:#eee;--card:#2a2a2d;--bd:#444;--ac:#6aa5ee}}
@@ -42,7 +42,7 @@ small{opacity:.7}
 .site-footer .disc{opacity:.55;font-size:12px;line-height:1.45;max-width:520px;margin:0 auto}
 </style></head><body>
 <script src="/site-header.js" defer></script>
-<div class="top"><a class="back" href="/">← Return to Siftah Solutions</a></div>
+<div class="top"><a class="back" href="/siftahsolutions">← Return to Siftah Solutions</a></div>
 <div class="wrap">
 <div class="logo" role="img" aria-label="Siftah Label Maker logo"></div>
 <h1>Show Car Label Maker</h1>
@@ -57,7 +57,7 @@ small{opacity:.7}
 <label>Vertical number 1<input type="text" id="ref" value="000000000"></label>
 <label>Vertical stamp<input type="text" id="stamp" value="00:00 01/01/2030"></label>
 <label>Vertical number 2 (barcode digits)<input type="text" id="digits" value="000000000"></label>
-<label>Plate font (upload .ttf, .otf, .woff)<input type="file" id="font" accept=".ttf,.otf,.woff,.woff2"></label>
+<label>Plate font (Licenz included; optional custom font)<input type="file" id="font" accept=".ttf,.otf,.woff,.woff2"></label>
 <label>Label width (mm)<input type="text" inputmode="decimal" id="wmm" value="100"></label>
 <label>Label height (mm, strip added below)<input type="text" inputmode="decimal" id="hmm" value="50"></label>
 <label>Background pattern<select id="bg"><option value="text">Custom tiled text</option><option value="stripes">Diagonal stripes</option><option value="dots">Dots</option><option value="plain">Plain tint</option><option value="none">None (white)</option></select></label>
@@ -72,22 +72,14 @@ small{opacity:.7}
 <label style="flex-direction:row;align-items:center">Guest photo&nbsp;<input type="file" id="photo" accept="image/*"></label>
 <button id="card" class="sec">Save souvenir card</button>
 </div>
-<p><small>Exports at 300 DPI at the size entered, with a “DISPLAY ONLY” strip added underneath. The strip is always included.</small></p>
+<p><small>Print PDFs at Actual size / 100%. Exports at 300 DPI at the size entered, with a “DISPLAY ONLY” strip added underneath. The strip is always included.</small></p>
 </div>
 <script>
 const $=id=>document.getElementById(id),cv=$('c'),ctx=cv.getContext('2d');
 let fam="LicenzFont, 'Arial Black', Arial, sans-serif",bands=[],cells=[];
-const p2=n=>String(n).padStart(2,'0'),ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-function syncStamp(){const m=$('date').value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(!m)return;let d=+m[1],mo=+m[2]-3,y=+m[3];if(mo<1){mo+=12;y--}
-d=Math.min(d,new Date(y,mo,0).getDate());
-const t=($('stamp').value.match(/^\d{1,2}:\d{2}/)||['00:00'])[0];
-$('stamp').value=t+' '+p2(d)+'/'+p2(mo)+'/'+y}
 function genBars(){bands=[];let y=0;while(y<170){const h=2+Math.floor(Math.random()*4);if(Math.random()>.3)bands.push([y,h]);y+=h+1+Math.floor(Math.random()*2)}
 cells=[];for(let j=0;j<17;j++){cells.push([]);for(let i=0;i<16;i++)cells[j].push(Math.random()>.5)}
-const dg=n=>Array.from({length:n},()=>Math.floor(Math.random()*10)).join('');
-$('digits').value=dg(9);$('ref').value=dg(9);
-$('date').value=p2(ri(1,28))+'/'+p2(ri(1,12))+'/'+ri(2027,2029);
-$('stamp').value=p2(ri(0,23))+':'+p2(ri(0,59));syncStamp()}
+$('digits').value=Array.from({length:9},()=>Math.floor(Math.random()*10)).join('')}
 function draw(){
 const wm=Math.max(20,parseFloat($('wmm').value)||100),hm=Math.max(15,parseFloat($('hmm').value)||50);
 const Wp=Math.round(wm*300/25.4),Lp=Math.round(hm*300/25.4);
@@ -107,7 +99,7 @@ ctx.globalAlpha=1;}
 ctx.restore();
 ctx.fillStyle='#000';
 // date
-ctx.font='normal normal 96px "Times New Roman",Times,Tinos,"Liberation Serif",serif';ctx.fillText($('date').value,30,98,440);
+ctx.font='italic normal 96px Arial,Helvetica,sans-serif';ctx.fillText($('date').value,30,98,440);
 // details
 ctx.font='21px Arial,Helvetica,sans-serif';ctx.fillText($('l1').value,24,141,340);ctx.fillText($('l2').value,24,166,340);
 ctx.font='16px Arial,Helvetica,sans-serif';ctx.fillText($('side').value,426,162,40);
@@ -130,7 +122,7 @@ ctx.fillStyle='#fff';ctx.font='bold '+(13*sk)+'px Arial';ctx.textAlign='center';
 ctx.fillText('DISPLAY ONLY \u2014 NOT A VEHICLE REGISTRATION LABEL',Wp/2,Lp+strip*0.7,Wp*0.95);ctx.textAlign='left';
 }
 document.querySelectorAll('input[type=text]').forEach(i=>i.addEventListener('input',draw));
-$('date').addEventListener('input',()=>{syncStamp();draw()});
+
 $('gen').onclick=()=>{genBars();draw()};
 $('bg').onchange=$('bgc').oninput=draw;
 $('font').onchange=async e=>{const f=e.target.files[0];if(!f)return;
@@ -169,12 +161,12 @@ add(t+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/pdf'}));a.download='show-car-label-A4.pdf';a.click();
 },'image/jpeg',.97)};
 genBars();draw();
-Promise.allSettled([document.fonts.load('normal 96px Tinos'),document.fonts.load('normal 96px "Times New Roman"'),document.fonts.load('bold 62px LicenzFont')]).then(draw);
+document.fonts.load('bold 62px LicenzFont').then(draw).catch(()=>{});
 </script>
 <div class="site-footer">
   <div class="logos">
-    <a href="/" title="Siftah Solutions home"><img class="mark" src="/brand/siftah-mark.svg" alt="Siftah" /></a>
-    <a href="/" title="Siftah Solutions"><img src="/brand/siftah-solutions-logo.svg" alt="Siftah Solutions – trading as looterscomputas.online" /></a>
+    <a href="/siftahsolutions" title="Siftah Solutions home"><img class="mark" src="/brand/siftah-mark.svg" alt="Siftah" /></a>
+    <a href="/siftahsolutions" title="Siftah Solutions"><img src="/brand/entrance-siftah.avif" alt="Siftah Solutions – trading as looterscomputas.online" /></a>
   </div>
   <p class="disc">Siftah Solutions · trading as looterscomputas.online · Not affiliated with NZTA or any official label issuer, for entertainment purposes only</p>
 </div>

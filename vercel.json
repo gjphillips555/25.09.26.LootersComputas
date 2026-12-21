@@ -118,6 +118,10 @@
     {
       "source": "/decals/",
       "destination": "/decals/index.html"
+    },
+    {
+      "source": "/labelmaker/",
+      "destination": "/labelmaker/index.html"
     }
   ],
   "headers": [
