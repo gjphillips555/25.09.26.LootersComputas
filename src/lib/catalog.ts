@@ -321,7 +321,12 @@ async function getCachedCatalog(): Promise<Catalog> {
 
 export const getCatalog = createServerFn({ method: "GET" }).handler(async () => {
   try {
-    const catalog = await getCachedCatalog();
+    const { getOwnerStoreProducts } = await import("@/lib/owner-store.server");
+    const [external, owned] = await Promise.allSettled([getCachedCatalog(),getOwnerStoreProducts()]);
+    if (owned.status === "rejected") console.error("[looters] owner catalog error",owned.reason);
+    if (external.status === "rejected") console.error("[looters] TradeMe catalog unavailable",external.reason);
+    const base = external.status === "fulfilled" ? external.value : { products: [...SOURCED_STOCK,...FLOOR_STOCK], seller: null, error: "Live TradeMe products are temporarily unavailable." };
+    const catalog: Catalog = {...base,products:[...(owned.status === "fulfilled" ? owned.value : []),...base.products]};
     let signedIn = false;
     try {
       const { getSessionUser } = await import("@/lib/auth/verify.server");
@@ -371,11 +376,15 @@ export const getProduct = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
   .validator((input: unknown) => {
     const id = String((input as { id?: unknown } | null)?.id ?? "");
-    if (/^(sold|src)-\d+$/.test(id) || /^\d+$/.test(id)) return { id };
+    if (/^(sold|src)-\d+$/.test(id) || /^\d+$/.test(id) || /^local-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return { id };
     throw new Error("Invalid product id");
   })
   .handler(async ({ data }): Promise<Product | null> => {
     try {
+      if(data.id.startsWith("local-")){
+        const {getOwnerStoreProduct}=await import("@/lib/owner-store.server");
+        return await getOwnerStoreProduct(data.id);
+      }
       const catalog = await getCachedCatalog();
       const hit = catalog.products.find((p) => p.id === data.id);
       if (data.id.startsWith("sold-") || data.id.startsWith("src-")) return hit ?? null;
