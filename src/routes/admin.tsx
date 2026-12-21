@@ -56,7 +56,6 @@ function AdminPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [newAdmin, setNewAdmin] = useState("");
   const [search, setSearch] = useState("");
   const [listingSearch, setListingSearch] = useState("");
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
@@ -139,7 +138,7 @@ function AdminPage() {
       <section className="rounded-2xl border border-border bg-card p-6">
         <h1 className="text-2xl font-bold">Admin access denied</h1>
         <p className="mt-3 text-sm text-red-500">{error}</p>
-        <p className="mt-3 text-sm text-muted-foreground">Signed in as {user.primaryEmail}. Only gjphillips555@gmail.com and approved admin emails can open this toolbox.</p>
+        <p className="mt-3 text-sm text-muted-foreground">Signed in as {user.primaryEmail}. Only the designated verified owner can open this toolbox.</p>
         <Link to="/" className="mt-4 inline-block underline">Back to site</Link>
       </section>
     </main>
@@ -159,7 +158,7 @@ function AdminPage() {
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-[10px] font-black uppercase tracking-[.22em] text-red-400">Looters Computas · Siftah control room</p>
-            <h1 className="text-lg font-black sm:text-xl">Admin Toolbox</h1>
+            <h1 className="text-lg font-black sm:text-xl">Admin Toolbox</h1><a href="/store-admin" className="mt-2 inline-block rounded-lg bg-red-600 px-3 py-2 text-xs font-bold text-white">Manage store & downloads</a>
             <p className="text-xs text-white/60">{data.admin.email} · {data.admin.role}</p>
           </div>
           <button type="button" onClick={() => setMenuOpen((v) => !v)} className="rounded-lg border border-white/20 px-3 py-2 text-sm font-bold">{menuOpen ? "Close" : "☰ Admin menu"}</button>
@@ -168,6 +167,7 @@ function AdminPage() {
           <nav className="mt-3 grid grid-cols-2 gap-2 border-t border-white/15 pt-3 text-sm sm:grid-cols-3">
             <a href="#overview" onClick={() => setMenuOpen(false)} className="rounded-lg bg-white/10 p-2">Overview</a>
             <a href="#flags" onClick={() => setMenuOpen(false)} className="rounded-lg bg-white/10 p-2">Feature flags</a>
+            <a href="/store-admin" className="rounded-lg bg-red-600 p-2 font-bold text-white">Store & downloads</a>
             <a href="#marketplace" onClick={() => setMenuOpen(false)} className="rounded-lg bg-white/10 p-2">Marketplace</a>
             <a href="/admin/parts-import" onClick={() => setMenuOpen(false)} className="rounded-lg bg-red-600/80 p-2 font-bold">Autoparts bulk import</a>
             <a href="#models" onClick={() => setMenuOpen(false)} className="rounded-lg bg-white/10 p-2">Siftah models</a>
@@ -348,21 +348,10 @@ function AdminPage() {
         </div>
       </section>
 
-      {data.admin.role === "owner" && (
-        <section id="admins" className="space-y-3 rounded-2xl border border-border bg-card p-4 sm:p-5">
-          <h2 className="text-lg font-bold">Admin access</h2>
-          <div className="flex flex-wrap gap-2">
-            <input value={newAdmin} onChange={(e) => setNewAdmin(e.target.value)} placeholder="admin@email.com" className="min-w-[220px] flex-1 rounded-lg border border-input bg-background px-3 py-2 text-sm" />
-            <button disabled={busy} onClick={() => void post({ action: "add_admin", email: newAdmin }).then(() => setNewAdmin(""))} className="rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">Add admin</button>
-          </div>
-          {(data.admins || []).map((a) => (
-            <div key={a.email} className="flex items-center justify-between gap-3 border-t border-border py-2 text-sm">
-              <span className="min-w-0 break-all">{a.email} · {a.role}</span>
-              {a.role !== "owner" && <button onClick={() => void post({ action: "remove_admin", email: a.email })} className="rounded-lg border border-border px-2 py-1 text-xs">Remove</button>}
-            </div>
-          ))}
-        </section>
-      )}
+      <section id="admins" className="space-y-2 rounded-2xl border border-border bg-card p-4">
+        <h2 className="text-lg font-bold">Admin access</h2>
+        <p className="text-sm">{data.admin.email} · Sole verified owner. Additional administrators disabled.</p>
+      </section>
 
       {selectedMember && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 sm:items-center" onClick={() => setSelectedMember(null)}>
