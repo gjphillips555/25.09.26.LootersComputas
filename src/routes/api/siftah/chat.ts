@@ -27,15 +27,15 @@ const GUEST_MAX_AGE = 60 * 60 * 24 * 30;
  *  3) Hugging Face router (HF_TOKEN / HUGGINGFACE_API_TOKEN / admin DB token)
  *  4) OpenUncensored / AI/ML / Featherless only if those keys exist
  *
- * Default free models (~50 req/day on OpenRouter free tier):
- *   z-ai/glm-5.3:free, nvidia/nemotron-3.5-lightning:free, google/gemma-4-31b-it:free
+ * Default free models (~50 req/day on OpenRouter free tier).
+ * Gemma first — most reliable of the free pool when others are rate-limited.
  *
  * Builds from the repository root (not siftah-v3).
  */
 const FREE_OPENROUTER_MODELS = [
-  "z-ai/glm-5.3:free",
-  "nvidia/nemotron-3.5-lightning:free",
   "google/gemma-4-31b-it:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "z-ai/glm-5.3:free",
   "google/gemma-4-26b-a4b-it:free",
   "prime-intellect/intellect-4:free",
 ] as const;
