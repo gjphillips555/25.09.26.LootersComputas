@@ -43,7 +43,7 @@ export const Route = createFileRoute("/checkout")({
     }
     if (!deps.buy) return { buyNow: null as Awaited<ReturnType<typeof getProduct>> };
     const product = await getProduct({ data: { id: deps.buy } });
-    return { buyNow: product };
+    return { buyNow: product?.id.startsWith("local-") ? null : product };
   },
   component: CheckoutPage,
 });
