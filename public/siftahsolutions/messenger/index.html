@@ -10,8 +10,15 @@
   }
   if(!html){document.body.textContent='Could not load messenger. '+((err&&err.message)||'');return}
   document.open();document.write(html);document.close();
-  // Inject Sir Nukz\'2much after the classic shell loads
+  const hub=()=>{
+    if(document.getElementById('ss-hubbar')||document.querySelector('script[data-ss-hub]'))return;
+    const s=document.createElement('script');
+    s.src='/siftah-hub-nav.js';
+    s.dataset.ssHub='1';
+    (document.head||document.documentElement).appendChild(s);
+  };
   const boot=()=>{
+    hub();
     try{
       const nav=document.querySelector('.messenger-tabs');
       if(!nav||document.getElementById('aiTab2'))return;
@@ -19,21 +26,15 @@
       b.id='aiTab2';b.setAttribute('aria-pressed','false');b.textContent="Sir Nukz'2much";
       nav.appendChild(b);
       window.AI_PEER2='siftah-built-in-ai-2much';
-      const _open=window.openAI; const _mode=window.modeTab; const _is=window.isAIPeer;
-      // Patch globals if functions exist in script scope — they are not on window in this app.
-      // Hook the tab click by cloning behaviour through UI.
       b.onclick=()=>{
         const ai=document.getElementById('aiTab');
         if(ai) ai.click();
-        // After openAI for Nukzalot, retarget peer/persona for 2much
         setTimeout(()=>{
           try{
-            // re-open as 2much by simulating send path persona via monkeypatch of fetch
             const peerEl=document.getElementById('peer');
             if(peerEl) peerEl.textContent="Sir Nukz'2much";
             const note=document.getElementById('chatnote');
             if(note) note.textContent='Unrestricted AI · abliterated backend when configured';
-            // mark remote via a data attribute the send interceptor uses
             document.body.dataset.nukz2='1';
             for(const x of ['privateTab','roomTab','aiTab','aiTab2']){
               const el=document.getElementById(x); if(el) el.setAttribute('aria-pressed',String(x==='aiTab2'));
@@ -55,8 +56,8 @@
       };
     }catch(e){console.warn('Nukz2 inject',e)}
   };
-  // scripts in written document execute; wait a tick for DOM
   setTimeout(boot,50);
   setTimeout(boot,500);
+  setTimeout(hub,1200);
 })();
 </script></body></html>
