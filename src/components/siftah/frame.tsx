@@ -7,14 +7,22 @@ import { SiftahTabBar } from "./tab-bar";
 import { YoutubeMusicWidget } from "@/components/youtube-music-widget";
 
 /** Paths that render full-screen without the app chrome. Static apps gate themselves. */
-const BARE = [/^\/plates/, /^\/pindrop/];
+const BARE = [/^\/plates/, /^\/pindrop/, /^\/arcade/, /^\/labelmaker/, /^\/labels/];
 
 /** Global Siftah app chrome: top bar + drawer, mobile tab bar, chat head. */
 export function SiftahFrame({ children }: { children: ReactNode }) {
   const location = useLocation();
   const { locked } = useMemberAccess();
   const { pathname } = location;
-  if (pathname === "/" || pathname === "/looters" || pathname === "/siftahsolutions" || ["/looters-downloads","/siftah-downloads","/store-admin"].includes(pathname) || BARE.some((re) => re.test(pathname))) return <>{children}</>;
+  if (
+    pathname === "/" ||
+    pathname === "/looters" ||
+    pathname === "/siftahsolutions" ||
+    ["/looters-downloads", "/siftah-downloads", "/store-admin"].includes(pathname) ||
+    BARE.some((re) => re.test(pathname))
+  ) {
+    return <>{children}</>;
+  }
   const open = !authEnabled || isOpenPath(pathname);
   const hide = !open && locked;
   const callbackURL = pathname + (location.searchStr || "");
