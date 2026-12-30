@@ -6,12 +6,21 @@
     ["/siftahsolutions", "Home"],
     ["/arcade", "Arcade"],
     ["/siftahsolutions/messenger/", "Messenger"],
-    ["/plates/index.html", "Plate Maker"],
-    ["/labelmaker/", "Label Maker"],
     ["/pindrop/", "PinDrop"],
     ["/siftah-downloads", "Downloads"],
     ["/browser", "Sifta Browser"],
     ["/", "Choose destination"]
+  ];
+
+  var AUTO = [
+    ["/plates/index.html", "Plate Maker"],
+    ["/labelmaker/", "Label Maker"],
+    ["/auto", "Auto"],
+    ["/auto/rego", "Rego"],
+    ["/auto/vin", "VIN"],
+    ["/auto/parts", "Parts"],
+    ["/auto/sell", "Sell"],
+    ["/auto/yard", "Yard"]
   ];
 
   var css =
@@ -23,12 +32,25 @@
     "#ss-hubdrawer .ss-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}" +
     "#ss-hubdrawer a{display:block;margin:0 0 10px;padding:14px;border-radius:12px;background:#102b65;color:#fff;text-decoration:none}" +
     "#ss-hubdrawer a.ss-hot{background:#e3121b}" +
+    "#ss-hubdrawer details{margin:0 0 10px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:#0e1a38}" +
+    "#ss-hubdrawer summary{cursor:pointer;padding:14px;font-weight:900;list-style:none}" +
+    "#ss-hubdrawer summary::-webkit-details-marker{display:none}" +
+    "#ss-hubdrawer details a{margin:0 10px 10px;background:#102b65}" +
     "#ss-hubdrawer button.ss-x{background:transparent;border:0;color:#fff;font-size:20px;cursor:pointer}";
 
   function here(href) {
     var path = location.pathname.replace(/index\.html$/, "").replace(/\/$/, "") || "/";
     var h = href.replace(/index\.html$/, "").replace(/\/$/, "") || "/";
-    return path === h;
+    return path === h || (h !== "/" && path.indexOf(h + "/") === 0);
+  }
+
+  function link(item, hot) {
+    var a = document.createElement("a");
+    a.href = item[0];
+    a.textContent = item[1];
+    if (hot) a.className = "ss-hot";
+    if (here(item[0])) a.setAttribute("aria-current", "page");
+    return a;
   }
 
   function close() {
@@ -61,14 +83,17 @@
     x.onclick = close;
     row.appendChild(x);
     drawer.appendChild(row);
-    LINKS.forEach(function (item, i) {
-      var a = document.createElement("a");
-      a.href = item[0];
-      a.textContent = item[1];
-      if (i === 1 || i === 2) a.className = "ss-hot";
-      if (here(item[0])) a.setAttribute("aria-current", "page");
-      drawer.appendChild(a);
+    LINKS.slice(0, 3).forEach(function (item, i) {
+      drawer.appendChild(link(item, i > 0));
     });
+    var details = document.createElement("details");
+    if (AUTO.some(function (item) { return here(item[0]); })) details.open = true;
+    var summary = document.createElement("summary");
+    summary.textContent = "Automotive";
+    details.appendChild(summary);
+    AUTO.forEach(function (item) { details.appendChild(link(item, false)); });
+    drawer.appendChild(details);
+    LINKS.slice(3).forEach(function (item) { drawer.appendChild(link(item, false)); });
     document.body.appendChild(scrim);
     document.body.appendChild(drawer);
     var b = document.getElementById("ss-hubbtn");
